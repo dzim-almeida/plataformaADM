@@ -1,6 +1,6 @@
 # ADR-002 — Durante a transição, o backup grava em duas tabelas de outros módulos
 
-- **Status:** Proposta (2026-12-01)
+- **Status:** Aceita em 2026-12-01
 - **Módulos afetados:** `backup`, `licenca` (fase 5), `auditoria`
 
 ## 1. Contexto

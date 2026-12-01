@@ -23,6 +23,7 @@ Se esta regra e uma spec divergirem, a spec ativa vence. Nesse caso, pare e perg
 - **Portão B:** nenhuma loja chamando as rotas antigas (logs por rota e versão).
 - "Fase pronta" = todos os módulos dela cumprem a **definição de pronto** (§4).
 - Pular ou inverter fase exige ADR aprovada pelo usuário. A fase atual está em `@/docs/_arquitetura/SUMMARY.md`: **confira antes de começar**.
+- **Exceção aprovada (fase 1):** o código do `backup` pode ser construído antes do Portão A; a **virada** continua exigindo o portão ([ADR-001 do backup](../docs/backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)).
 
 ---
 

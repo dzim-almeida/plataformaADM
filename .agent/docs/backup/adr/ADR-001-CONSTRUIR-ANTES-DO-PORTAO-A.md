@@ -1,6 +1,6 @@
 # ADR-001 — O código do backup é construído antes do Portão A; a virada espera o portão
 
-- **Status:** Proposta (2026-12-01)
+- **Status:** Aceita em 2026-12-01
 - **Módulos afetados:** `backup`, `plataforma`
 
 ## 1. Contexto

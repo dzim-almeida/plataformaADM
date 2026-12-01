@@ -2,7 +2,7 @@
 
 > Reescrito (não acumulado) sempre que uma fase muda de situação, um módulo vira rota no nginx ou um portão é atravessado (skill `strangler` §7). O plano está em [`README.md`](./README.md).
 
-_Última atualização: 2026-11-30 (criação do Harness)_
+_Última atualização: 2026-12-01 (acordo do backup aprovado)_
 
 ## Fase atual
 
@@ -14,7 +14,7 @@ _Última atualização: 2026-11-30 (criação do Harness)_
 |------|-----------|----------|------------------------|------------|
 | 0 | `plataforma` | Não iniciada | — | Pré-requisitos: `X-ERP-Versao`, testes de contrato, versão mínima, migrações no legado |
 | Portão A | — | Fechado | — | |
-| 1 | `backup` | Não iniciada | 0 | Módulo modelo |
+| 1 | `backup` | Planejamento: [acordo](../backup/ACORDO.md) aprovado; specs em escrita. Construção antes do Portão A ([ADR-001](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)) | 0 | Módulo modelo. Virada exige Portão A e LIC-05 no `main` |
 | 2 | `comunicacao` | Não iniciada | 0 | |
 | 3 | `fiscal` | Não iniciada | 0 | |
 | 4 | `identidade`, `catalogo` | Não iniciada | 0 | |

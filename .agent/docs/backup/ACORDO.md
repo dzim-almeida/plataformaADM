@@ -2,7 +2,7 @@
 
 > Escrito na skill `spec` §2.2. Decisões numeradas (`D-NN`) para as specs e os testes citarem. Nenhuma spec da série é escrita antes de este acordo ser aprovado.
 
-**Status:** Rascunho (2026-12-01)
+**Status:** Aprovado em 2026-12-01 (acordo, ADR-001, ADR-002 e os pontos P-01 a P-03)
 
 ## 1. Contexto
 
@@ -161,10 +161,12 @@ Série em `specs/backup/`. Todas dependem da série `plataforma` (D-02), indicad
 
 ## 6. Pontos pendentes
 
-- **P-01** `POST /v2/erp/backups/envios`: `201` só quando `acao: ENVIAR` (cria o envio) e `200` para `PULAR` e `AGUARDANDO_OUTRO_TERMINAL`? **Recomendação:** sim, segue a regra `api-contract` §3 ("criar → 201").
-- **P-02** Quando a LIC-05 entra no `main`? Ela bloqueia a SPEC-01 (D-09). **Recomendação:** antes de começar a SPEC-01; as specs 02 a 04 podem andar sem ela, já escritas com a regra da LIC-05.
-- **P-03** Propor ao time a correção do [`README.md`](./README.md) do módulo: §5 descreve `banco.zip` / `imagens.zip` (F17), e §3 cita `/v2/erp/backups...` sem a lista de rotas da §4.1 deste acordo.
-- **P-04** Decisões que fecham no acordo da `plataforma`: código e status do `422`, do pedido sem `X-ERP-Versao` e do `ERP_DESATUALIZADO`; nome dos decorators de segurança; porta do `apps/api` em desenvolvimento.
+> Todos respondidos em 2026-12-01. Ficam aqui como registro.
+
+- **P-01** `POST /v2/erp/backups/envios`: `201` só quando `acao: ENVIAR` (cria o envio) e `200` para `PULAR` e `AGUARDANDO_OUTRO_TERMINAL`? **Aprovado:** `201` com `ENVIAR`, `200` com `PULAR` e `AGUARDANDO_OUTRO_TERMINAL`.
+- **P-02** Quando a LIC-05 entra no `main`? Ela bloqueia a SPEC-01 (D-09). **Aprovado:** a LIC-05 entra no `main` antes de começar a SPEC-01; as specs 02 a 04 andam sem ela, já escritas com a regra da LIC-05. O merge é feito pelo usuário (o agente não altera a branch `fix/licenca-seguranca`).
+- **P-03** Propor ao time a correção do [`README.md`](./README.md) do módulo: §5 descreve `banco.zip` / `imagens.zip` (F17), e §3 cita `/v2/erp/backups...` sem a lista de rotas da §4.1 deste acordo. **Aprovado e aplicado** em 2026-12-01.
+- **P-04** Decisões que fecham no acordo da `plataforma`: código e status do `422`, do pedido sem `X-ERP-Versao` e do `ERP_DESATUALIZADO`; nome dos decorators de segurança; porta do `apps/api` em desenvolvimento. **Encaminhado** ao acordo da `plataforma`.
 
 ## 7. Fora do escopo (registrado)
 
