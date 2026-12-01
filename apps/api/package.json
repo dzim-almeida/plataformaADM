@@ -17,9 +17,12 @@
     "openapi": "npm run build && node dist/gerar-openapi.js",
     "openapi:conferir": "npm run build && node dist/gerar-openapi.js --conferir",
     "contrato:gravar": "node -e \"process.env.GRAVAR_CONTRATOS='1'; require('node:child_process').execSync('npx vitest run --project integracao', { stdio: 'inherit' })\"",
-    "fronteiras": "depcruise src --config .dependency-cruiser.cjs"
+    "fronteiras": "depcruise src --config .dependency-cruiser.cjs",
+    "backup:simular": "npm run build && node --enable-source-maps --env-file-if-exists=.env dist/simular-rotina-do-backup.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1095.0",
+    "@aws-sdk/s3-request-presigner": "3.1095.0",
     "@nestjs/common": "11.1.19",
     "@nestjs/core": "11.1.19",
     "@nestjs/platform-express": "11.1.19",

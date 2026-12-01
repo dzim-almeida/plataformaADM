@@ -2,12 +2,18 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Sistema novo (`apps/api/src/modulos/backup/infra/`) |
 | Fase         | 1 · Backup |
 | Dependências | SPEC-03; PLAT-05 |
 | Bloqueia     | SPEC-07 |
-| Referência   | [acordo](../../docs/backup/ACORDO.md) D-18, D-20; `apps/server/src/features/cron/cron.service.ts:94`, `:112`, `:197`–`:206` |
+| Referência   | [acordo](../../../docs/backup/ACORDO.md) D-18, D-20; `apps/server/src/features/cron/cron.service.ts:94`, `:112`, `:197`–`:206` |
+
+> **Revisão 1 (2026-12-01) — implementação:** sem mudança de comportamento das rotas; os pontos abaixo ficam registrados.
+> - **Simulação na rotação:** em `simular`, a `RotacionarCiclos` (BKP-02) passou a escrever "REMOVERIA o ciclo X da licença Y (N objeto(s))." em vez de "removido", para o caso 5 da §10 e para o diário não dizer que apagou o que não apagou. Só texto de log.
+> - **`backup:simular`:** sobe configuração, logs, banco e o `BackupModule` com um agendador que não faz nada (a simulação não pode mexer nas agendas do pg-boss). O script roda `npm run build` antes. Testado contra um banco descartável sem bucket: as 4 etapas rodam e o processo sai com código 0.
+> - **Teste:** cada caso usa um agendador próprio, desligado no fim — o pg-boss guarda no processo o "trabalhador" de cada registro, e o de um caso pegaria o disparo do outro. Em produção liga/desliga só muda com o reinício da API.
+> - **Fora da lista:** `testes/rotas-v2.test.ts` ganhou um agendador falso (o `BackupModule` agora pede um).
 
 ## 1. Objetivo
 
@@ -101,11 +107,11 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] Com `BACKUP_TAREFAS_ATIVAS=false` (padrão), nenhuma agenda do backup existe no `pgboss` depois do boot, e o log diz "DESLIGADAS"
-- [ ] Com `true`, as duas agendas existem com os crons da §6.1
-- [ ] Ligar e depois desligar remove as agendas
-- [ ] A rotina diária roda as 4 etapas na ordem, mesmo com uma etapa falhando no meio
-- [ ] `backup:simular` não apaga nada no bucket nem no banco
+- [x] Com `BACKUP_TAREFAS_ATIVAS=false` (padrão), nenhuma agenda do backup existe no `pgboss` depois do boot, e o log diz "DESLIGADAS"
+- [x] Com `true`, as duas agendas existem com os crons da §6.1
+- [x] Ligar e depois desligar remove as agendas
+- [x] A rotina diária roda as 4 etapas na ordem, mesmo com uma etapa falhando no meio
+- [x] `backup:simular` não apaga nada no bucket nem no banco
 
 ## 10. Casos de teste — `testes/tarefas-agendadas.integracao.test.ts`
 

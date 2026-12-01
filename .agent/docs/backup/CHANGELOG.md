@@ -1,5 +1,65 @@
 # Backup — Histórico de alterações
 
+## 2026-12-01 — BKP-06 Chave para desligar as tarefas de backup do legado
+
+**Módulos afetados:** backup
+**Onde:** apps/server (legado)
+
+### Adicionado
+- `BACKUP_TAREFAS_NO_LEGADO` no `features/cron/cron.service.ts`: com o texto `false`, o legado deixa de rodar `fecharBackupsPendurados` (no GC de 10 em 10 minutos) e verificação, rotação, retenção e órfãos (na rotina das 01:00). Ausente, vazia ou qualquer outro valor: tudo como antes.
+- Uma linha de log no boot com o estado da chave; `.env.example` documenta a variável e a troca na virada.
+- 4 testes em `apps/server/test/cron/tarefas-de-backup.test.ts`.
+
+### Decisões
+- O aviso de retenção por e-mail continua sempre ligado no legado (acordo D-20).
+
+## 2026-12-01 — BKP-04 Tarefas no pg-boss (desligadas por padrão)
+
+**Módulos afetados:** backup
+**Onde:** apps/api
+
+### Adicionado
+- `RotinaDiariaDoBackup`: verificação → rotação → retenção → órfãos, cada etapa com o próprio tratamento de erro.
+- `TarefasAgendadasDoBackup`: no boot, com `BACKUP_TAREFAS_ATIVAS=true` registra `backup.fechar-envios-pendurados` (`*/10 * * * *`) e `backup.rotina-diaria` (`0 1 * * *`); com `false` (padrão) remove as duas. O log diz o estado nos dois casos.
+- `DiarioPino` (log das tarefas com `modulo: backup`).
+- Script `npm run backup:simular --workspace=apps/api` (`src/simular-rotina-do-backup.ts`).
+- 4 testes de integração com o pg-boss e 1 de simulação.
+
+### Alterado
+- Na simulação, a rotação escreve "REMOVERIA o ciclo ..." no diário.
+
+## 2026-12-01 — BKP-03 Infraestrutura e rotas `/v2`
+
+**Módulos afetados:** backup (grava em `licencas."hwidServidor"` e `logs`, ADR-002)
+**Onde:** apps/api, docs/
+
+### Adicionado
+- Adaptadores SQL em `infra/legado/`: `BackupRepositorioSql` (`public.backups`), `LicencasDoBackupSql` (licença, revogação, cliente, plano), `RegistroDeAuditoriaSql` (`logs`).
+- `ArmazenamentoR2` (URL de envio com o tamanho na assinatura, download com nome, HEAD, listagem, remoção em lotes, simulação) e `RelogioDoSistema`.
+- Guard `MaquinaNaoRevogadaGuard` e as 7 rotas: `GET /v2/erp/backups/status`, `POST /v2/erp/backups/envios`, `POST /v2/erp/backups/envios/{uploadId}/confirmar`, `POST /v2/erp/backups/restauracoes`, `GET /v2/backups`, `GET /v2/backups/{licencaId}/eventos`, `POST /v2/backups/{licencaId}/downloads`.
+- `BackupModule` registrado no `app.module.ts`; `index.ts` com os casos de uso e o guard; `openapi.json` com as 7 rotas.
+- Seção 11 "Rotas `/v2`" em `docs/erp-portas-de-entrada-backup.md`.
+- 23 testes de integração (PostgreSQL) e 16 de unidade (R2 e rotas).
+
+### Decisões
+- Datas convertidas com `AT TIME ZONE 'UTC'` no SQL (o `pg` usaria o fuso do processo). Aprendizado em `_shared/learn/`.
+- `@aws-sdk/*` 3.1095.0, a mesma do legado: nenhuma versão do lockfile mudou.
+
+## 2026-12-01 — BKP-02 Domínio, portas e casos de uso
+
+**Módulos afetados:** backup
+**Onde:** apps/api
+
+### Adicionado
+- `apps/api/src/modulos/backup/dominio/`: ciclo semanal, direito ao backup (com o trial da LIC-05), servidor atual, decisão do envio na ordem do legado, chave no bucket, corte da corrente no primeiro buraco, situação no painel, os 20 erros com o texto exato do legado e as constantes da regra.
+- 6 portas (`BackupRepositorio`, `LicencasDoBackup`, `ArmazenamentoNaNuvem`, `RegistroDeAuditoria`, `Relogio`, `Diario`) e `OpcoesDoBackup`.
+- 8 casos de uso das rotas (`ConferirMaquina`, `ConsultarStatus`, `SolicitarEnvio`, `ConfirmarEnvio`, `SolicitarRestauracao`, `MontarPainel`, `ListarEventos`, `BaixarPeloSuporte`) e 5 tarefas (`FecharEnviosPendurados`, `VerificarIntegridade`, `RotacionarCiclos`, `AplicarRetencao`, `RemoverOrfaos`), com modo `simular`.
+- Portas em memória e 71 testes de unidade (sem banco).
+
+### Decisões
+- Checagem do bucket no mesmo ponto em que o legado lançava; retenção com a mesma consulta do legado; tarefas sem bucket registram no diário (nota de revisão 1 da spec).
+- Os dois logs da restauração do legado ficaram de fora (sem porta de log fora das tarefas).
+
 ## 2026-12-01 — Planejamento da série
 
 **Módulos afetados:** backup
