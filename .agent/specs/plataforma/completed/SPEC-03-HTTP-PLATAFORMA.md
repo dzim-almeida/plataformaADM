@@ -2,12 +2,18 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Sistema novo (`apps/api`) |
 | Fase         | 0 · Fundação — bloco 1 |
 | Dependências | PLAT-02 |
 | Bloqueia     | PLAT-04; backup SPEC-03 e SPEC-05 |
-| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-08, D-09, D-10, D-11, D-12; regra `api-contract` §4, §5 e §7; fatos F4, F11, F12 |
+| Referência   | [acordo](../../../docs/plataforma/ACORDO.md) D-08, D-09, D-10, D-11, D-12; regra `api-contract` §4, §5 e §7; fatos F4, F11, F12 |
+
+> **Revisão 1 (2026-12-01) — implementação:**
+> - A resposta documentada no OpenAPI usa o decorator `@RespostaV2(schema, 'Nome', status)` de `plataforma/http/openapi.ts`, que já embrulha o schema em `{ data }`, em vez de `@ZodResponse` + helper. O `@ZodResponse` validaria a saída sem o envelope e exigiria um interceptor a mais.
+> - O tipo `REQUISICAO_INVALIDA` (400) entrou na tabela, junto com os outros 8.
+> - Rota inexistente fora do `/v2` responde como o Nest do legado (`{ statusCode: 404, path, message: "Cannot GET /x" }`); caso de teste 11 acrescentado.
+> - Pendências fechadas e levadas para as seções certas das regras `api-contract` (§5, §6, §7.3) e `backend-architecture` (§1, §5, §6, §8), como pede a §8 desta spec.
 
 ## 1. Objetivo
 
@@ -231,19 +237,19 @@ async function gerar() {
 
 ## 8. Ajustes em outras specs
 
-- Regra `api-contract` §7.3 — nota: "`packages/contratos` nasce na primeira spec do painel que consumir o `/v2` ([acordo da plataforma](../../docs/plataforma/ACORDO.md) D-12)". §11: remover "status do `ERP_DESATUALIZADO`" (fechado em D-15) e "prefixo do painel" (fechado: `/v2/<recurso>`, backup D-12).
+- Regra `api-contract` §7.3 — nota: "`packages/contratos` nasce na primeira spec do painel que consumir o `/v2` ([acordo da plataforma](../../../docs/plataforma/ACORDO.md) D-12)". §11: remover "status do `ERP_DESATUALIZADO`" (fechado em D-15) e "prefixo do painel" (fechado: `/v2/<recurso>`, backup D-12).
 - Regra `backend-architecture` §8: remover as pendências fechadas pelos D-06, D-07, D-08 e D-13 deste acordo.
 
 ## 9. Critérios de aceite
 
-- [ ] Rota `/v2` que devolve `{ a: 1 }` responde `{ "data": { "a": 1 } }`
-- [ ] `ErroDeNegocio` de cada tipo responde o status da tabela e `{ erro: { codigo, mensagem, detalhes } }`
-- [ ] Corpo fora do schema → `422 ENTRADA_INVALIDA` com `detalhes[].campo` e mensagem em PT-BR; mensagem escrita no schema mantida
-- [ ] Erro não previsto → `500 ERRO_INTERNO` sem pilha na resposta e com a pilha no log
-- [ ] Rota com `@FormatoLegado()` responde sem envelope e com erro `{ statusCode, path, message, codigo }`
-- [ ] Nenhuma chamada a `z.config` no código (`grep`)
-- [ ] `npm run openapi --workspace=apps/api` gera `openapi.json` só com caminhos `/v2/...`; `openapi:conferir` falha se o arquivo estiver velho
-- [ ] Notas de revisão aplicadas nas regras `api-contract` e `backend-architecture`
+- [x] Rota `/v2` que devolve `{ a: 1 }` responde `{ "data": { "a": 1 } }`
+- [x] `ErroDeNegocio` de cada tipo responde o status da tabela e `{ erro: { codigo, mensagem, detalhes } }`
+- [x] Corpo fora do schema → `422 ENTRADA_INVALIDA` com `detalhes[].campo` e mensagem em PT-BR; mensagem escrita no schema mantida
+- [x] Erro não previsto → `500 ERRO_INTERNO` sem pilha na resposta e com a pilha no log
+- [x] Rota com `@FormatoLegado()` responde sem envelope e com erro `{ statusCode, path, message, codigo }`
+- [x] Nenhuma chamada a `z.config` no código (`grep`)
+- [x] `npm run openapi --workspace=apps/api` gera `openapi.json` só com caminhos `/v2/...`; `openapi:conferir` falha se o arquivo estiver velho
+- [x] Notas de revisão aplicadas nas regras `api-contract` e `backend-architecture`
 
 ## 10. Casos de teste
 

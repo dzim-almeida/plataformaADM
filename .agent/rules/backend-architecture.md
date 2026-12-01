@@ -41,6 +41,8 @@ apps/api/
 └── vitest.config.ts
 ```
 
+Porta **3002** (desenvolvimento e VPS) e processo PM2 **`api-nova`** ([acordo da plataforma](../docs/plataforma/ACORDO.md) D-03).
+
 **Módulo novo** = uma pasta em `modulos/` com `index.ts`, `{módulo}.module.ts` e as quatro camadas, mais um schema próprio no `schema.prisma`. Pasta só nasce quando tem o primeiro arquivo.
 
 **Nomes:** arquivos em `kebab-case` e em PT-BR, **por ação** (`conectar-erp.ts`, `renovar-licenca.ts`, `emitir-nfe.ts`). Classes em `PascalCase` com o mesmo nome (`ConectarErp`). Nada de `utils.ts` ou `helpers.ts` genéricos dentro de um módulo.
@@ -142,7 +144,7 @@ export class ErpConexaoController {
 - **Ouvinte assíncrono** (`comunicacao`, `auditoria`): recebe pela **outbox** (pg-boss) **depois do commit**. Nenhum e-mail ou push sai de dentro de uma transação.
 - O ouvinte fica em `infra/` do módulo que **reage** e chama um caso de uso do próprio módulo.
 - Todo ouvinte é **idempotente**: receber o mesmo evento duas vezes não duplica efeito (use o id do evento ou do gateway).
-- Uma requisição = um caso de uso = uma transação.
+- Uma requisição = um caso de uso = uma transação. O caso de uso abre a transação pela porta `UnidadeDeTrabalho` (`plataforma/banco/unidade-de-trabalho.ts`): `await this.unidadeDeTrabalho.executar(async () => { ... })`. Os repositórios usam a transação aberta sem recebê-la por parâmetro.
 - Tarefa agendada é do módulo que tem o assunto (pg-boss garante execução única). Nunca uma tarefa para vários assuntos (o `features/cron` do legado é o contraexemplo).
 
 ---
@@ -150,7 +152,8 @@ export class ErpConexaoController {
 ## 6. Configuração, segurança e logs
 
 - **Configuração:** só `plataforma/config/` lê `process.env`, valida com Zod no boot e exporta um objeto tipado. Segredo obrigatório em produção ausente → a API **não sobe** (chaves RSA da licença, `FISCAL_TOKENS_KEY`, segredo do JWT). Nunca gerar segredo "de reserva" nem imprimi-lo (achado S3).
-- **Segurança por rota:** toda rota declara quem pode chamá-la (admin, ERP com token, público) **no próprio método**. O guard global nega por padrão. Rota de laboratório (`/debug`) não existe em produção.
+- **Segurança por rota:** toda rota declara quem pode chamá-la **no próprio método**, com `@RotaDoAdmin()`, `@RotaDoErp()`, `@RotaDoErpLegada()` ou `@RotaPublica()` (`plataforma/seguranca`). O guard global nega por padrão e o boot falha se faltar a declaração.
+- **Erros de negócio:** `ErroDeNegocio` mora em `plataforma/erros/erro-de-negocio.ts`, arquivo sem nenhum import e o **único** de fora que o `dominio/` pode importar. A tabela tipo → status HTTP fica em `plataforma/http/status-por-tipo.ts`. Rota de laboratório (`/debug`) não existe em produção.
 - **ERP:** o guard da licença consulta `obterDireitos` (com cache curto) e recusa licença que não esteja ativa (achado S2). Credencial nunca vai na URL (achado S8). Chave de ativação de 128 bits gerada num lugar só (achado S1).
 - **Tokens de uso único** (e-mail, senha): um por finalidade, salvo como **hash** (achado S10).
 - **Logs:** pino em JSON, com identificador da requisição, licença e `X-ERP-Versao`. **Nunca** registre senha, token, chave de ativação, chave privada, CPF/CNPJ inteiro, XML fiscal ou corpo de webhook com dado de cartão.
@@ -173,7 +176,4 @@ export class ErpConexaoController {
 
 Lista viva. Ao fechar uma, mova para a seção certa e apague daqui.
 
-- Porta da API em desenvolvimento e nome do processo no PM2.
-- Como o caso de uso abre a transação (porta `UnidadeDeTrabalho` em `aplicacao/portas` implementada em `plataforma/banco`, ou decorator).
-- Classe base dos erros de negócio e tabela `codigo → status HTTP`.
-- Nome e formato dos decorators de segurança por rota.
+- _(nenhuma: porta, transação, erros e decorators fechados no [acordo da plataforma](../docs/plataforma/ACORDO.md) e aplicados acima)_

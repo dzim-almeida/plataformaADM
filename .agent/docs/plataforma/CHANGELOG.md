@@ -1,5 +1,19 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-01 — PLAT-03 HTTP: validação, envelope, erros, formato legado e OpenAPI
+
+**Módulos afetados:** plataforma
+**Onde:** apps/api, regras `api-contract` e `backend-architecture`
+
+### Adicionado
+- Pipe global do nestjs-zod: corpo inválido vira `422 ENTRADA_INVALIDA` com `detalhes: [{ campo, mensagem }]` em PT-BR (sem mudar o idioma do Zod no projeto).
+- Envelope `{ data }` e filtro de erros `{ erro: { codigo, mensagem, detalhes } }`; tabela tipo → status em `status-por-tipo.ts`.
+- `@FormatoLegado()` e `ErroNoFormatoLegado` para o `legado-erp` responder como o legado.
+- `npm run openapi` e `openapi:conferir`; `apps/api/openapi.json` (só rotas `/v2`).
+
+### Decisões
+- `@RespostaV2` no lugar de `@ZodResponse` para documentar a resposta já embrulhada (revisão 1 da spec).
+
 ## 2026-12-01 — PLAT-02 Banco, unidade de trabalho e erro de negócio
 
 **Módulos afetados:** plataforma

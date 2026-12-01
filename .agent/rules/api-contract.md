@@ -67,7 +67,7 @@ As rotas que o ERP chama hoje estão listadas em `docs/erp-portas-de-entrada.md`
 - `mensagem`: PT-BR, para a pessoa que está usando; sem jargão, sem stack trace, SQL ou caminho de arquivo.
 - `detalhes`: `null`, ou a lista de campos inválidos no `422`: `[{ "campo": "cliente.cnpj", "mensagem": "CNPJ inválido" }]`.
 - `500`: código `ERRO_INTERNO` e mensagem genérica; o detalhe vai só para o log.
-- Erro de negócio nasce no **domínio** (`ErroDeNegocio` com código); o filtro de `plataforma/http` traduz para o status.
+- Erro de negócio nasce no **domínio** (`ErroDeNegocio` com código e **tipo**); o filtro de `plataforma/http` traduz o tipo para o status (`plataforma/http/status-por-tipo.ts`).
 
 | Situação | Status |
 |----------|--------|
@@ -77,7 +77,8 @@ As rotas que o ERP chama hoje estão listadas em `docs/erp-portas-de-entrada.md`
 | Regra de negócio violada / conflito de estado / duplicidade | `409` |
 | Entrada com formato inválido | `422` (pipe Zod) |
 | Muitas tentativas | `429` |
-| Versão do ERP abaixo da mínima | código `ERP_DESATUALIZADO` (status a fechar na fase 0) |
+| `/v2/erp/*` sem o cabeçalho `X-ERP-Versao` | `400` com código `ERP_VERSAO_AUSENTE` |
+| Versão do ERP abaixo da mínima | `426` com código `ERP_DESATUALIZADO` |
 | Bug do servidor | `500` |
 
 ---
@@ -85,8 +86,8 @@ As rotas que o ERP chama hoje estão listadas em `docs/erp-portas-de-entrada.md`
 ## 6. Cabeçalhos do ERP
 
 - Toda chamada do ERP traz `X-ERP-Versao`. A API **registra** a versão por rota (indicador "chamadas às rotas antigas") e a coloca no log da requisição.
-- Rotas `/v2/erp/*` recusam chamada sem `X-ERP-Versao` (com o código de erro definido na fase 0). As rotas antigas **aceitam** sem o cabeçalho (ERP antigo não manda).
-- Versão abaixo da mínima configurada → erro `ERP_DESATUALIZADO` com mensagem "atualize para continuar".
+- Rotas `/v2/erp/*` recusam chamada sem `X-ERP-Versao` (`400 ERP_VERSAO_AUSENTE`). As rotas antigas **aceitam** sem o cabeçalho (ERP antigo não manda).
+- Versão abaixo da mínima configurada (`ERP_VERSAO_MINIMA`) → `426 ERP_DESATUALIZADO`, mensagem "Atualize o StartBIG para continuar.".
 
 ---
 
@@ -94,7 +95,8 @@ As rotas que o ERP chama hoje estão listadas em `docs/erp-portas-de-entrada.md`
 
 1. Os schemas Zod de `http/` geram o OpenAPI (nestjs-zod).
 2. Do OpenAPI saem os tipos de `packages/contratos` (usados pelo painel) e o cliente Python do ERP.
-3. Mudou um schema de `http/`? Regenere `packages/contratos` **no mesmo commit** e confira o diff do OpenAPI.
+3. Mudou um schema de `http/`? Regenere o `apps/api/openapi.json` (`npm run openapi --workspace=apps/api`) **no mesmo commit** e confira o diff (o CI falha se ele estiver velho).
+   > **Revisão (2026-12-01, [acordo da plataforma](../docs/plataforma/ACORDO.md) D-12):** `packages/contratos` nasce na primeira spec do painel que consumir o `/v2`. Até lá, o contrato gerado é só o `openapi.json`.
 4. Nunca edite `packages/contratos` à mão.
 
 ---
@@ -139,5 +141,3 @@ Mudar rota, método, status, nome de campo, código de erro ou formato **já em 
 Lista viva. Ao fechar uma, mova para a seção certa e apague daqui.
 
 - Formato da paginação dentro de `{ data }` (ex.: `{ data: [...], paginacao: { pagina, porPagina, total } }`).
-- Status HTTP do `ERP_DESATUALIZADO` e do pedido sem `X-ERP-Versao`.
-- Se o painel chama `/v2/<recurso>` ou um prefixo próprio (`/v2/admin/...`).
