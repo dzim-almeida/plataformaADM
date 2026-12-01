@@ -1,5 +1,19 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-01 — PLAT-10 Migração de base do legado e fim do `db push`
+
+**Módulos afetados:** plataforma (legado: `prisma/`)
+**Onde:** `prisma/`, `prisma.config.ts`, `package.json`, `scripts/`, `docs/migracao-de-base-legado.md`
+
+### Adicionado
+- Migração de base `20261201230000_base_schema_atual` (schema inteiro, 29 tabelas, gerada do vazio).
+- `npm run db:migrar` (`prisma migrate deploy`); `db:push` recusa `NODE_ENV=production`.
+- `shadowDatabaseUrl` no `prisma.config.ts` (`SHADOW_DATABASE_URL`).
+- Roteiro de produção em `docs/migracao-de-base-legado.md` (o usuário executa antes do primeiro deploy com a PLAT-11).
+
+### Alterado
+- As duas migrações antigas foram arquivadas em `prisma/migracoes-arquivadas/` (estavam quebradas). ADR-006, decisão do usuário.
+
 ## 2026-12-01 — PLAT-09 Aviso de versão mínima no legado
 
 **Módulos afetados:** plataforma

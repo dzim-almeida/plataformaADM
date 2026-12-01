@@ -27,7 +27,7 @@ backup (Cloudflare R2) e o painel administrativo. Monorepo com npm workspaces, N
 | `packages/database` | Prisma Client e repositórios do legado |
 | `packages/schemas` | Schemas Zod compartilhados entre API e painel |
 | `packages/ui` | Sem uso (achado do code review) |
-| `prisma/` | `schema.prisma` do legado (schema `public`), migrações (desatualizadas) e seed |
+| `prisma/` | `schema.prisma` do legado (schema `public`), migrações (a partir da base de 2026-12-01; as antigas em `migracoes-arquivadas/`) e seed |
 | `scripts/` | Scripts de operação e diagnóstico (falam com Stripe, Asaas, R2, Focus ou alteram dados) |
 | `docs/` | Contratos com o ERP (`erp-*.md`, `backup-*.md`, `renovacao-*.md`) e guias de operação |
 
@@ -63,6 +63,9 @@ npx tsc --noEmit -p apps/server/tsconfig.json   # checagem de tipos do legado (o
 ```
 ```bash
 npm run db:generate         # regenera o Prisma Client
+```
+```bash
+npm run db:migrar           # aplica as migrações do legado (prisma migrate deploy); substitui o db:push em produção
 ```
 
 Comandos que mexem em banco, build ou produção (`npm run db:push`, `npm run db:seed`, `npm run build`, `npm run deploy`)
