@@ -1,0 +1,67 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v2/saude": {
+      "get": {
+        "operationId": "SaudeController_verificar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaDaSaude"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Saude"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "plataformaADM — API v2",
+    "description": "Contrato do sistema novo (apps/api). Sucesso em { data }; erro em { erro: { codigo, mensagem, detalhes } }.",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "RespostaDaSaude": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok"
+                ]
+              },
+              "banco": {
+                "type": "string",
+                "enum": [
+                  "ok"
+                ]
+              }
+            },
+            "required": [
+              "status",
+              "banco"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    }
+  }
+}

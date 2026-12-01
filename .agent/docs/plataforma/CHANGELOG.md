@@ -1,5 +1,124 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-01 — PLAT-09 Aviso de versão mínima no legado
+
+**Módulos afetados:** plataforma
+**Onde:** apps/server (legado), `docs/erp-portas-de-entrada.md`
+
+### Adicionado
+- Middleware `versaoMinima` nas rotas `/erp/*` e `/licenca/*`: com `ERP_VERSAO_MINIMA` definida e `X-ERP-Versao` menor, responde `426 ERP_DESATUALIZADO` no formato do legado. Desligado sem a variável; o ERP sem o cabeçalho passa sempre.
+- Contrato com o ERP documenta o cabeçalho `X-ERP-Versao` e o 426.
+
+## 2026-12-01 — PLAT-08 Legado registra cada chamada
+
+**Módulos afetados:** plataforma
+**Onde:** apps/server (legado), `infra/relatorios/`
+
+### Adicionado
+- Middleware `registroDeChamadas` no legado: uma linha JSON por resposta (método, rota-padrão, status, duração, `X-ERP-Versao`), sem corpo, query, token ou cookie. Nenhuma resposta muda.
+- `infra/relatorios/chamadas-por-rota.mjs`: total, 5xx, p50 e p95 por rota, e chamadas por versão do ERP.
+
+### Decisões
+- Recomendada a rotação de logs do PM2 antes do deploy (revisão 1 da spec).
+
+## 2026-12-01 — PLAT-06 Regras de fronteira e CI
+
+**Módulos afetados:** plataforma
+**Onde:** apps/api, `.github/workflows/api.yml`, `CLAUDE.md`, `AGENT.md`
+
+### Adicionado
+- `.dependency-cruiser.cjs` com as 8 regras de fronteira, `no-circular` e `not-to-unresolvable`; script `fronteiras`.
+- Miniprojeto `testes/fronteiras/` com um import proibido por regra e o teste que prova cada uma.
+- CI `api`: tipos, fronteiras, OpenAPI em dia, testes com PostgreSQL, build e `npm audit` (aviso).
+- Spec nova **PLAT-12** (atualização de segurança das dependências, legado e novo juntos).
+
+### Decisões
+- `npm audit` como aviso até a PLAT-12, decisão do usuário; `dependency-cruiser` 18.7.1 para não mudar o `semver` do legado (revisão 1 da spec).
+
+## 2026-12-01 — PLAT-07 Ferramenta de gravação de contratos
+
+**Módulos afetados:** plataforma (apoio aos testes do `legado-erp`)
+**Onde:** `apps/api/testes/contrato/`
+
+### Adicionado
+- Formato das gravações (requisição → resposta), coringas para campos variáveis e `compararComGravacao()` com o caminho de cada diferença.
+- `subirLegadoEmMemoria()` com o filtro de erro e o `AuthGuard` reais do legado; `GuardDoErpDeTeste` no lugar do guard da licença.
+- `verificarCenario()`: grava com `GRAVAR_CONTRATOS=1` ou confere; script `contrato:gravar`.
+
+### Decisões
+- Legado carregado por `importarDoLegado()` para o `strict` do `apps/api` não entrar nele (revisão 1 da spec).
+
+## 2026-12-01 — PLAT-05 Agendador de tarefas (pg-boss)
+
+**Módulos afetados:** plataforma
+**Onde:** apps/api
+
+### Adicionado
+- `plataforma/agendador`: porta `Agendador` (`registrar`, `remover`) e `AgendadorPgBoss`. Cada disparo roda uma vez mesmo com dois processos; falha vai para o log e não é repetida; fuso de São Paulo; schema `pgboss`.
+
+### Corrigido
+- PLAT-02: erro de conexão do `pg` sem quem escute derrubava o processo. Agora o pool registra no log e a transação descarta a conexão que caiu.
+
+### Decisões
+- `pg-boss` 12.18.2 (decisão do usuário), para não mudar o driver de banco do legado; limite por tarefa de 1 hora (revisão 1 da spec).
+
+## 2026-12-01 — PLAT-04 Segurança por rota, versão do ERP, limite e saúde
+
+**Módulos afetados:** plataforma
+**Onde:** apps/api
+
+### Adicionado
+- `@RotaDoAdmin()`, `@RotaDoErp()`, `@RotaDoErpLegada()` e `@RotaPublica()`; guard global que nega rota sem declaração, e o boot falha listando as rotas sem carimbo.
+- Tokens: admin HS256 e ERP RS256 com algoritmo fixo (recusa o ataque de troca de algoritmo); mensagens de 401 iguais às do legado.
+- `X-ERP-Versao`: `400 ERP_VERSAO_AUSENTE` no `/v2/erp/*`, `426 ERP_DESATUALIZADO` abaixo de `ERP_VERSAO_MINIMA`.
+- Limite de 100 requisições por minuto (por rota e por IP), `trust proxy` só para o próprio servidor, Helmet e CORS.
+- `GET /v2/saude` (pública), com `503 BANCO_INDISPONIVEL` quando o banco cai.
+
+### Decisões
+- Throttler na versão do legado; limite por rota e por IP, como o legado (revisão 1 da spec).
+
+## 2026-12-01 — PLAT-03 HTTP: validação, envelope, erros, formato legado e OpenAPI
+
+**Módulos afetados:** plataforma
+**Onde:** apps/api, regras `api-contract` e `backend-architecture`
+
+### Adicionado
+- Pipe global do nestjs-zod: corpo inválido vira `422 ENTRADA_INVALIDA` com `detalhes: [{ campo, mensagem }]` em PT-BR (sem mudar o idioma do Zod no projeto).
+- Envelope `{ data }` e filtro de erros `{ erro: { codigo, mensagem, detalhes } }`; tabela tipo → status em `status-por-tipo.ts`.
+- `@FormatoLegado()` e `ErroNoFormatoLegado` para o `legado-erp` responder como o legado.
+- `npm run openapi` e `openapi:conferir`; `apps/api/openapi.json` (só rotas `/v2`).
+
+### Decisões
+- `@RespostaV2` no lugar de `@ZodResponse` para documentar a resposta já embrulhada (revisão 1 da spec).
+
+## 2026-12-01 — PLAT-02 Banco, unidade de trabalho e erro de negócio
+
+**Módulos afetados:** plataforma
+**Onde:** apps/api, `CLAUDE.md`
+
+### Adicionado
+- `plataforma/banco`: pool `pg`, `BancoDeDados.consultar()` com SQL parametrizado e a porta `UnidadeDeTrabalho` (transação implícita para os repositórios, explícita no caso de uso).
+- `plataforma/erros/erro-de-negocio.ts`: `ErroDeNegocio` com `codigo`, `mensagem`, `tipo` e `detalhes`, sem nenhum import.
+- Banco descartável dos testes de integração (`TESTE_DATABASE_URL`, só host local), com o schema do legado aplicado por `prisma db push` só nele.
+
+### Decisões
+- `pg` fixado na versão do legado (8.20.0); unidade de trabalho em três arquivos para evitar import circular (revisão 1 da spec).
+
+## 2026-12-01 — PLAT-01 Esqueleto do `apps/api`, configuração e logs
+
+**Módulos afetados:** plataforma
+**Onde:** apps/api (novo), `package.json` e `package-lock.json` da raiz, `CLAUDE.md`
+
+### Adicionado
+- Workspace `apps/api` (`@startbig/api`): TypeScript `strict`, build para `dist/`, porta 3002.
+- `plataforma/config`: configuração validada com Zod no boot; sem `DATABASE_URL`, `JWT_SECRET` ou `LICENCA_PUBLIC_KEY` a API não sobe.
+- `plataforma/logs`: pino em JSON e uma linha `tipo: "chamada"` por requisição (rota-padrão, status, duração, licença, versão do ERP).
+- Vitest com os projetos `unidade` e `integracao`; scripts `dev:api` e `test:api` na raiz.
+
+### Decisões
+- `@types/express` acrescentado (aprovado pelo usuário); `supertest` trocado pelo `fetch` do Node e `@swc/core` fixado na versão do legado, para não mudar versões que o legado usa (revisão 1 da spec).
+- Dependências instaladas com o npm 11 (o npm 10.9.9 quebra com o Vitest).
+
 ## 2026-12-01 — Planejamento da série
 
 **Módulos afetados:** plataforma

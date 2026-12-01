@@ -6,7 +6,8 @@ Leia este índice no início de toda tarefa (skill `doc` §2) e abra só os apre
 
 | Aprendizado | Área | Quando abrir |
 |-------------|------|--------------|
-| _(nenhum aprendizado registrado ainda)_ | — | — |
+| [O npm 10.9.9 quebra ao instalar o Vitest; instale com o npm 11](./2026-12-01-npm-10-quebra-com-vitest.md) | ambiente, dependências | Antes de rodar `npm install <pacote>` ou mudar uma versão em qualquer `package.json` |
+| [Na sessão na nuvem, o PostgreSQL de teste não pode morar no scratchpad](./2026-12-01-postgres-de-teste-fora-do-scratchpad.md) | ambiente do agente, testes | Antes de subir um PostgreSQL local para os testes de integração numa sessão na nuvem |
 
 ## Promovidos
 

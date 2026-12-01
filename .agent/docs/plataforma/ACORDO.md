@@ -2,6 +2,8 @@
 
 > Escrito na skill `spec` §2.2. Decisões numeradas (`D-NN`) para as specs e os testes citarem.
 
+> **Revisão 1 (2026-12-01) — D-22, decisão do usuário na PLAT-06:** o `npm audit` do CI roda como **aviso** (não bloqueia) até a PLAT-12, porque as 6 vulnerabilidades encontradas estão em pacotes que o legado também usa, e a correção do `multer` (Nest 11.2.12) só passa na regra das duas semanas em 2026-12-09. O audit verde é obrigatório antes da virada do backup.
+
 **Status:** Aprovado em 2026-12-01 — o usuário aceitou **todas as recomendações em bloco** e pediu as specs de uma vez, com revisão dele no fim. A [ADR-004](../_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md) foi aceita pelo usuário em 2026-12-01.
 
 ## 1. Contexto
@@ -139,10 +141,12 @@ A plataforma tem uma rota própria: `GET /v2/saude` (`@RotaPublica()`), que resp
 
 ## 6. Pontos pendentes
 
-- **P-01** Qual proxy fica na frente da API na VPS hoje (nginx, Caddy, Cloudflare)? A PLAT-11 escreve o `rotas.conf` para nginx; se for outro, a spec ganha uma revisão antes de ser aplicada. **A conferir na VPS** antes da PLAT-11.
-- **P-02** Qual é o `SERVER_URL` do painel na VPS? Se for `localhost:3001` direto, a virada de qualquer rota do painel precisa apontar o `SERVER_URL` para o nginx (passo registrado na backup SPEC-07). **A conferir na VPS.**
+- **P-01** Qual proxy fica na frente da API na VPS hoje (nginx, Caddy, Cloudflare)? A PLAT-11 escreve o `rotas.conf` para nginx; se for outro, a spec ganha uma revisão antes de ser aplicada. **Respondido (2026-12-01): assumir nginx**; se na hora de aplicar a VPS usar outro proxy, a PLAT-11 ganha uma revisão.
+- **P-02** Qual é o `SERVER_URL` do painel na VPS? Se for `localhost:3001` direto, a virada de qualquer rota do painel precisa apontar o `SERVER_URL` para o nginx (passo registrado na backup SPEC-07). **Respondido (2026-12-01):** o `SERVER_URL` do painel passa a ser o **domínio público** da API (`https://api.startbig.com.br`), já na PLAT-11: o painel sempre passa pelo proxy, como o ERP.
 - **P-03** O ERP desktop (outro repositório, em Python) precisa mandar `X-ERP-Versao` em toda chamada. Sem isso o Portão A não fecha. Fora deste repositório: depende do time do ERP.
 - **P-04** [ADR-004](../_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md) **Aceita em 2026-12-01:** o item "testes de contrato" do Portão A passa a ser cumprido **por módulo**, antes da virada de cada um, em vez de todas as rotas `/erp/*` de uma vez.
+
+- **P-05** Docker para o sistema novo? **Respondido (2026-12-01):** PM2 agora (PLAT-11, com `pm2-logrotate`); Docker avaliado na fase 7, na [ADR-005](../_arquitetura/adr/ADR-005-DOCKER-DEPOIS-DO-LEGADO.md) (Proposta).
 
 ## 7. Fora do escopo (registrado)
 
