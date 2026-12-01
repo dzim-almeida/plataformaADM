@@ -2,12 +2,19 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Sistema novo (`apps/api/src/modulos/backup/`) |
 | Fase         | 1 · Backup |
 | Dependências | PLAT-01, PLAT-02 (`ErroDeNegocio`, `UnidadeDeTrabalho`) |
 | Bloqueia     | SPEC-03, SPEC-04, SPEC-05 |
-| Referência   | [acordo](../../docs/backup/ACORDO.md) D-05, D-07, D-08, D-09, D-10, D-13, §4.3; LIC-05 `erp-backup.service.ts`; `features/backup/backup.service.ts`; `cron.service.ts` |
+| Referência   | [acordo](../../../docs/backup/ACORDO.md) D-05, D-07, D-08, D-09, D-10, D-13, §4.3; LIC-05 `erp-backup.service.ts`; `features/backup/backup.service.ts`; `cron.service.ts` |
+
+> **Revisão 1 (2026-12-01) — implementação:** sem mudança de comportamento; três pontos de interpretação e os arquivos fora da lista ficam registrados aqui.
+> - **Bucket não configurado (§6.7):** a checagem de `armazenamento.configurado` acontece logo antes do **primeiro uso do bucket** em cada caso de uso, o mesmo ponto em que o legado lançava `BACKUP_NAO_CONFIGURADO` (ao montar o cliente S3). Assim um envio recusado por regra (ex.: ciclo divergente) continua recebendo o erro da regra, como no legado.
+> - **`ultimoConfirmadoAntesDe` (§6.6, retenção):** devolve, por licença, o confirmado mais novo **entre os emitidos antes do limite** — a mesma consulta do legado (`findBackupsDeLicencasMortas`).
+> - **Tarefas sem bucket:** escrevem "bucket não configurado" no diário e devolvem contagem zero (o legado só retornava; a SPEC-04 §6.2 pede a linha no log).
+> - **Fora da lista:** `aplicacao/licenca-do-servidor.ts` (carregar a licença, exigir o servidor atual e saber se o trial já tem full — passos repetidos por 3 casos de uso); `erroDoBloqueio()` em `dominio/direito-ao-backup.ts`; `testes/em-memoria/backup-repositorio-em-memoria.ts`, `outras-portas-em-memoria.ts` (as 6 portas) e `cenario.ts`.
+> - **Ficou de fora:** as duas linhas de log do legado na restauração ("corrente com buraco" e "download emitido"): a aplicação só tem porta de log nas tarefas. Anotado como pendência do módulo.
 
 ## 1. Objetivo
 
@@ -278,10 +285,10 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] Nenhum arquivo de `dominio/` importa algo além do próprio domínio e de `plataforma/erros/erro-de-negocio.ts`
-- [ ] Nenhum `new Date()` ou `Date.now()` em `dominio/` nem em `aplicacao/` (o relógio vem pela porta)
-- [ ] Toda mensagem da tabela §6.3 é igual, caractere por caractere, à do legado (provado pelas gravações da SPEC-01 quando a SPEC-05 roda)
-- [ ] Testes da §10 passando com portas em memória (`npm run test:unidade`)
+- [x] Nenhum arquivo de `dominio/` importa algo além do próprio domínio e de `plataforma/erros/erro-de-negocio.ts`
+- [x] Nenhum `new Date()` ou `Date.now()` em `dominio/` nem em `aplicacao/` (o relógio vem pela porta)
+- [x] Toda mensagem da tabela §6.3 é igual, caractere por caractere, à do legado (conferida texto a texto contra o legado com LIC-05 em 2026-12-01; a prova pelas gravações vem com a SPEC-01 e a SPEC-05)
+- [x] Testes da §10 passando com portas em memória (`npm run test:unidade`)
 
 ## 10. Casos de teste
 

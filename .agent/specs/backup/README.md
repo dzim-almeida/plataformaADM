@@ -9,7 +9,7 @@ Migração do backup em nuvem (ERP → Cloudflare R2) do legado (`features/erp/e
 | Spec | Arquivo | Lugar | Situação | O que entrega |
 |------|---------|-------|----------|---------------|
 | BKP-01 | [`SPEC-01-CONTRATO-BACKUP.md`](./SPEC-01-CONTRATO-BACKUP.md) | Sistema novo (testes) | Backlog | 50 gravações das 7 rotas antigas (com LIC-05) |
-| BKP-02 | [`SPEC-02-DOMINIO-BACKUP.md`](./SPEC-02-DOMINIO-BACKUP.md) | Sistema novo | Backlog | Regras puras, portas e 13 casos de uso testados em memória |
+| BKP-02 | [`SPEC-02-DOMINIO-BACKUP.md`](./completed/SPEC-02-DOMINIO-BACKUP.md) | Sistema novo | Concluída | Regras puras, portas e 13 casos de uso testados em memória |
 | BKP-03 | [`SPEC-03-INFRA-V2-BACKUP.md`](./SPEC-03-INFRA-V2-BACKUP.md) | Sistema novo | Backlog | SQL sobre o `public`, R2 e as 7 rotas `/v2` |
 | BKP-04 | [`SPEC-04-TAREFAS-BACKUP.md`](./SPEC-04-TAREFAS-BACKUP.md) | Sistema novo | Backlog | Tarefas no pg-boss, desligadas por padrão |
 | BKP-05 | [`SPEC-05-LEGADO-ERP-BACKUP.md`](./SPEC-05-LEGADO-ERP-BACKUP.md) | Sistema novo | Backlog | Rotas antigas no `legado-erp`, gravações verdes |
