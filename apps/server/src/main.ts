@@ -21,6 +21,7 @@ import { NestFactory } from '@nestjs/core'
 import { AppModule } from './app.module'
 import { HttpExceptionFilter } from './core/filters/http-exception.filter'
 import { validarSegredosProducao } from './core/config/secrets'
+import { registroDeChamadas } from './core/middleware/registro-de-chamadas'
 
 async function bootstrap() {
   // Em produção, derruba o boot se faltar algum segredo obrigatório (JWT/Stripe)
@@ -30,6 +31,10 @@ async function bootstrap() {
 
   // Headers de segurança (clickjacking, MIME sniffing, etc.)
   app.use(helmet())
+
+  // Uma linha JSON por chamada (rota, status, tempo, versão do ERP) — PLAT-08 do
+  // Plano de Refatoração. Só observa: nenhuma resposta muda.
+  app.use(registroDeChamadas)
 
   // CORS: em produção só as origens listadas em CORS_ORIGINS (separadas por vírgula)
   // podem chamar a API pelo navegador. Requisições server-to-server (proxy do Next,

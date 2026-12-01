@@ -1,5 +1,17 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-01 — PLAT-08 Legado registra cada chamada
+
+**Módulos afetados:** plataforma
+**Onde:** apps/server (legado), `infra/relatorios/`
+
+### Adicionado
+- Middleware `registroDeChamadas` no legado: uma linha JSON por resposta (método, rota-padrão, status, duração, `X-ERP-Versao`), sem corpo, query, token ou cookie. Nenhuma resposta muda.
+- `infra/relatorios/chamadas-por-rota.mjs`: total, 5xx, p50 e p95 por rota, e chamadas por versão do ERP.
+
+### Decisões
+- Recomendada a rotação de logs do PM2 antes do deploy (revisão 1 da spec).
+
 ## 2026-12-01 — PLAT-06 Regras de fronteira e CI
 
 **Módulos afetados:** plataforma

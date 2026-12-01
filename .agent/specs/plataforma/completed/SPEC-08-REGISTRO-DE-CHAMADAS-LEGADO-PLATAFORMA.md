@@ -2,12 +2,18 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Em andamento (desde 2026-12-01) |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Legado (`apps/server`) + `infra/relatorios/` |
 | Fase         | 0 · Fundação — bloco 2 (Portão A) |
 | Dependências | — (independe do bloco 1) |
 | Bloqueia     | PLAT-09; backup SPEC-07 (a virada compara com a semana anterior no legado) |
-| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-24; plano §3.1 item 1 e §9 (indicadores); riscos R4 e R8; regra `legacy-server` §1 (pré-requisito da fase 0) |
+| Referência   | [acordo](../../../docs/plataforma/ACORDO.md) D-24; plano §3.1 item 1 e §9 (indicadores); riscos R4 e R8; regra `legacy-server` §1 (pré-requisito da fase 0) |
+
+> **Revisão 1 (2026-12-01) — implementação:**
+> - O teste do middleware usa um app **Express** puro com uma rota no mesmo formato, e não um app Nest: os testes do legado são compilados pelo `tsx` sem suporte a decorators (a pasta `test/` fica fora do `tsconfig` do legado).
+> - Rota inexistente registra `/<primeiro-pedaço>/*`, como a spec pede; com rota encontrada, `req.baseUrl` + o padrão.
+> - O relatório roda com `node --test infra/relatorios/chamadas-por-rota.test.mjs` (o Node 22 não aceita uma pasta no `--test`).
+> - O README do relatório recomenda a rotação de logs do PM2 antes do deploy (o log cresce uma linha por chamada).
 
 ## 1. Objetivo
 
@@ -97,11 +103,11 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] Toda resposta do legado gera uma linha `{"tipo":"chamada",...}` com método, rota-padrão, status, duração e versão
-- [ ] Nenhuma linha contém corpo, query string, `authorization` ou `cookie`
-- [ ] Nenhuma resposta do legado mudou (os testes existentes do legado passam: `npm test --workspace=apps/server`)
-- [ ] `npx tsc --noEmit -p apps/server/tsconfig.json` passa
-- [ ] O relatório, rodado num arquivo de exemplo do teste, imprime total, 5xx, p50 e p95 por rota e o total por versão
+- [x] Toda resposta do legado gera uma linha `{"tipo":"chamada",...}` com método, rota-padrão, status, duração e versão
+- [x] Nenhuma linha contém corpo, query string, `authorization` ou `cookie`
+- [x] Nenhuma resposta do legado mudou (os testes existentes do legado passam: `npm test --workspace=apps/server`)
+- [x] `npx tsc --noEmit -p apps/server/tsconfig.json` passa
+- [x] O relatório, rodado num arquivo de exemplo do teste, imprime total, 5xx, p50 e p95 por rota e o total por versão
 
 ## 10. Casos de teste
 
