@@ -14,7 +14,7 @@ A infraestrutura comum do sistema novo (`apps/api/src/plataforma/`) e os pré-re
 | PLAT-04 | [`SPEC-04-SEGURANCA-PLATAFORMA.md`](./completed/SPEC-04-SEGURANCA-PLATAFORMA.md) | 1 | Sistema novo | Concluída (2026-12-01) | Segurança por rota, `X-ERP-Versao`, limite, `/v2/saude` |
 | PLAT-05 | [`SPEC-05-AGENDADOR-PLATAFORMA.md`](./completed/SPEC-05-AGENDADOR-PLATAFORMA.md) | 1 | Sistema novo | Concluída (2026-12-01) | Tarefas agendadas com execução única (pg-boss) |
 | PLAT-06 | [`SPEC-06-FRONTEIRAS-E-CI-PLATAFORMA.md`](./SPEC-06-FRONTEIRAS-E-CI-PLATAFORMA.md) | 1 | Sistema novo + CI | Backlog | dependency-cruiser e workflow do GitHub |
-| PLAT-07 | [`SPEC-07-GRAVADOR-DE-CONTRATOS-PLATAFORMA.md`](./SPEC-07-GRAVADOR-DE-CONTRATOS-PLATAFORMA.md) | 1 | Sistema novo (testes) | Backlog | Gravar e conferir respostas do legado |
+| PLAT-07 | [`SPEC-07-GRAVADOR-DE-CONTRATOS-PLATAFORMA.md`](./completed/SPEC-07-GRAVADOR-DE-CONTRATOS-PLATAFORMA.md) | 1 | Sistema novo (testes) | Concluída (2026-12-01) | Gravar e conferir respostas do legado |
 | PLAT-08 | [`SPEC-08-REGISTRO-DE-CHAMADAS-LEGADO-PLATAFORMA.md`](./SPEC-08-REGISTRO-DE-CHAMADAS-LEGADO-PLATAFORMA.md) | 2 | Legado + infra | Backlog | Linha JSON por chamada; relatório por rota e versão |
 | PLAT-09 | [`SPEC-09-VERSAO-MINIMA-LEGADO-PLATAFORMA.md`](./SPEC-09-VERSAO-MINIMA-LEGADO-PLATAFORMA.md) | 2 | Legado | Backlog | `426 ERP_DESATUALIZADO` |
 | PLAT-10 | [`SPEC-10-MIGRACAO-DE-BASE-LEGADO-PLATAFORMA.md`](./SPEC-10-MIGRACAO-DE-BASE-LEGADO-PLATAFORMA.md) | 2 | Legado (Prisma) | Backlog | Fim do `db push` |

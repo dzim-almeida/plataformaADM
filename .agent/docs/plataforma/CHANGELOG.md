@@ -1,5 +1,18 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-01 — PLAT-07 Ferramenta de gravação de contratos
+
+**Módulos afetados:** plataforma (apoio aos testes do `legado-erp`)
+**Onde:** `apps/api/testes/contrato/`
+
+### Adicionado
+- Formato das gravações (requisição → resposta), coringas para campos variáveis e `compararComGravacao()` com o caminho de cada diferença.
+- `subirLegadoEmMemoria()` com o filtro de erro e o `AuthGuard` reais do legado; `GuardDoErpDeTeste` no lugar do guard da licença.
+- `verificarCenario()`: grava com `GRAVAR_CONTRATOS=1` ou confere; script `contrato:gravar`.
+
+### Decisões
+- Legado carregado por `importarDoLegado()` para o `strict` do `apps/api` não entrar nele (revisão 1 da spec).
+
 ## 2026-12-01 — PLAT-05 Agendador de tarefas (pg-boss)
 
 **Módulos afetados:** plataforma

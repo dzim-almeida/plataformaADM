@@ -2,12 +2,19 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Sistema novo (`apps/api/testes/contrato/`, fora de `src/`) |
 | Fase         | 0 · Fundação — bloco 1 |
 | Dependências | PLAT-02 (banco descartável dos testes) |
 | Bloqueia     | backup SPEC-01 e SPEC-05 |
-| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-23; [ADR-004](../../docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md) (Aceita); skill `strangler` §2; risco R1 |
+| Referência   | [acordo](../../../docs/plataforma/ACORDO.md) D-23; [ADR-004](../../../docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md) (Aceita); skill `strangler` §2; risco R1 |
+
+> **Revisão 1 (2026-12-01) — implementação:**
+> - O legado é carregado por `importarDoLegado('caminho')` (import em tempo de execução, por caminho calculado), não por `import` estático: com o import estático, o `tsc` strict do `apps/api` entra no legado (`strict: false`) e acusa erros que não são nossos (conferido com o `erp-backup.service.ts`). Os cenários das séries também usam `importarDoLegado`.
+> - `chaves-de-teste.ts` põe as chaves e o `JWT_SECRET` de teste no ambiente ao ser importado, e assina os tokens dos cenários (`assinarToken`).
+> - O `GuardDoErpDeTeste` aplica a conferência de máquina revogada **só se** o legado já tiver a função da LIC-05 (`hwidEstaRevogado`): serve antes e depois do merge.
+> - `contrato:gravar` liga `GRAVAR_CONTRATOS` pelo próprio Node, para funcionar também no Windows.
+> - Caso de teste 3 acrescentado em `subir-legado.test.ts`: grava um cenário de exemplo e confere sem diferença (critério de aceite 3).
 
 ## 1. Objetivo
 
@@ -151,11 +158,11 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] `compararComGravacao` aponta o caminho do campo em cada diferença
-- [ ] Coringas no meio de texto funcionam
-- [ ] Um cenário de exemplo, com um controller criado no próprio teste, grava o JSON e depois confere sem diferença
-- [ ] Nenhum arquivo de `apps/api/src/` importa `apps/server` (conferido pela PLAT-06)
-- [ ] `README.md` da ferramenta explica, com exemplo comentado, como escrever, gravar e conferir um cenário
+- [x] `compararComGravacao` aponta o caminho do campo em cada diferença
+- [x] Coringas no meio de texto funcionam
+- [x] Um cenário de exemplo, com um controller criado no próprio teste, grava o JSON e depois confere sem diferença
+- [x] Nenhum arquivo de `apps/api/src/` importa `apps/server` (conferido pela PLAT-06)
+- [x] `README.md` da ferramenta explica, com exemplo comentado, como escrever, gravar e conferir um cenário
 
 ## 10. Casos de teste — `testes/contrato/testes/`
 

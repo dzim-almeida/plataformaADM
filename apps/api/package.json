@@ -15,7 +15,8 @@
     "test:unidade": "vitest run --project unidade",
     "test:integracao": "vitest run --project integracao",
     "openapi": "npm run build && node dist/gerar-openapi.js",
-    "openapi:conferir": "npm run build && node dist/gerar-openapi.js --conferir"
+    "openapi:conferir": "npm run build && node dist/gerar-openapi.js --conferir",
+    "contrato:gravar": "node -e \"process.env.GRAVAR_CONTRATOS='1'; require('node:child_process').execSync('npx vitest run --project integracao', { stdio: 'inherit' })\""
   },
   "dependencies": {
     "@nestjs/common": "11.1.19",
