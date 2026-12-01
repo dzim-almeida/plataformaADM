@@ -2,12 +2,19 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Sistema novo (`apps/api`) |
 | Fase         | 0 · Fundação — bloco 1 |
 | Dependências | PLAT-03 |
 | Bloqueia     | backup SPEC-03 e SPEC-05 |
-| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-13 a D-17; regra `api-contract` §6; regra `backend-architecture` §6; achados B1, S3, S6 |
+| Referência   | [acordo](../../../docs/plataforma/ACORDO.md) D-13 a D-17; regra `api-contract` §6; regra `backend-architecture` §6; achados B1, S3, S6 |
+
+> **Revisão 1 (2026-12-01) — implementação:**
+> - `@nestjs/throttler` fixado em **6.5.0** (a versão do legado), em vez de 6.7.1, para não mudar o limitador do legado. `jsonwebtoken`, `@types/jsonwebtoken` e `helmet` já estavam na versão do legado.
+> - O limite de 100 por minuto é **por rota e por IP** (é assim que o throttler conta, no legado também), e não por IP no total como a §4.2 dizia. Os testes da §10.4 refletem isso.
+> - Os 401 saem como `UnauthorizedException` do Nest (mensagens do legado), e não como `ErroDeNegocio`: assim o formato antigo fica sem `codigo`, igual ao legado. O filtro da PLAT-03 dá o código `NAO_AUTENTICADO` (401) e `LIMITE_EXCEDIDO` (429) só no `/v2`.
+> - O `SegurancaModule` importa o `DiscoveryModule`, usado pela conferência no boot.
+> - Fora da lista: `seguranca/testes/apoio.ts` (chaves de teste e app de teste) e `saude/saude.module.ts`; teste 3 da §10.4 (IP vindo do `X-Forwarded-For` atrás do nginx).
 
 ## 1. Objetivo
 
@@ -172,14 +179,14 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] Controller com um método sem carimbo → a API não sobe e o erro lista `MÉTODO /rota (Controller.metodo)`
-- [ ] Mensagens das rotas legadas iguais às do legado (§4.2)
-- [ ] `/v2/erp/*` sem `X-ERP-Versao` → 400 `ERP_VERSAO_AUSENTE`; com versão menor que a mínima → 426
-- [ ] Rota legada sem o cabeçalho → passa; com versão menor e mínima definida → 426 no formato legado
-- [ ] 101ª requisição no mesmo minuto do mesmo IP → 429; com `X-Forwarded-For` vindo de fora do loopback, o IP considerado é o da conexão
-- [ ] `GET /v2/saude` responde `{ data: { status: "ok", banco: "ok" } }` sem token
-- [ ] Token do admin assinado com outro segredo, ou RS256 → 401; token do ERP HS256 → 401 (algoritmo fixo)
-- [ ] `openapi.json` regenerado com `/v2/saude`
+- [x] Controller com um método sem carimbo → a API não sobe e o erro lista `MÉTODO /rota (Controller.metodo)`
+- [x] Mensagens das rotas legadas iguais às do legado (§4.2)
+- [x] `/v2/erp/*` sem `X-ERP-Versao` → 400 `ERP_VERSAO_AUSENTE`; com versão menor que a mínima → 426
+- [x] Rota legada sem o cabeçalho → passa; com versão menor e mínima definida → 426 no formato legado
+- [x] 101ª requisição no mesmo minuto do mesmo IP → 429; com `X-Forwarded-For` vindo de fora do loopback, o IP considerado é o da conexão
+- [x] `GET /v2/saude` responde `{ data: { status: "ok", banco: "ok" } }` sem token
+- [x] Token do admin assinado com outro segredo, ou RS256 → 401; token do ERP HS256 → 401 (algoritmo fixo)
+- [x] `openapi.json` regenerado com `/v2/saude`
 
 ## 10. Casos de teste
 

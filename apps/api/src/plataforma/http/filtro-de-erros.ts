@@ -114,8 +114,11 @@ export class FiltroDeErros implements ExceptionFilter {
 
       let codigo = codigoDoCorpo ?? `ERRO_HTTP_${status}`
       let mensagem = original
-      if (!codigoDoCorpo && status === 404) [codigo, mensagem] = ['ROTA_NAO_ENCONTRADA', 'Rota não encontrada.']
+      // Códigos padrão do /v2 para os erros HTTP que não trazem código (no formato antigo, nada muda).
       if (!codigoDoCorpo && status === 400) [codigo, mensagem] = ['REQUISICAO_INVALIDA', 'Requisição inválida.']
+      if (!codigoDoCorpo && status === 401) codigo = 'NAO_AUTENTICADO' // mensagem = a do guard
+      if (!codigoDoCorpo && status === 404) [codigo, mensagem] = ['ROTA_NAO_ENCONTRADA', 'Rota não encontrada.']
+      if (!codigoDoCorpo && status === 429) [codigo, mensagem] = ['LIMITE_EXCEDIDO', 'Muitas requisições. Aguarde um minuto.']
 
       return { status, codigo, mensagem, detalhes, codigoLegado: codigoDoCorpo, mensagemLegada: original }
     }

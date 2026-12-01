@@ -1,5 +1,20 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-01 — PLAT-04 Segurança por rota, versão do ERP, limite e saúde
+
+**Módulos afetados:** plataforma
+**Onde:** apps/api
+
+### Adicionado
+- `@RotaDoAdmin()`, `@RotaDoErp()`, `@RotaDoErpLegada()` e `@RotaPublica()`; guard global que nega rota sem declaração, e o boot falha listando as rotas sem carimbo.
+- Tokens: admin HS256 e ERP RS256 com algoritmo fixo (recusa o ataque de troca de algoritmo); mensagens de 401 iguais às do legado.
+- `X-ERP-Versao`: `400 ERP_VERSAO_AUSENTE` no `/v2/erp/*`, `426 ERP_DESATUALIZADO` abaixo de `ERP_VERSAO_MINIMA`.
+- Limite de 100 requisições por minuto (por rota e por IP), `trust proxy` só para o próprio servidor, Helmet e CORS.
+- `GET /v2/saude` (pública), com `503 BANCO_INDISPONIVEL` quando o banco cai.
+
+### Decisões
+- Throttler na versão do legado; limite por rota e por IP, como o legado (revisão 1 da spec).
+
 ## 2026-12-01 — PLAT-03 HTTP: validação, envelope, erros, formato legado e OpenAPI
 
 **Módulos afetados:** plataforma
