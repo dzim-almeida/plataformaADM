@@ -1,5 +1,14 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-01 — PLAT-09 Aviso de versão mínima no legado
+
+**Módulos afetados:** plataforma
+**Onde:** apps/server (legado), `docs/erp-portas-de-entrada.md`
+
+### Adicionado
+- Middleware `versaoMinima` nas rotas `/erp/*` e `/licenca/*`: com `ERP_VERSAO_MINIMA` definida e `X-ERP-Versao` menor, responde `426 ERP_DESATUALIZADO` no formato do legado. Desligado sem a variável; o ERP sem o cabeçalho passa sempre.
+- Contrato com o ERP documenta o cabeçalho `X-ERP-Versao` e o 426.
+
 ## 2026-12-01 — PLAT-08 Legado registra cada chamada
 
 **Módulos afetados:** plataforma

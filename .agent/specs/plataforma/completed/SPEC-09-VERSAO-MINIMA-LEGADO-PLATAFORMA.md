@@ -2,12 +2,17 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Legado (`apps/server`) |
 | Fase         | 0 · Fundação — bloco 2 (Portão A) |
 | Dependências | PLAT-08 (mesmo ponto de entrada no `main.ts`) |
 | Bloqueia     | Portão A |
-| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-15 e D-25; plano §3.1 item 3; regra `api-contract` §6; risco R4 |
+| Referência   | [acordo](../../../docs/plataforma/ACORDO.md) D-15 e D-25; plano §3.1 item 3; regra `api-contract` §6; risco R4 |
+
+> **Revisão 1 (2026-12-01) — implementação:**
+> - O aviso de formato inválido de `ERP_VERSAO_MINIMA` sai na primeira chamada que lê a variável (uma vez só), e não no boot: o middleware relê a variável a cada chamada, então avisar no boot não cobriria uma troca do `.env`.
+> - O 426 vem **antes** da checagem do token: um ERP desatualizado com token inválido recebe "atualize", não 401.
+> - Teste com app Express puro (mesmo motivo da PLAT-08); caso extra "sem ERP_VERSAO_MINIMA, nada muda".
 
 ## 1. Objetivo
 
@@ -90,12 +95,12 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] Sem `ERP_VERSAO_MINIMA`, nenhuma resposta muda (testes existentes do legado passam)
-- [ ] Com `ERP_VERSAO_MINIMA=2.14.0` e `X-ERP-Versao: 2.9.0` numa rota `/erp/*` → 426 no formato do §4
-- [ ] Sem o cabeçalho → resposta normal
-- [ ] `/clientes` (painel) com versão baixa → resposta normal
-- [ ] `docs/erp-portas-de-entrada.md` documenta o cabeçalho e o 426
-- [ ] `npx tsc --noEmit -p apps/server/tsconfig.json` passa
+- [x] Sem `ERP_VERSAO_MINIMA`, nenhuma resposta muda (testes existentes do legado passam)
+- [x] Com `ERP_VERSAO_MINIMA=2.14.0` e `X-ERP-Versao: 2.9.0` numa rota `/erp/*` → 426 no formato do §4
+- [x] Sem o cabeçalho → resposta normal
+- [x] `/clientes` (painel) com versão baixa → resposta normal
+- [x] `docs/erp-portas-de-entrada.md` documenta o cabeçalho e o 426
+- [x] `npx tsc --noEmit -p apps/server/tsconfig.json` passa
 
 ## 10. Casos de teste — `apps/server/test/plataforma/versao-minima.test.ts`
 
