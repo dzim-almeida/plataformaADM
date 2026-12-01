@@ -52,7 +52,7 @@ function aplicarDados(linha: Linha, dados: Linha) {
 
 /**
  * O pedaço do `where` do Prisma que o fiscal usa: igualdade, `{ in }`, `{ not }`
- * e `{ gte }`. Operador desconhecido estoura, pela mesma razão do topo do arquivo.
+ * e `{ gte }` (e `{ lt }`, da limpeza de sessões do cron). Operador desconhecido estoura, pela mesma razão do topo do arquivo.
  */
 function casa(linha: Linha, where: Linha = {}): boolean {
   return Object.entries(where).every(([campo, cond]) => {
@@ -64,6 +64,7 @@ function casa(linha: Linha, where: Linha = {}): boolean {
         if (op === 'not') return v !== alvo
         if (op === 'gte') return v >= alvo
         if (op === 'gt')  return v > alvo
+        if (op === 'lt')  return v < alvo   // limpeza de sessões (cron do legado, backup BKP-06)
         if (op === 'contains') return cond.mode === 'insensitive'
           ? String(v ?? '').toLowerCase().includes(String(alvo).toLowerCase())
           : String(v ?? '').includes(alvo)

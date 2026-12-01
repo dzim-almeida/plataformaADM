@@ -1,5 +1,18 @@
 # Backup — Histórico de alterações
 
+## 2026-12-01 — BKP-06 Chave para desligar as tarefas de backup do legado
+
+**Módulos afetados:** backup
+**Onde:** apps/server (legado)
+
+### Adicionado
+- `BACKUP_TAREFAS_NO_LEGADO` no `features/cron/cron.service.ts`: com o texto `false`, o legado deixa de rodar `fecharBackupsPendurados` (no GC de 10 em 10 minutos) e verificação, rotação, retenção e órfãos (na rotina das 01:00). Ausente, vazia ou qualquer outro valor: tudo como antes.
+- Uma linha de log no boot com o estado da chave; `.env.example` documenta a variável e a troca na virada.
+- 4 testes em `apps/server/test/cron/tarefas-de-backup.test.ts`.
+
+### Decisões
+- O aviso de retenção por e-mail continua sempre ligado no legado (acordo D-20).
+
 ## 2026-12-01 — BKP-04 Tarefas no pg-boss (desligadas por padrão)
 
 **Módulos afetados:** backup
