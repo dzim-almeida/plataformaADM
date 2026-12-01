@@ -1,6 +1,8 @@
 // Testes da unidade de trabalho contra um PostgreSQL de verdade (PLAT-02 §10.2).
 // O banco é o descartável criado pelo testes/apoio/banco-descartavel.ts.
 import { describe, it, expect, beforeAll, afterAll, beforeEach, inject } from 'vitest'
+import { Writable } from 'node:stream'
+import { criarLogger } from '../../logs/logger'
 import { BancoDeDados } from '../banco-de-dados'
 import { UnidadeDeTrabalhoPg } from '../unidade-de-trabalho-pg'
 
@@ -8,7 +10,8 @@ let banco: BancoDeDados
 let unidade: UnidadeDeTrabalhoPg
 
 beforeAll(async () => {
-  banco = new BancoDeDados({ DATABASE_URL: inject('urlDoBancoDeTeste') })
+  const logger = criarLogger({ LOG_NIVEL: 'fatal' }, new Writable({ write(_p, _c, fim) { fim() } }))
+  banco = new BancoDeDados({ DATABASE_URL: inject('urlDoBancoDeTeste') }, logger)
   unidade = new UnidadeDeTrabalhoPg(banco)
   // Uma tabela só deste teste, no banco descartável.
   await banco.consultar('CREATE TABLE IF NOT EXISTS teste_unidade (id serial PRIMARY KEY, valor text NOT NULL)')

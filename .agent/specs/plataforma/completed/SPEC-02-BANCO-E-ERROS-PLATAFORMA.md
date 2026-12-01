@@ -9,6 +9,8 @@
 | Bloqueia     | PLAT-03, PLAT-05, PLAT-07; backup SPEC-02 e SPEC-03 |
 | Referência   | [acordo](../../../docs/plataforma/ACORDO.md) D-06, D-07, D-08, D-20; regra `backend-architecture` §3, §4 e §8 |
 
+> **Revisão 2 (2026-12-01) — correção encontrada na PLAT-05:** uma conexão do `pg` que caía emitia o evento `error` sem ninguém escutando, o que derruba o processo do Node. O `BancoDeDados` agora recebe o `LOGGER` e registra os erros do pool (`pool.on('error')`); a `UnidadeDeTrabalhoPg` escuta a conexão enquanto a usa e a descarta se ela cair.
+
 > **Revisão 1 (2026-12-01) — implementação:**
 > - `pg` e `@types/pg` fixados em **8.20.0** (a versão que o legado já usa), em vez de 8.23.1: com a 8.23.1 o npm subiria a versão do driver do banco do legado. O pg-boss (PLAT-05) traz a 8.23.1 que ele exige numa cópia só dele.
 > - A unidade de trabalho ficou em três arquivos para não haver import circular (proibido pela PLAT-06): `unidade-de-trabalho.ts` (só a interface e o token, sem import), `unidade-de-trabalho-pg.ts` (implementação) e `transacao-atual.ts` (o `AsyncLocalStorage`).

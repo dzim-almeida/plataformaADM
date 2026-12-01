@@ -1,5 +1,19 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-01 — PLAT-05 Agendador de tarefas (pg-boss)
+
+**Módulos afetados:** plataforma
+**Onde:** apps/api
+
+### Adicionado
+- `plataforma/agendador`: porta `Agendador` (`registrar`, `remover`) e `AgendadorPgBoss`. Cada disparo roda uma vez mesmo com dois processos; falha vai para o log e não é repetida; fuso de São Paulo; schema `pgboss`.
+
+### Corrigido
+- PLAT-02: erro de conexão do `pg` sem quem escute derrubava o processo. Agora o pool registra no log e a transação descarta a conexão que caiu.
+
+### Decisões
+- `pg-boss` 12.18.2 (decisão do usuário), para não mudar o driver de banco do legado; limite por tarefa de 1 hora (revisão 1 da spec).
+
 ## 2026-12-01 — PLAT-04 Segurança por rota, versão do ERP, limite e saúde
 
 **Módulos afetados:** plataforma

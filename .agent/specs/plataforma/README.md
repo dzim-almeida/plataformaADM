@@ -12,7 +12,7 @@ A infraestrutura comum do sistema novo (`apps/api/src/plataforma/`) e os pré-re
 | PLAT-02 | [`SPEC-02-BANCO-E-ERROS-PLATAFORMA.md`](./completed/SPEC-02-BANCO-E-ERROS-PLATAFORMA.md) | 1 | Sistema novo | Concluída (2026-12-01) | Pool `pg`, unidade de trabalho, `ErroDeNegocio`, banco descartável dos testes |
 | PLAT-03 | [`SPEC-03-HTTP-PLATAFORMA.md`](./completed/SPEC-03-HTTP-PLATAFORMA.md) | 1 | Sistema novo | Concluída (2026-12-01) | `{ data }`, `{ erro }`, 422 em PT-BR, `@FormatoLegado()`, OpenAPI |
 | PLAT-04 | [`SPEC-04-SEGURANCA-PLATAFORMA.md`](./completed/SPEC-04-SEGURANCA-PLATAFORMA.md) | 1 | Sistema novo | Concluída (2026-12-01) | Segurança por rota, `X-ERP-Versao`, limite, `/v2/saude` |
-| PLAT-05 | [`SPEC-05-AGENDADOR-PLATAFORMA.md`](./SPEC-05-AGENDADOR-PLATAFORMA.md) | 1 | Sistema novo | Backlog | Tarefas agendadas com execução única (pg-boss) |
+| PLAT-05 | [`SPEC-05-AGENDADOR-PLATAFORMA.md`](./completed/SPEC-05-AGENDADOR-PLATAFORMA.md) | 1 | Sistema novo | Concluída (2026-12-01) | Tarefas agendadas com execução única (pg-boss) |
 | PLAT-06 | [`SPEC-06-FRONTEIRAS-E-CI-PLATAFORMA.md`](./SPEC-06-FRONTEIRAS-E-CI-PLATAFORMA.md) | 1 | Sistema novo + CI | Backlog | dependency-cruiser e workflow do GitHub |
 | PLAT-07 | [`SPEC-07-GRAVADOR-DE-CONTRATOS-PLATAFORMA.md`](./SPEC-07-GRAVADOR-DE-CONTRATOS-PLATAFORMA.md) | 1 | Sistema novo (testes) | Backlog | Gravar e conferir respostas do legado |
 | PLAT-08 | [`SPEC-08-REGISTRO-DE-CHAMADAS-LEGADO-PLATAFORMA.md`](./SPEC-08-REGISTRO-DE-CHAMADAS-LEGADO-PLATAFORMA.md) | 2 | Legado + infra | Backlog | Linha JSON por chamada; relatório por rota e versão |

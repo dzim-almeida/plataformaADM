@@ -7,16 +7,25 @@
 // ============================================================================
 import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common'
 import { Pool, type PoolClient, type QueryResultRow } from 'pg'
+import type { Logger } from 'pino'
 import { CONFIGURACAO, type Configuracao } from '../config/configuracao'
+import { LOGGER } from '../logs/logger'
 import { transacaoAtual } from './transacao-atual'
 
 @Injectable()
 export class BancoDeDados implements OnModuleDestroy {
   private readonly pool: Pool
 
-  constructor(@Inject(CONFIGURACAO) configuracao: Pick<Configuracao, 'DATABASE_URL'>) {
+  constructor(
+    @Inject(CONFIGURACAO) configuracao: Pick<Configuracao, 'DATABASE_URL'>,
+    @Inject(LOGGER) private readonly logger: Logger,
+  ) {
     // max: 10 conexões ao mesmo tempo. O banco é dividido com o legado: sem exagero.
     this.pool = new Pool({ connectionString: configuracao.DATABASE_URL, max: 10 })
+    // Uma conexão parada no pool pode cair (banco reiniciou, rede). O pg avisa por um evento
+    // "error"; sem quem escute, o Node derruba o PROCESSO INTEIRO. Aqui só registramos:
+    // o pool descarta a conexão quebrada e abre outra na próxima consulta.
+    this.pool.on('error', erro => this.logger.warn({ err: erro }, 'banco: conexão parada caiu e foi descartada'))
   }
 
   // Executa um SQL com parâmetros ($1, $2...). NUNCA monte SQL juntando texto do usuário:

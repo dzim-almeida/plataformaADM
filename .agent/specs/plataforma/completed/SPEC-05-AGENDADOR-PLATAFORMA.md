@@ -2,12 +2,19 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Sistema novo (`apps/api`) |
 | Fase         | 0 · Fundação — bloco 1 |
 | Dependências | PLAT-02 |
 | Bloqueia     | backup SPEC-04 |
-| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-18, D-19; fato F10; regra `backend-architecture` §5 |
+| Referência   | [acordo](../../../docs/plataforma/ACORDO.md) D-18, D-19; fato F10; regra `backend-architecture` §5 |
+
+> **Revisão 1 (2026-12-01) — implementação:**
+> - `pg-boss` **12.18.2** em vez de 12.38.2, **decisão do usuário**: a 12.38.2 exige o `pg` 8.23.1 e faria o npm subir 4 pacotes internos do driver que o legado usa em produção. A 12.18.2 aceita o `pg` 8.20.0 do legado e tem a mesma API usada aqui.
+> - `TarefaAgendada` ganhou `limiteEmSegundos` (padrão 1 hora): o pg-boss dá só 15 minutos por trabalho, e a rotina diária do backup pode passar disso.
+> - `retryLimit: 0` vai na fila e na agenda. O `AgendadorModule` entrega a mesma instância por `AGENDADOR` (`useExisting`).
+> - Caso de teste 6 (remover) acrescentado; o teste 5 confere só as tabelas do pg-boss no `public`, porque outros arquivos de teste criam tabelas no mesmo banco em paralelo.
+> - Correção na PLAT-02 encontrada aqui: erros de conexão do `pg` sem quem escute derrubavam o processo (ver a revisão 2 dela).
 
 ## 1. Objetivo
 
@@ -125,11 +132,11 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] No primeiro boot, o schema `pgboss` é criado; nada muda no `public`
-- [ ] Uma tarefa registrada por dois `AgendadorPgBoss` (simulando dois processos) roda **uma** vez por disparo
-- [ ] Tarefa que lança erro: o log tem `tarefa falhou`, a API continua de pé e o próximo disparo roda
-- [ ] `remover(nome)` apaga a agenda do banco
-- [ ] No desligamento, o pg-boss para sem deixar conexão aberta (o Vitest termina sem "handle aberto")
+- [x] No primeiro boot, o schema `pgboss` é criado; nada muda no `public`
+- [x] Uma tarefa registrada por dois `AgendadorPgBoss` (simulando dois processos) roda **uma** vez por disparo
+- [x] Tarefa que lança erro: o log tem `tarefa falhou`, a API continua de pé e o próximo disparo roda
+- [x] `remover(nome)` apaga a agenda do banco
+- [x] No desligamento, o pg-boss para sem deixar conexão aberta (o Vitest termina sem "handle aberto")
 
 ## 10. Casos de teste — `agendador/testes/agendador.integracao.test.ts`
 

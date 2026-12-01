@@ -16,6 +16,13 @@ export class UnidadeDeTrabalhoPg implements UnidadeDeTrabalho {
     const conexao = await this.banco.conectar()
     // Vira true se a própria conexão quebrar; aí ela é descartada em vez de voltar ao pool.
     let conexaoQuebrada = false
+    // Se a conexão cair enquanto está em uso, o pg emite "error" NELA; sem quem escute, o Node
+    // derruba o processo. Escutamos só para marcar a conexão como quebrada: o erro em si
+    // chega a quem chamou pela consulta que falhou.
+    const aoCair = () => {
+      conexaoQuebrada = true
+    }
+    conexao.on('error', aoCair)
     try {
       await conexao.query('BEGIN')
       // Tudo que trabalho() chamar vai usar ESTA conexão (BancoDeDados.consultar olha o transacaoAtual).
@@ -34,6 +41,7 @@ export class UnidadeDeTrabalhoPg implements UnidadeDeTrabalho {
     } finally {
       // Devolve a conexão ao pool; release(true) descarta uma conexão quebrada,
       // para ela não ser entregue à próxima consulta.
+      conexao.removeListener('error', aoCair)
       conexao.release(conexaoQuebrada)
     }
   }
