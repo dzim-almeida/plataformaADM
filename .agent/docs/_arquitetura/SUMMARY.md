@@ -42,5 +42,8 @@ _Última atualização: 2026-12-01 (fase 0: PLAT-01 a PLAT-09 implementadas na b
 
 - Porta do `apps/api` definida: **3002**, processo PM2 `api-nova` ([acordo da plataforma](../plataforma/ACORDO.md) D-03). Entra no `CLAUDE.md` com a PLAT-01.
 - [ADR-004](./adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md) aceita em 2026-12-01: o item "testes de contrato" do Portão A é cumprido por módulo, antes da virada de cada um.
-- Pontos a conferir na VPS antes da PLAT-11 e da virada do backup: proxy na frente da API (P-01) e `SERVER_URL` do painel (P-02) — [acordo da plataforma](../plataforma/ACORDO.md) §6.
+- P-01 e P-02 respondidos (2026-12-01): assumir nginx; o `SERVER_URL` do painel passa a ser o domínio público, na PLAT-11.
+- Docker: adiado para a fase 7 ([ADR-005](./adr/ADR-005-DOCKER-DEPOIS-DO-LEGADO.md), Proposta).
+- ERP desktop mandando `X-ERP-Versao`: checklist para o time do ERP em `docs/erp-cabecalho-versao.md` (entra na próxima versão do ERP).
+- PLAT-12 (vulnerabilidades, legado e novo): lembrete agendado para 2026-12-09.
 - O plano diz para registrar as decisões em `docs/decisoes/`; hoje elas estão em `@/docs/_arquitetura/adr/`. Decidir com o time se ficam aqui ou se são copiadas na fase 0.

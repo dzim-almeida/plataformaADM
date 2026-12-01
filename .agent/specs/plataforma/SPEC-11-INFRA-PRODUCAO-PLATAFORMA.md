@@ -9,6 +9,12 @@
 | Bloqueia     | backup SPEC-07 (virada) |
 | Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-03, D-27, D-28, D-29; pontos P-01 e P-02; fato F7; plano §4.1 e §8 |
 
+> **Revisão 1 (2026-12-01) — respostas do usuário a P-01, P-02 e logs:**
+> - **Proxy:** assumir **nginx** (P-01). Se, ao aplicar, a VPS usar outro proxy, esta spec ganha nova revisão antes.
+> - **`SERVER_URL` do painel = `https://api.startbig.com.br`** (P-02), configurado no deploy desta spec: o painel passa sempre pelo nginx, e nenhuma virada de rota do painel precisa mexer nele depois. A §6.3 vale assim: o `README.md` do nginx explica a troca, e o `infra/deploy.sh` confere a variável.
+> - **Logs:** `infra/pm2.config.js` define `max_size`/rotação com o `pm2-logrotate`, e o guia de deploy manda rodar `pm2 install pm2-logrotate` antes do primeiro deploy com a PLAT-08.
+> - **Docker:** fica para depois do legado ([ADR-005](../../docs/_arquitetura/adr/ADR-005-DOCKER-DEPOIS-DO-LEGADO.md), Proposta). Esta spec continua com PM2.
+
 ## 1. Objetivo
 
 Deixar pronto o que a VPS precisa para os dois sistemas rodarem juntos: o nginx decidindo **por rota** quem responde (tudo no legado por enquanto, menos o `/v2`), o PM2 com os três processos e um deploy que não publica código com o CI vermelho nem usa `db push`.

@@ -38,7 +38,8 @@ _Última atualização: 2026-12-01 (PLAT-01 a PLAT-09)_
 ## Pendências conhecidas
 
 - **PLAT-10** (migração de base do legado): espera a LIC-05 no `main`.
-- **PLAT-11** (nginx, PM2, deploy): espera conferir na VPS o proxy (P-01) e o `SERVER_URL` do painel (P-02).
-- **PLAT-12** (segurança das dependências, legado e novo): a partir de 2026-12-09; até lá o `npm audit` do CI é só aviso.
-- Antes do deploy com a PLAT-08: ativar a rotação de logs do PM2.
+- **PLAT-11** (nginx, PM2, deploy): liberada (P-01: nginx; P-02: `SERVER_URL` = domínio público; logs com `pm2-logrotate`), depois da PLAT-10.
+- **PLAT-12** (segurança das dependências, legado e novo): a partir de 2026-12-09 (lembrete agendado); até lá o `npm audit` do CI é só aviso.
+- Antes do deploy com a PLAT-08: `pm2 install pm2-logrotate` na VPS.
+- ERP desktop: cabeçalho `X-ERP-Versao` pela próxima versão (`docs/erp-cabecalho-versao.md`).
 - Instalar dependências com o npm 11 (aprendizado em `docs/_shared/learn/`).
