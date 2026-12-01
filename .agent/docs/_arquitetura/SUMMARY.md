@@ -2,17 +2,17 @@
 
 > Reescrito (não acumulado) sempre que uma fase muda de situação, um módulo vira rota no nginx ou um portão é atravessado (skill `strangler` §7). O plano está em [`README.md`](./README.md).
 
-_Última atualização: 2026-12-01 (acordos e specs da fase 0 e da fase 1 escritos)_
+_Última atualização: 2026-12-01 (fase 0: PLAT-01 a PLAT-09 implementadas na branch `feat/plataforma`)_
 
 ## Fase atual
 
-**Fase 0 · Fundação — planejada, implementação não iniciada.** [Acordo](../plataforma/ACORDO.md) aprovado e [11 specs](../../specs/plataforma/README.md) escritas em 2026-12-01 (aguardando a revisão final do usuário). `apps/api` ainda não existe e todas as rotas são atendidas pelo legado (`apps/server`). A fase 1 (backup) também tem [acordo](../backup/ACORDO.md) e [9 specs](../../specs/backup/README.md), e pode ser construída antes do Portão A ([ADR-001 do backup](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)).
+**Fase 0 · Fundação — em andamento.** O bloco 1 ([PLAT-01 a PLAT-07](../../specs/plataforma/README.md)) está pronto: `apps/api` existe, com CI verde, sem receber tráfego. Do bloco 2, o legado já registra as chamadas por rota e versão (PLAT-08) e tem o aviso de versão mínima (PLAT-09); faltam PLAT-10, PLAT-11 e PLAT-12. Tudo na branch `feat/plataforma`, em PR para a `develop`. A fase 1 (backup) tem [acordo](../backup/ACORDO.md) e [9 specs](../../specs/backup/README.md) e pode ser construída antes do Portão A ([ADR-001 do backup](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)).
 
 ## Situação por fase
 
 | Fase | Módulo(s) | Situação | Rotas viradas no nginx | Observação |
 |------|-----------|----------|------------------------|------------|
-| 0 | `plataforma` | Planejada: acordo aprovado, specs em revisão | — | Pré-requisitos: `X-ERP-Versao`, testes de contrato, versão mínima, migrações no legado |
+| 0 | `plataforma` | Em andamento: bloco 1 pronto; PLAT-08 e PLAT-09 prontas; PLAT-10 a PLAT-12 pendentes | — | Pré-requisitos: `X-ERP-Versao`, testes de contrato, versão mínima, migrações no legado |
 | Portão A | — | Fechado | — | |
 | 1 | `backup` | Planejamento: [acordo](../backup/ACORDO.md) aprovado; specs em escrita. Construção antes do Portão A ([ADR-001](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)) | 0 | Módulo modelo. Virada exige Portão A e LIC-05 no `main` |
 | 2 | `comunicacao` | Não iniciada | 0 | |
@@ -27,11 +27,11 @@ _Última atualização: 2026-12-01 (acordos e specs da fase 0 e da fase 1 escrit
 
 | Item | Situação |
 |------|----------|
-| ERP envia `X-ERP-Versao` e a API registra | Pendente |
-| Testes de contrato das rotas `/erp/*` gravados | Pendente |
-| Aviso de versão mínima | Pendente |
-| Migração de base do legado + `prisma migrate deploy` | Pendente |
-| Esqueleto de `apps/api` (plataforma, CI, dependency-cruiser) | Pendente |
+| ERP envia `X-ERP-Versao` e a API registra | API pronta (PLAT-08, ainda não publicada); falta o ERP desktop mandar o cabeçalho |
+| Testes de contrato das rotas `/erp/*` gravados | Ferramenta pronta (PLAT-07); gravações por módulo, antes de cada virada ([ADR-004](./adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md)) |
+| Aviso de versão mínima | Pronto (PLAT-09, ainda não publicado) |
+| Migração de base do legado + `prisma migrate deploy` | Pendente (PLAT-10, espera a LIC-05 no `main`) |
+| Esqueleto de `apps/api` (plataforma, CI, dependency-cruiser) | Pronto (PLAT-01 a PLAT-07), CI verde |
 
 ## Trabalho em andamento fora da migração
 
