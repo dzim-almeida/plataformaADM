@@ -9,7 +9,7 @@ A infraestrutura comum do sistema novo (`apps/api/src/plataforma/`) e os pré-re
 | Spec | Arquivo | Bloco | Lugar | Situação | O que entrega |
 |------|---------|-------|-------|----------|---------------|
 | PLAT-01 | [`SPEC-01-ESQUELETO-PLATAFORMA.md`](./completed/SPEC-01-ESQUELETO-PLATAFORMA.md) | 1 | Sistema novo | Concluída (2026-12-01) | `apps/api` compilando, config validada, logs JSON, Vitest |
-| PLAT-02 | [`SPEC-02-BANCO-E-ERROS-PLATAFORMA.md`](./SPEC-02-BANCO-E-ERROS-PLATAFORMA.md) | 1 | Sistema novo | Backlog | Pool `pg`, unidade de trabalho, `ErroDeNegocio`, banco descartável dos testes |
+| PLAT-02 | [`SPEC-02-BANCO-E-ERROS-PLATAFORMA.md`](./completed/SPEC-02-BANCO-E-ERROS-PLATAFORMA.md) | 1 | Sistema novo | Concluída (2026-12-01) | Pool `pg`, unidade de trabalho, `ErroDeNegocio`, banco descartável dos testes |
 | PLAT-03 | [`SPEC-03-HTTP-PLATAFORMA.md`](./SPEC-03-HTTP-PLATAFORMA.md) | 1 | Sistema novo | Backlog | `{ data }`, `{ erro }`, 422 em PT-BR, `@FormatoLegado()`, OpenAPI |
 | PLAT-04 | [`SPEC-04-SEGURANCA-PLATAFORMA.md`](./SPEC-04-SEGURANCA-PLATAFORMA.md) | 1 | Sistema novo | Backlog | Segurança por rota, `X-ERP-Versao`, limite, `/v2/saude` |
 | PLAT-05 | [`SPEC-05-AGENDADOR-PLATAFORMA.md`](./SPEC-05-AGENDADOR-PLATAFORMA.md) | 1 | Sistema novo | Backlog | Tarefas agendadas com execução única (pg-boss) |

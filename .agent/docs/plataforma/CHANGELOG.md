@@ -1,5 +1,18 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-01 — PLAT-02 Banco, unidade de trabalho e erro de negócio
+
+**Módulos afetados:** plataforma
+**Onde:** apps/api, `CLAUDE.md`
+
+### Adicionado
+- `plataforma/banco`: pool `pg`, `BancoDeDados.consultar()` com SQL parametrizado e a porta `UnidadeDeTrabalho` (transação implícita para os repositórios, explícita no caso de uso).
+- `plataforma/erros/erro-de-negocio.ts`: `ErroDeNegocio` com `codigo`, `mensagem`, `tipo` e `detalhes`, sem nenhum import.
+- Banco descartável dos testes de integração (`TESTE_DATABASE_URL`, só host local), com o schema do legado aplicado por `prisma db push` só nele.
+
+### Decisões
+- `pg` fixado na versão do legado (8.20.0); unidade de trabalho em três arquivos para evitar import circular (revisão 1 da spec).
+
 ## 2026-12-01 — PLAT-01 Esqueleto do `apps/api`, configuração e logs
 
 **Módulos afetados:** plataforma

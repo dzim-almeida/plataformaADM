@@ -2,12 +2,19 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Sistema novo (`apps/api`) |
 | Fase         | 0 · Fundação — bloco 1 |
 | Dependências | PLAT-01 |
 | Bloqueia     | PLAT-03, PLAT-05, PLAT-07; backup SPEC-02 e SPEC-03 |
-| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-06, D-07, D-08, D-20; regra `backend-architecture` §3, §4 e §8 |
+| Referência   | [acordo](../../../docs/plataforma/ACORDO.md) D-06, D-07, D-08, D-20; regra `backend-architecture` §3, §4 e §8 |
+
+> **Revisão 1 (2026-12-01) — implementação:**
+> - `pg` e `@types/pg` fixados em **8.20.0** (a versão que o legado já usa), em vez de 8.23.1: com a 8.23.1 o npm subiria a versão do driver do banco do legado. O pg-boss (PLAT-05) traz a 8.23.1 que ele exige numa cópia só dele.
+> - A unidade de trabalho ficou em três arquivos para não haver import circular (proibido pela PLAT-06): `unidade-de-trabalho.ts` (só a interface e o token, sem import), `unidade-de-trabalho-pg.ts` (implementação) e `transacao-atual.ts` (o `AsyncLocalStorage`).
+> - O banco descartável entrega a URL aos testes por `provide`/`inject` do Vitest (além do `DATABASE_URL`). O Prisma 7 não gera o client no `db push`, então o `--skip-generate` da §6.4 não foi preciso.
+> - Fora da lista: `CLAUDE.md` (como rodar a integração com `TESTE_DATABASE_URL`).
+> - Revisão de código: o `ROLLBACK` que falha (conexão derrubada) não esconde mais o erro original e descarta a conexão (`release(true)`); caso de teste 6 acrescentado.
 
 ## 1. Objetivo
 
@@ -199,12 +206,12 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] `erro-de-negocio.ts` não tem nenhum `import`
-- [ ] Consultas dentro de `executar()` usam a mesma conexão e somem com `ROLLBACK` quando o trabalho lança erro
-- [ ] Consultas fora de `executar()` usam o pool
-- [ ] `npm run test:integracao --workspace=apps/api` cria o banco `teste_api_*`, aplica o schema do legado e apaga o banco no fim
-- [ ] O `setup` recusa `TESTE_DATABASE_URL` com host diferente de `localhost`, `127.0.0.1` ou `postgres`
-- [ ] Testes da §10 passando
+- [x] `erro-de-negocio.ts` não tem nenhum `import`
+- [x] Consultas dentro de `executar()` usam a mesma conexão e somem com `ROLLBACK` quando o trabalho lança erro
+- [x] Consultas fora de `executar()` usam o pool
+- [x] `npm run test:integracao --workspace=apps/api` cria o banco `teste_api_*`, aplica o schema do legado e apaga o banco no fim
+- [x] O `setup` recusa `TESTE_DATABASE_URL` com host diferente de `localhost`, `127.0.0.1` ou `postgres`
+- [x] Testes da §10 passando
 
 ## 10. Casos de teste
 

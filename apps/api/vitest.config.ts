@@ -23,6 +23,8 @@ export default defineConfig({
         test: {
           name: 'integracao',
           include: ['src/**/testes/**/*.integracao.test.ts', 'testes/**/*.test.ts'],
+          // Antes de tudo, cria o banco descartável (e apaga no fim).
+          globalSetup: ['testes/apoio/banco-descartavel.ts'],
         },
       },
     ],

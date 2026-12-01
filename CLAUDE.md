@@ -52,6 +52,8 @@ npm test --workspace=apps/server   # testes da API legada (node:test + banco fal
 ```
 ```bash
 npm run test:api            # testes do sistema novo (Vitest: unidade + integração)
+                            # a integração precisa de TESTE_DATABASE_URL apontando para um PostgreSQL LOCAL
+                            # (ex.: postgresql://postgres@localhost:5432/postgres): cria e apaga um banco teste_api_*
 ```
 ```bash
 npm run typecheck --workspace=apps/api   # checagem de tipos do sistema novo (strict)
