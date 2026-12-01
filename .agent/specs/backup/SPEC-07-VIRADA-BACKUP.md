@@ -9,6 +9,8 @@
 | Bloqueia     | SPEC-08 |
 | Referência   | [acordo](../../docs/backup/ACORDO.md) D-18, D-21; [acordo da plataforma](../../docs/plataforma/ACORDO.md) P-01, P-02; skill `strangler` §5 e §6; regra `strangler-migration` §5 |
 
+> **Revisão 2 (2026-12-01) — P-02 respondido:** o `SERVER_URL` do painel já aponta para o domínio público desde a PLAT-11, então o passo 3 da §6.3 e o passo 3 da §6.4 **não se aplicam** (o painel passa pelo nginx). O item do checklist sobre P-01/P-02 fica cumprido com a PLAT-11 aplicada.
+>
 > **Revisão 1 (2026-12-01) — plataforma PLAT-06:** o checklist da virada ganhou o `npm audit` verde (PLAT-12), decisão do usuário.
 
 ## 1. Objetivo
