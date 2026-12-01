@@ -2,7 +2,7 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Em andamento (desde 2026-12-01) |
 | Lugar        | Legado (`apps/server`) + `infra/relatorios/` |
 | Fase         | 0 · Fundação — bloco 2 (Portão A) |
 | Dependências | — (independe do bloco 1) |

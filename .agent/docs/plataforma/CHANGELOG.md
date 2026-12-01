@@ -1,5 +1,19 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-01 — PLAT-06 Regras de fronteira e CI
+
+**Módulos afetados:** plataforma
+**Onde:** apps/api, `.github/workflows/api.yml`, `CLAUDE.md`, `AGENT.md`
+
+### Adicionado
+- `.dependency-cruiser.cjs` com as 8 regras de fronteira, `no-circular` e `not-to-unresolvable`; script `fronteiras`.
+- Miniprojeto `testes/fronteiras/` com um import proibido por regra e o teste que prova cada uma.
+- CI `api`: tipos, fronteiras, OpenAPI em dia, testes com PostgreSQL, build e `npm audit` (aviso).
+- Spec nova **PLAT-12** (atualização de segurança das dependências, legado e novo juntos).
+
+### Decisões
+- `npm audit` como aviso até a PLAT-12, decisão do usuário; `dependency-cruiser` 18.7.1 para não mudar o `semver` do legado (revisão 1 da spec).
+
 ## 2026-12-01 — PLAT-07 Ferramenta de gravação de contratos
 
 **Módulos afetados:** plataforma (apoio aos testes do `legado-erp`)

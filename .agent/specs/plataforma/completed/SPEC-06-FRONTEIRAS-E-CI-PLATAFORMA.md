@@ -2,12 +2,20 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Em andamento (desde 2026-12-01) |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Sistema novo (`apps/api`) + GitHub Actions |
 | Fase         | 0 · Fundação — bloco 1 |
 | Dependências | PLAT-01 a PLAT-05 |
 | Bloqueia     | PLAT-11; backup SPEC-07 (a virada exige CI verde) |
-| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-07, D-21, D-22; regra `backend-architecture` §2 e §3; risco R3 |
+| Referência   | [acordo](../../../docs/plataforma/ACORDO.md) D-07, D-21, D-22; regra `backend-architecture` §2 e §3; risco R3 |
+
+> **Revisão 1 (2026-12-01) — implementação:**
+> - `npm audit` no CI como **aviso** (`continue-on-error`), **decisão do usuário**: as 6 vulnerabilidades encontradas estão em pacotes que o legado também usa, e a correção do `multer` (Nest 11.2.12) só passa na regra das duas semanas em 2026-12-09. A correção conjunta virou a **PLAT-12**; o audit verde entrou no checklist da virada do backup.
+> - `dependency-cruiser` fixado em **18.7.1**: a 18.7.2 subiria o `semver` que o legado usa em produção (pelo `jsonwebtoken`). A 18.7.1 ainda sobe `acorn` (usado pelo `ts-node` do legado, no modo interativo) e `enhanced-resolve` (build do Tailwind do painel), sem efeito em respostas da API.
+> - As regras valem só para arquivos de `src/`, e o cruiser não entra em `packages/database`, `packages/schemas` e `packages/ui`: sem isso, o import permitido de `@startbig/schemas` pelo `legado-erp` traria violações de dentro do pacote do legado.
+> - O miniprojeto tem a própria `.dependency-cruiser.cjs` (as mesmas regras, outra pasta base) e o teste chama o executável direto: o `npx` dentro de um workspace roda a partir de `apps/api` e analisaria o `src/` de verdade.
+> - `AGENT.md` §6.1 lista `fronteiras` e `openapi:conferir`; `CLAUDE.md` descreve o CI.
+> - CI verificado no GitHub: execução `46765080794`, todos os passos verdes.
 
 ## 1. Objetivo
 
@@ -128,10 +136,10 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] `npm run fronteiras --workspace=apps/api` passa no código das PLAT-01 a PLAT-05
-- [ ] O teste da §10 prova que cada uma das 8 regras quebra com um import proibido
-- [ ] O workflow roda num push da branch e fica verde
-- [ ] `CLAUDE.md` e `AGENT.md` atualizados
+- [x] `npm run fronteiras --workspace=apps/api` passa no código das PLAT-01 a PLAT-05
+- [x] O teste da §10 prova que cada uma das 8 regras quebra com um import proibido
+- [x] O workflow roda num push da branch e fica verde
+- [x] `CLAUDE.md` e `AGENT.md` atualizados
 
 ## 10. Casos de teste — `testes/fronteiras.test.ts`
 
