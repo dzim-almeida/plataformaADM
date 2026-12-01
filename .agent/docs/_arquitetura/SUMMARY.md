@@ -2,11 +2,11 @@
 
 > Reescrito (não acumulado) sempre que uma fase muda de situação, um módulo vira rota no nginx ou um portão é atravessado (skill `strangler` §7). O plano está em [`README.md`](./README.md).
 
-_Última atualização: 2026-12-01 (fase 0: PLAT-01 a PLAT-09 implementadas na branch `feat/plataforma`)_
+_Última atualização: 2026-12-01 (fase 1: backup BKP-02, 03, 04 e 06 na branch `feat/backup`)_
 
 ## Fase atual
 
-**Fase 0 · Fundação — em andamento.** O bloco 1 ([PLAT-01 a PLAT-07](../../specs/plataforma/README.md)) está pronto: `apps/api` existe, com CI verde, sem receber tráfego. Do bloco 2, o legado já registra as chamadas por rota e versão (PLAT-08) e tem o aviso de versão mínima (PLAT-09); faltam PLAT-10, PLAT-11 e PLAT-12. Tudo na branch `feat/plataforma`, em PR para a `develop`. A fase 1 (backup) tem [acordo](../backup/ACORDO.md) e [9 specs](../../specs/backup/README.md) e pode ser construída antes do Portão A ([ADR-001 do backup](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)).
+**Fase 0 · Fundação — em andamento.** O bloco 1 ([PLAT-01 a PLAT-07](../../specs/plataforma/README.md)) está pronto: `apps/api` existe, com CI verde, sem receber tráfego. Do bloco 2, o legado já registra as chamadas por rota e versão (PLAT-08) e tem o aviso de versão mínima (PLAT-09); faltam PLAT-10, PLAT-11 e PLAT-12. A plataforma (PR #2) e a LIC-05 (PR #3) já estão na `develop`. A fase 1 (backup) está **em construção** antes do Portão A ([ADR-001 do backup](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)): 4 das [9 specs](../../specs/backup/README.md) prontas na branch `feat/backup`, sem nenhuma rota virada.
 
 ## Situação por fase
 
@@ -14,7 +14,7 @@ _Última atualização: 2026-12-01 (fase 0: PLAT-01 a PLAT-09 implementadas na b
 |------|-----------|----------|------------------------|------------|
 | 0 | `plataforma` | Em andamento: bloco 1 pronto; PLAT-08 e PLAT-09 prontas; PLAT-10 a PLAT-12 pendentes | — | Pré-requisitos: `X-ERP-Versao`, testes de contrato, versão mínima, migrações no legado |
 | Portão A | — | Fechado | — | |
-| 1 | `backup` | Planejamento: [acordo](../backup/ACORDO.md) aprovado; specs em escrita. Construção antes do Portão A ([ADR-001](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)) | 0 | Módulo modelo. Virada exige Portão A e LIC-05 no `main` |
+| 1 | `backup` | Em construção em `apps/api` (antes do Portão A, [ADR-001](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)): domínio, infra, 7 rotas `/v2` e tarefas (desligadas) prontas; chave das tarefas no legado pronta. Faltam BKP-01 (gravações), BKP-05 (`legado-erp`) e BKP-07 a 09 | 0 | Módulo modelo. Virada exige Portão A, LIC-05 em produção e contratos verdes |
 | 2 | `comunicacao` | Não iniciada | 0 | |
 | 3 | `fiscal` | Não iniciada | 0 | |
 | 4 | `identidade`, `catalogo` | Não iniciada | 0 | |
@@ -35,7 +35,7 @@ _Última atualização: 2026-12-01 (fase 0: PLAT-01 a PLAT-09 implementadas na b
 
 ## Trabalho em andamento fora da migração
 
-- Branch `fix/licenca-seguranca` (e `homologacao-render`): correções de segurança da licença no **legado** (revogação no guard, vagas, heartbeat autenticado, confirmação de cadastro). É correção de segurança, permitida no legado congelado.
+- Branch `fix/licenca-seguranca` (LIC-05; e `homologacao-render`): correções de segurança da licença no **legado** (revogação no guard, vagas, heartbeat autenticado, confirmação de cadastro). Integrada na `develop` (PR #3); falta chegar a produção.
 - Branch `claude/wonderful-gates-97el7n`: reorganização de pastas do legado, sem mudar rotas. Não é a arquitetura-alvo (plano §2).
 
 ## Pendências conhecidas

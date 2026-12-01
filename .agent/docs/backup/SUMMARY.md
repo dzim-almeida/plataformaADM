@@ -1,49 +1,59 @@
 # Backup — Resumo da implementação
 
-_Última atualização: 2026-12-01 (passagem para a sessão de implementação)_
+_Última atualização: 2026-12-01 (BKP-02, BKP-03, BKP-04 e BKP-06)_
 
 ## Onde o módulo está
 
-**Pronto para implementar, ainda sem código.** O [acordo](./ACORDO.md) (D-01 a D-23), as ADR-001 e ADR-002 e as [9 specs](../../specs/backup/README.md) estão aprovados. A base do sistema novo (plataforma, PLAT-01 a PLAT-09) está pronta na branch `feat/plataforma`, em revisão no PR dzim-almeida/plataformaADM#2.
+**Em construção em `apps/api`, antes do Portão A** ([ADR-001](./adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)). O módulo existe no sistema novo com regras, banco, bucket, as 7 rotas `/v2` e as tarefas de manutenção (desligadas). **Nenhuma rota virada**: o ERP e o painel continuam usando o legado. Branch `feat/backup`, com PR para a `develop`.
 
 ## O que está pronto
 
 | Área | Entrega | Spec |
 |------|---------|------|
-| Planejamento | Acordo, ADRs, specs, índice e roteiro | — |
+| Domínio | Ciclo semanal, direito ao backup (trial da LIC-05), servidor atual, decisão do envio, corrente, painel, 20 erros com o texto do legado | 02 |
+| Aplicação | 6 portas; 8 casos de uso das rotas; 5 tarefas de limpeza com modo `simular` | 02 |
+| Infra | SQL sobre `public.backups` e as tabelas da licença (ADR-002: grava `licencas."hwidServidor"` e `logs`); R2; relógio | 03 |
+| API `/v2` | `GET /v2/erp/backups/status`, `POST /v2/erp/backups/envios`, `POST /v2/erp/backups/envios/{uploadId}/confirmar`, `POST /v2/erp/backups/restauracoes`, `GET /v2/backups`, `GET /v2/backups/{licencaId}/eventos`, `POST /v2/backups/{licencaId}/downloads` | 03 |
+| Tarefas | `backup.fechar-envios-pendurados` (10 em 10 min) e `backup.rotina-diaria` (01:00), só com `BACKUP_TAREFAS_ATIVAS=true`; `npm run backup:simular --workspace=apps/api` | 04 |
+| Legado | `BACKUP_TAREFAS_NO_LEGADO=false` desliga as 5 rotinas de backup do cron (o e-mail de retenção fica) | 06 |
+
+## Arquivos principais
+
+- `apps/api/src/modulos/backup/dominio/decidir-envio.ts` — a ordem das checagens do envio (a regra mais delicada)
+- `apps/api/src/modulos/backup/dominio/erros.ts` — códigos e mensagens (cópia literal do legado)
+- `apps/api/src/modulos/backup/aplicacao/solicitar-envio.ts` — o pedido de envio, do servidor atual até a URL assinada
+- `apps/api/src/modulos/backup/infra/legado/backup-repositorio-sql.ts` — SQL de `public.backups` (datas em UTC)
+- `apps/api/src/modulos/backup/infra/legado/licencas-do-backup-sql.ts` — o único arquivo que lê as tabelas da licença; troca na fase 5
+- `apps/api/src/modulos/backup/infra/tarefas-agendadas.ts` — liga e desliga as tarefas no boot
+- `apps/api/src/modulos/backup/backup.module.ts` — porta → implementação
+- `apps/server/src/features/cron/cron.service.ts` — a chave `BACKUP_TAREFAS_NO_LEGADO`
+
+## Como usar / integrar
+
+- `index.ts` exporta `BackupModule`, os 7 casos de uso das rotas (`ConsultarStatus`, `SolicitarEnvio`, `ConfirmarEnvio`, `SolicitarRestauracao`, `MontarPainel`, `ListarEventos`, `BaixarPeloSuporte`), os tipos das respostas e o `MaquinaNaoRevogadaGuard` — é o que o `legado-erp` vai usar na BKP-05.
+- Nenhum evento publicado (acordo D-20).
+- Configuração em `apps/api/.env`: `BACKUP_S3_*` (sem eles, as rotas respondem `503 BACKUP_NAO_CONFIGURADO`), `BACKUP_LIMITE_DIARIO` (padrão 4) e `BACKUP_TAREFAS_ATIVAS` (padrão `false`).
+- Na virada (BKP-07): `BACKUP_TAREFAS_NO_LEGADO=false` no legado **e** `BACKUP_TAREFAS_ATIVAS=true` no `apps/api`, na mesma janela. Antes, rodar `backup:simular` para conferir o que seria apagado.
 
 ## Como retomar (sessão nova)
 
-**Branch:** `feat/backup`, que nasceu da `feat/plataforma`. Um commit por spec concluída e, no fim, **um PR `feat/backup` → `develop`** (decisão do usuário: um PR por módulo). O usuário revisa no fim.
+**Branch:** `feat/backup` (já tem a `develop` com a LIC-05 e a plataforma). Um commit por spec; o PR `feat/backup` → `develop` está aberto — as próximas specs entram nele ou num PR novo, conforme o usuário decidir.
 
-**Specs liberadas agora** (nenhuma pendência externa), na ordem do [roteiro](../../specs/backup/ROTEIRO-IMPLEMENTACAO.md):
+**Próximas specs:**
 
-1. **BKP-02** — domínio, portas e casos de uso (testes em memória)
-2. **BKP-03** — infra (SQL sobre o `public`, R2, auditoria) e as 7 rotas `/v2`
-3. **BKP-04** — tarefas no pg-boss, desligadas por padrão
-4. **BKP-06** — chave `BACKUP_TAREFAS_NO_LEGADO` no cron do legado (independe das outras)
+1. **BKP-01** — gravações de contrato das 7 rotas antigas. A LIC-05 **entrou na `develop`** (PR #3) durante a sessão de 01/12; a spec pede a LIC-05 "no `main`". **Perguntar ao usuário** se a `develop` basta antes de começar.
+2. **BKP-05** — rotas antigas no `legado-erp` (depende da 01).
+3. **BKP-07 a 09** — esperam o Portão A, a virada e a fase 2.
 
-**Bloqueadas:** BKP-01 e BKP-05 esperam a LIC-05 na `develop` (PR dzim-almeida/plataformaADM#3); BKP-07 a 09 esperam o Portão A, a virada e a fase 2. Se a LIC-05 entrar na `develop` durante a sessão, **perguntar ao usuário** antes de seguir para a BKP-01.
+**Ambiente:** instalar dependência com `npx -y npm@11.21.2 install ...` e comparar o lockfile; PostgreSQL de teste fora do scratchpad; código do legado nos testes só por `importarDoLegado()`; SQL com data em tabela do legado usa `AT TIME ZONE 'UTC'` (aprendizados em [`docs/_shared/learn/`](../_shared/learn/README.md)).
 
-**Onde está a regra a copiar:** o legado **com a LIC-05**, que ainda não está na `develop`:
-
-```bash
-git show origin/fix/licenca-seguranca:apps/server/src/features/erp/erp-backup.service.ts
-```
-
-O painel e as tarefas: `apps/server/src/features/backup/backup.service.ts` e `apps/server/src/features/cron/cron.service.ts`. Os textos exatos das mensagens estão na BKP-02 §6.3.
-
-**O que a plataforma já oferece** (ver [`docs/plataforma/SUMMARY.md`](../plataforma/SUMMARY.md)): `ErroDeNegocio` (`plataforma/erros`), `UnidadeDeTrabalho` e `BancoDeDados` (`plataforma/banco`), `@RotaDoErp/@RotaDoAdmin/@RotaDoErpLegada/@RotaPublica` (`plataforma/seguranca`), `@FormatoLegado`/`ErroNoFormatoLegado` e `@RespostaV2` (`plataforma/http`), `Agendador` (`plataforma/agendador`), `Configuracao` com `BACKUP_*` (`plataforma/config`), ferramenta de contratos (`apps/api/testes/contrato/`).
-
-**Ambiente (leia antes de instalar ou testar):**
-
-- Instalar dependência com o **npm 11** (`npx -y npm@11.21.2 install ...`) e comparar o `package-lock.json` antes e depois: dependência nova **não** pode mudar versão de pacote que o legado usa sem perguntar ao usuário. Na plataforma isso foi resolvido fixando a mesma versão do legado (ex.: o `@aws-sdk/*` da BKP-03 é o 3.1095.0, o mesmo do legado).
-- PostgreSQL de teste **fora** do scratchpad (`/var/lib/postgresql/...`) e `TESTE_DATABASE_URL` local. Aprendizados em [`docs/_shared/learn/`](../_shared/learn/README.md).
-- Código do legado nos testes só por `importarDoLegado()` (o `strict` do `apps/api` não pode entrar no legado).
-
-**Preferências do usuário:** programador iniciante; todo código comentado em PT-BR, linha a linha. Perguntas em **lotes pequenos, com 3 alternativas e uma recomendação**. Desvio de spec, dependência nova ou mudança no legado fora da spec → perguntar antes.
+**Preferências do usuário:** programador iniciante; todo código comentado em PT-BR. Perguntas em lotes pequenos, com 3 alternativas e uma recomendação. Desvio de spec, dependência nova ou mudança no legado fora da spec → perguntar antes.
 
 ## Pendências conhecidas
 
-- LIC-05 na `develop` (PR #3) para BKP-01 e BKP-05.
+- **BKP-01 e BKP-05:** a prova de que as mensagens e os formatos batem com o legado pelas gravações (hoje conferido texto a texto contra o código da LIC-05).
+- **Logs da restauração:** o legado escreve "corrente com buraco" e "download emitido" no `url-download`; o sistema novo não (a aplicação só tem porta de log nas tarefas). Decidir se a BKP-05 ou uma spec curta traz de volta.
+- **Verificação ponta a ponta** (skill `verify`) fica para o fim da série, com a BKP-05 e o nginx de teste.
+- **`README.md` do módulo:** cita `features/backup` e `common/storage` como "hoje no legado"; continua certo até a BKP-08.
 - Portão A (`X-ERP-Versao` no ERP desktop, PLAT-10, PLAT-11, PLAT-12) antes da virada (BKP-07).
+- Limite de 5 GB por envio (acordo D-11), fora desta série.
