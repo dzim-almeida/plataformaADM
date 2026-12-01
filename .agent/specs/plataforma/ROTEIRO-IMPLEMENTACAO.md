@@ -51,7 +51,7 @@ Esta série **não** vira rota de módulo. O único roteamento novo é `/v2/` �
 
 ## 5. Portão A
 
-Fecha quando: PLAT-08 em produção **e** o ERP mandando `X-ERP-Versao` (P-03, time do ERP); PLAT-09 em produção; PLAT-10 aplicada em produção; e (pela [ADR-004](../../docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md), se aceita) PLAT-07 pronta. O usuário registra no [`SUMMARY.md`](../../docs/_arquitetura/SUMMARY.md).
+Fecha quando: PLAT-08 em produção **e** o ERP mandando `X-ERP-Versao` (P-03, time do ERP); PLAT-09 em produção; PLAT-10 aplicada em produção; PLAT-07 pronta e as gravações do módulo que vai virar ([ADR-004](../../docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md), aceita). O usuário registra no [`SUMMARY.md`](../../docs/_arquitetura/SUMMARY.md).
 
 ## 6. Branches e entrega
 

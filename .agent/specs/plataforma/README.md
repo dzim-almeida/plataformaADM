@@ -81,6 +81,6 @@ O bloco 2 independe do bloco 1 (exceto a PLAT-11) e pode andar em paralelo. A or
 ## 6. Referências
 
 - Acordo: [`docs/plataforma/ACORDO.md`](../../docs/plataforma/ACORDO.md)
-- ADR do portão: [`ADR-004`](../../docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md) (Proposta)
+- ADR do portão: [`ADR-004`](../../docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md) (Aceita)
 - Plano: [`docs/_arquitetura/README.md`](../../docs/_arquitetura/README.md)
 - Série que depende desta: [`specs/backup/`](../backup/README.md)

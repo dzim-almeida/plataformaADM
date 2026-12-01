@@ -1,6 +1,6 @@
 # ADR-004 — O item "testes de contrato" do Portão A é cumprido por módulo
 
-- **Status:** Proposta (2026-12-01) — aguardando a revisão final do usuário
+- **Status:** Aceita em 2026-12-01
 - **Módulos afetados:** todos os que migram; `plataforma`, `legado-erp`
 
 ## 1. Contexto
@@ -27,7 +27,7 @@ A regra `strangler-migration` §2.2 já garante a proteção que importa: **nenh
 ## 4. Consequências
 
 - **Aceitas:** o indicador "testes de contrato" (plano §9) passa a ser medido por módulo virado, não sobre o total de rotas.
-- **Efeitos em regras e docs:** a regra `strangler-migration` §1 (definição do Portão A) e o `_arquitetura/README.md` §3.1 ganham uma nota apontando para esta ADR, depois de aceita.
+- **Efeitos em regras e docs:** a regra `strangler-migration` §1 (definição do Portão A) e o `_arquitetura/README.md` §3.1 ganham uma nota apontando para esta ADR (aplicadas em 2026-12-01).
 
 ## 5. Como reverter
 

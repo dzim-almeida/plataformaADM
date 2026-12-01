@@ -7,7 +7,7 @@
 | Fase         | 0 · Fundação — bloco 1 |
 | Dependências | PLAT-02 (banco descartável dos testes) |
 | Bloqueia     | backup SPEC-01 e SPEC-05 |
-| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-23; [ADR-004](../../docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md) (Proposta); skill `strangler` §2; risco R1 |
+| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-23; [ADR-004](../../docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md) (Aceita); skill `strangler` §2; risco R1 |
 
 ## 1. Objetivo
 

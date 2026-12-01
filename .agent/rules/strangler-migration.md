@@ -20,6 +20,7 @@ Se esta regra e uma spec divergirem, a spec ativa vence. Nesse caso, pare e perg
 | 7 · Desligar o legado | — | **Portão B** atravessado |
 
 - **Portão A:** ERP enviando `X-ERP-Versao` (e a API registrando), testes de contrato das rotas `/erp/*` gravados, aviso de versão mínima pronto, banco do legado com migrações (`prisma migrate deploy` no lugar do `db push`).
+  - **Nota ([ADR-004](../docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md), aceita em 2026-12-01):** o item "testes de contrato" é cumprido **por módulo**: a ferramenta de gravação pronta (PLAT-07) e as gravações das rotas do módulo que vai virar, antes da virada dele. Não é preciso gravar todas as rotas `/erp/*` de uma vez.
 - **Portão B:** nenhuma loja chamando as rotas antigas (logs por rota e versão).
 - "Fase pronta" = todos os módulos dela cumprem a **definição de pronto** (§4).
 - Pular ou inverter fase exige ADR aprovada pelo usuário. A fase atual está em `@/docs/_arquitetura/SUMMARY.md`: **confira antes de começar**.

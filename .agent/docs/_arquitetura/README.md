@@ -30,6 +30,7 @@ O sistema novo (`apps/api`) nasce **ao lado** do atual (`apps/server`). Um **ngi
 
 1. **O ERP informa sua versão:** cabeçalho `X-ERP-Versao` em toda chamada; a API registra quem chama cada rota.
 2. **Testes de contrato do sistema atual:** requisições e respostas reais de cada rota `/erp/*` gravadas e transformadas em testes.
+   > **Nota ([ADR-004](./adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md), aceita em 2026-12-01):** gravadas módulo a módulo, antes da virada de cada um.
 3. **Versão mínima no ERP:** a API ganha um jeito de dizer "atualize para continuar".
 4. **O banco do legado ganha migrações:** migração de base do schema atual + `prisma migrate deploy` no lugar do `db push` (risco R7).
 
