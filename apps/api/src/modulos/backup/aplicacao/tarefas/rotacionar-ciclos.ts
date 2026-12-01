@@ -49,7 +49,12 @@ export class RotacionarCiclos {
         await this.repositorio.marcarRemovidos(s.ids) // a linha fica, para o histórico
       }
       afetados += s.chaves.length
-      this.diario.info(`${marca}[backup] ciclo ${s.ciclo} da licença ${s.licencaId} removido (${s.chaves.length} objeto(s)).`)
+      // Na simulação a linha diz REMOVERIA (nada foi apagado); no modo real, "removido".
+      this.diario.info(
+        opcoes.simular
+          ? `${marca}[backup] REMOVERIA o ciclo ${s.ciclo} da licença ${s.licencaId} (${s.chaves.length} objeto(s)).`
+          : `[backup] ciclo ${s.ciclo} da licença ${s.licencaId} removido (${s.chaves.length} objeto(s)).`,
+      )
     }
     return { afetados }
   }

@@ -5,6 +5,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import { Global, Module, type INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { Writable } from 'node:stream'
+import { AGENDADOR } from '../../../plataforma/agendador/agendador'
 import { CONFIGURACAO } from '../../../plataforma/config/configuracao'
 import { HttpModule } from '../../../plataforma/http/http.module'
 import { LOGGER, criarLogger } from '../../../plataforma/logs/logger'
@@ -44,8 +45,10 @@ const repassar = <T extends object>(atual: () => T | undefined) => new Proxy({},
   providers: [
     { provide: CONFIGURACAO, useValue: { ...configuracaoDeTeste, BACKUP_LIMITE_DIARIO: 4 } },
     { provide: LOGGER, useValue: criarLogger({ LOG_NIVEL: 'fatal' }, new Writable({ write(_p, _c, fim) { fim() } })) },
+    // Agendador que não faz nada: estes testes são das rotas, não das tarefas (SPEC-04 tem as dela).
+    { provide: AGENDADOR, useValue: { registrar: async () => {}, remover: async () => {} } },
   ],
-  exports: [CONFIGURACAO, LOGGER],
+  exports: [CONFIGURACAO, LOGGER, AGENDADOR],
 })
 class BaseDeTeste {}
 

@@ -1,6 +1,6 @@
 // ============================================================================
-// Módulo Nest do backup (SPEC-03 §6.6): liga cada porta à implementação de
-// verdade e monta os casos de uso.
+// Módulo Nest do backup (SPEC-03 §6.6 e SPEC-04): liga cada porta à
+// implementação de verdade e monta os casos de uso e as tarefas agendadas.
 //
 // Os casos de uso são classes comuns (sem decorators do Nest): aqui eles são
 // criados com "useFactory", recebendo as portas pelo "token" de cada uma.
@@ -22,14 +22,22 @@ import type { OpcoesDoBackup } from './aplicacao/opcoes-do-backup'
 import type { Relogio } from './aplicacao/portas/relogio'
 import { SolicitarEnvio } from './aplicacao/solicitar-envio'
 import { SolicitarRestauracao } from './aplicacao/solicitar-restauracao'
+import { AplicarRetencao } from './aplicacao/tarefas/aplicar-retencao'
+import { FecharEnviosPendurados } from './aplicacao/tarefas/fechar-envios-pendurados'
+import { RemoverOrfaos } from './aplicacao/tarefas/remover-orfaos'
+import { RotacionarCiclos } from './aplicacao/tarefas/rotacionar-ciclos'
+import { RotinaDiariaDoBackup } from './aplicacao/tarefas/rotina-diaria'
+import { VerificarIntegridade } from './aplicacao/tarefas/verificar-integridade'
 import { BackupsController } from './http/backups.controller'
 import { ErpBackupsController } from './http/erp-backups.controller'
 import { MaquinaNaoRevogadaGuard } from './http/maquina-nao-revogada.guard'
 import { ArmazenamentoR2 } from './infra/armazenamento-r2'
+import { DiarioPino } from './infra/diario-pino'
 import { BackupRepositorioSql } from './infra/legado/backup-repositorio-sql'
 import { LicencasDoBackupSql } from './infra/legado/licencas-do-backup-sql'
 import { RegistroDeAuditoriaSql } from './infra/legado/registro-de-auditoria-sql'
 import { RelogioDoSistema } from './infra/relogio-do-sistema'
+import { DIARIO, TarefasAgendadasDoBackup } from './infra/tarefas-agendadas'
 
 // Os tokens das portas do backup.
 export const BACKUP_REPOSITORIO = Symbol('BackupRepositorio')
@@ -60,6 +68,8 @@ const portas: Provider[] = [
     useFactory: (config: Configuracao, logger: Logger, relogio: Relogio) => new ArmazenamentoR2(config, logger, relogio),
     inject: [CONFIGURACAO, LOGGER, RELOGIO],
   },
+  // O diário das tarefas escreve no log da API (pino).
+  { provide: DIARIO, useFactory: (logger: Logger) => new DiarioPino(logger), inject: [LOGGER] },
   {
     provide: OPCOES_DO_BACKUP,
     useFactory: (config: Configuracao): OpcoesDoBackup => ({ limiteDiario: config.BACKUP_LIMITE_DIARIO }),
@@ -79,12 +89,24 @@ const casosDeUso: Provider[] = [
   casoDeUso(BaixarPeloSuporte, [LICENCAS_DO_BACKUP, BACKUP_REPOSITORIO, ARMAZENAMENTO_NA_NUVEM, REGISTRO_DE_AUDITORIA, RELOGIO]),
 ]
 
+// As tarefas de manutenção (SPEC-04): as 5 limpezas, a rotina diária que roda 4 delas em ordem,
+// e quem liga ou desliga as agendas no boot.
+const tarefas: Provider[] = [
+  casoDeUso(FecharEnviosPendurados, [BACKUP_REPOSITORIO, RELOGIO, DIARIO]),
+  casoDeUso(VerificarIntegridade, [BACKUP_REPOSITORIO, ARMAZENAMENTO_NA_NUVEM, DIARIO]),
+  casoDeUso(RotacionarCiclos, [BACKUP_REPOSITORIO, ARMAZENAMENTO_NA_NUVEM, RELOGIO, DIARIO]),
+  casoDeUso(AplicarRetencao, [BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, ARMAZENAMENTO_NA_NUVEM, RELOGIO, DIARIO]),
+  casoDeUso(RemoverOrfaos, [LICENCAS_DO_BACKUP, ARMAZENAMENTO_NA_NUVEM, DIARIO]),
+  casoDeUso(RotinaDiariaDoBackup, [VerificarIntegridade, RotacionarCiclos, AplicarRetencao, RemoverOrfaos, DIARIO]),
+  TarefasAgendadasDoBackup,
+]
+
 // O que outros módulos (o legado-erp, na SPEC-05) podem pedir ao Nest.
 const exportados = [ConferirMaquina, ConsultarStatus, SolicitarEnvio, ConfirmarEnvio, SolicitarRestauracao, MontarPainel, ListarEventos, BaixarPeloSuporte, MaquinaNaoRevogadaGuard]
 
 @Module({
   controllers: [ErpBackupsController, BackupsController],
-  providers: [...portas, ...casosDeUso, MaquinaNaoRevogadaGuard],
+  providers: [...portas, ...casosDeUso, ...tarefas, MaquinaNaoRevogadaGuard],
   exports: exportados,
 })
 export class BackupModule {}

@@ -1,5 +1,20 @@
 # Backup — Histórico de alterações
 
+## 2026-12-01 — BKP-04 Tarefas no pg-boss (desligadas por padrão)
+
+**Módulos afetados:** backup
+**Onde:** apps/api
+
+### Adicionado
+- `RotinaDiariaDoBackup`: verificação → rotação → retenção → órfãos, cada etapa com o próprio tratamento de erro.
+- `TarefasAgendadasDoBackup`: no boot, com `BACKUP_TAREFAS_ATIVAS=true` registra `backup.fechar-envios-pendurados` (`*/10 * * * *`) e `backup.rotina-diaria` (`0 1 * * *`); com `false` (padrão) remove as duas. O log diz o estado nos dois casos.
+- `DiarioPino` (log das tarefas com `modulo: backup`).
+- Script `npm run backup:simular --workspace=apps/api` (`src/simular-rotina-do-backup.ts`).
+- 4 testes de integração com o pg-boss e 1 de simulação.
+
+### Alterado
+- Na simulação, a rotação escreve "REMOVERIA o ciclo ..." no diário.
+
 ## 2026-12-01 — BKP-03 Infraestrutura e rotas `/v2`
 
 **Módulos afetados:** backup (grava em `licencas."hwidServidor"` e `logs`, ADR-002)
