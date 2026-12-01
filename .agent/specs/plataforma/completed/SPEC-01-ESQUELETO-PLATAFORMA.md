@@ -2,12 +2,20 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Sistema novo (`apps/api`) |
 | Fase         | 0 · Fundação — bloco 1 |
 | Dependências | — |
 | Bloqueia     | PLAT-02 a PLAT-07 e toda a série do backup |
-| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-02, D-03, D-04, D-05, D-20; [ADR-003](../../docs/_arquitetura/adr/ADR-003-STACK.md); achados S3 e S7 |
+| Referência   | [acordo](../../../docs/plataforma/ACORDO.md) D-02, D-03, D-04, D-05, D-20; [ADR-003](../../../docs/_arquitetura/adr/ADR-003-STACK.md); achados S3 e S7 |
+
+> **Revisão 1 (2026-12-01) — dependências e lockfile (implementação):**
+> - `@types/express` 5.0.6 (dev) acrescentado, **aprovado pelo usuário**: sem ele o `strict` não aceita `Request`/`Response`.
+> - `supertest` e `@types/supertest` **removidos**: os testes sobem o app numa porta aleatória e usam o `fetch` do Node 22. O `supertest` puxava o `qs` 6.17.1, que mudaria a versão usada pelo Express do legado.
+> - `@swc/core` fixado em **1.15.33** (a versão que o legado já usa), em vez de 1.16.21, pelo mesmo motivo.
+> - O npm 10.9.9 do ambiente quebra ao resolver o Vitest; a instalação foi feita com o npm 11.21.2 (aprendizado em `docs/_shared/learn/2026-12-01-npm-10-quebra-com-vitest.md`). O lockfile ganhou os binários do `@swc/core` para Linux, que faltavam.
+> - No lockfile, só duas versões de pacotes existentes mudaram, ambas de *source map* (`@jridgewell/sourcemap-codec` 1.5.5 → 1.6.0, `source-map-js` 1.2.1 → 1.3.0), pedidas pelo Vitest e pelo Vite. Nenhuma resposta do legado depende delas.
+> - Fora da lista: `CONFIGURACAO` foi exportado de `configuracao.ts` (em vez de `config.module.ts`), para os testes e o `LogsModule` importarem sem puxar o módulo Nest.
 
 ## 1. Objetivo
 
@@ -273,14 +281,14 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] `npm run build --workspace=apps/api` gera `apps/api/dist/main.js` sem erro, com `strict: true`
-- [ ] `npm run typecheck --workspace=apps/api` passa
-- [ ] Sem `DATABASE_URL`, `JWT_SECRET` ou `LICENCA_PUBLIC_KEY`, `node dist/main.js` sai com código 1 e lista o **nome** da variável, sem imprimir nenhum valor
-- [ ] Com a configuração completa, a API sobe na porta 3002 (ou `PORT`) e escreve `api-nova no ar` em JSON
-- [ ] Cada requisição gera exatamente uma linha `tipo: "chamada"` com `rota` no formato de padrão e sem `authorization`
-- [ ] Todas as versões do `package.json` são fixas (sem `^`, `~` ou `*`)
-- [ ] `npm run test:unidade --workspace=apps/api` passa com os casos da §10
-- [ ] `CLAUDE.md` mostra `apps/api` na porta 3002 e os comandos `dev:api` e `test:api`
+- [x] `npm run build --workspace=apps/api` gera `apps/api/dist/main.js` sem erro, com `strict: true`
+- [x] `npm run typecheck --workspace=apps/api` passa
+- [x] Sem `DATABASE_URL`, `JWT_SECRET` ou `LICENCA_PUBLIC_KEY`, `node dist/main.js` sai com código 1 e lista o **nome** da variável, sem imprimir nenhum valor
+- [x] Com a configuração completa, a API sobe na porta 3002 (ou `PORT`) e escreve `api-nova no ar` em JSON
+- [x] Cada requisição gera exatamente uma linha `tipo: "chamada"` com `rota` no formato de padrão e sem `authorization`
+- [x] Todas as versões do `package.json` são fixas (sem `^`, `~` ou `*`)
+- [x] `npm run test:unidade --workspace=apps/api` passa com os casos da §10
+- [x] `CLAUDE.md` mostra `apps/api` na porta 3002 e os comandos `dev:api` e `test:api`
 
 ## 10. Casos de teste
 
