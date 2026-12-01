@@ -20,5 +20,7 @@
     "sourceMap": true,
     "outDir": "dist"
   },
-  "include": ["src", "testes"]
+  "include": ["src", "testes"],
+  // O miniprojeto do teste de fronteiras tem imports errados de propósito.
+  "exclude": ["testes/fronteiras/src"]
 }

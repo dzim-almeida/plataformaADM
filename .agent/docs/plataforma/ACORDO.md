@@ -2,6 +2,8 @@
 
 > Escrito na skill `spec` §2.2. Decisões numeradas (`D-NN`) para as specs e os testes citarem.
 
+> **Revisão 1 (2026-12-01) — D-22, decisão do usuário na PLAT-06:** o `npm audit` do CI roda como **aviso** (não bloqueia) até a PLAT-12, porque as 6 vulnerabilidades encontradas estão em pacotes que o legado também usa, e a correção do `multer` (Nest 11.2.12) só passa na regra das duas semanas em 2026-12-09. O audit verde é obrigatório antes da virada do backup.
+
 **Status:** Aprovado em 2026-12-01 — o usuário aceitou **todas as recomendações em bloco** e pediu as specs de uma vez, com revisão dele no fim. A [ADR-004](../_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md) foi aceita pelo usuário em 2026-12-01.
 
 ## 1. Contexto

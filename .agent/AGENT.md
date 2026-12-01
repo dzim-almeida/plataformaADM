@@ -184,7 +184,7 @@ Os comandos de desenvolvimento (subir API e painel, portas, testes, banco, deplo
 |------|----------|
 | Git (leitura) | `git status`, `git diff`, `git log`, `git show`, `git branch --show-current`, `git fetch` |
 | Legado (`apps/server`) | `npm test --workspace=apps/server`, `node --import tsx --import ./test/apoio/setup.ts --test <arquivo>` (dentro de `apps/server/`), `npx tsc --noEmit -p apps/server/tsconfig.json` |
-| Sistema novo (`apps/api`, quando existir) | Os scripts de teste, tipos e fronteiras do `package.json` dele (`test`, `typecheck`, `deps:check`), `npx vitest run <arquivo>` |
+| Sistema novo (`apps/api`, quando existir) | Os scripts de teste, tipos, fronteiras e OpenAPI do `package.json` dele (`test`, `typecheck`, `fronteiras`, `openapi:conferir`), `npx vitest run <arquivo>` |
 | Painel (`apps/web`) | `npx tsc --noEmit -p apps/web/tsconfig.json`, `npx next typegen` (dentro de `apps/web/`), `npm run lint --workspace=apps/web` (hoje quebrado: achado B4) |
 | Prisma (leitura e banco **descartável**) | `npx prisma validate`, `npx prisma format`, `npx prisma generate`, `npx prisma migrate status`, `npx prisma migrate diff ...`; `npx prisma migrate dev` / `migrate deploy` **só** com `DATABASE_URL` apontando para um banco descartável que você criou (skill `migration`) |
 | Diagnóstico | Listar portas em uso, `curl http://localhost:<porta>/...` em serviço local que você subiu |

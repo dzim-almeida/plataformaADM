@@ -2,7 +2,7 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Em andamento (desde 2026-12-01) |
 | Lugar        | Sistema novo (`apps/api`) + GitHub Actions |
 | Fase         | 0 · Fundação — bloco 1 |
 | Dependências | PLAT-01 a PLAT-05 |

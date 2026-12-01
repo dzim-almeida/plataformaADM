@@ -13,12 +13,13 @@ A infraestrutura comum do sistema novo (`apps/api/src/plataforma/`) e os pré-re
 | PLAT-03 | [`SPEC-03-HTTP-PLATAFORMA.md`](./completed/SPEC-03-HTTP-PLATAFORMA.md) | 1 | Sistema novo | Concluída (2026-12-01) | `{ data }`, `{ erro }`, 422 em PT-BR, `@FormatoLegado()`, OpenAPI |
 | PLAT-04 | [`SPEC-04-SEGURANCA-PLATAFORMA.md`](./completed/SPEC-04-SEGURANCA-PLATAFORMA.md) | 1 | Sistema novo | Concluída (2026-12-01) | Segurança por rota, `X-ERP-Versao`, limite, `/v2/saude` |
 | PLAT-05 | [`SPEC-05-AGENDADOR-PLATAFORMA.md`](./completed/SPEC-05-AGENDADOR-PLATAFORMA.md) | 1 | Sistema novo | Concluída (2026-12-01) | Tarefas agendadas com execução única (pg-boss) |
-| PLAT-06 | [`SPEC-06-FRONTEIRAS-E-CI-PLATAFORMA.md`](./SPEC-06-FRONTEIRAS-E-CI-PLATAFORMA.md) | 1 | Sistema novo + CI | Backlog | dependency-cruiser e workflow do GitHub |
+| PLAT-06 | [`SPEC-06-FRONTEIRAS-E-CI-PLATAFORMA.md`](../active/SPEC-06-FRONTEIRAS-E-CI-PLATAFORMA.md) | 1 | Sistema novo + CI | Em andamento | dependency-cruiser e workflow do GitHub |
 | PLAT-07 | [`SPEC-07-GRAVADOR-DE-CONTRATOS-PLATAFORMA.md`](./completed/SPEC-07-GRAVADOR-DE-CONTRATOS-PLATAFORMA.md) | 1 | Sistema novo (testes) | Concluída (2026-12-01) | Gravar e conferir respostas do legado |
 | PLAT-08 | [`SPEC-08-REGISTRO-DE-CHAMADAS-LEGADO-PLATAFORMA.md`](./SPEC-08-REGISTRO-DE-CHAMADAS-LEGADO-PLATAFORMA.md) | 2 | Legado + infra | Backlog | Linha JSON por chamada; relatório por rota e versão |
 | PLAT-09 | [`SPEC-09-VERSAO-MINIMA-LEGADO-PLATAFORMA.md`](./SPEC-09-VERSAO-MINIMA-LEGADO-PLATAFORMA.md) | 2 | Legado | Backlog | `426 ERP_DESATUALIZADO` |
 | PLAT-10 | [`SPEC-10-MIGRACAO-DE-BASE-LEGADO-PLATAFORMA.md`](./SPEC-10-MIGRACAO-DE-BASE-LEGADO-PLATAFORMA.md) | 2 | Legado (Prisma) | Backlog | Fim do `db push` |
 | PLAT-11 | [`SPEC-11-INFRA-PRODUCAO-PLATAFORMA.md`](./SPEC-11-INFRA-PRODUCAO-PLATAFORMA.md) | 2 | Infra | Backlog | nginx, PM2 e deploy com CI verde |
+| PLAT-12 | [`SPEC-12-ATUALIZACAO-DE-SEGURANCA-PLATAFORMA.md`](./SPEC-12-ATUALIZACAO-DE-SEGURANCA-PLATAFORMA.md) | 2 | Legado + sistema novo | Backlog | Vulnerabilidades do `npm audit` corrigidas nos dois lados; audit bloqueante no CI (a partir de 2026-12-09) |
 
 ## 2. Dependências
 
@@ -35,6 +36,7 @@ graph TD
     P10[PLAT-10 · Migração de base] --> P11[PLAT-11 · nginx, PM2, deploy]
     P06 --> P11
     LIC05([LIC-05 no main]) --> P10
+    P06 --> P12[PLAT-12 · Segurança das dependências]
 ```
 
 O bloco 2 independe do bloco 1 (exceto a PLAT-11) e pode andar em paralelo. A ordem dentro de cada bloco segue o diagrama. Detalhes no [roteiro](./ROTEIRO-IMPLEMENTACAO.md).

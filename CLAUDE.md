@@ -95,7 +95,8 @@ seguem a classificação do `.agent/AGENT.md` §6: o agente só roda com confirm
 ## Deploy (hoje)
 
 Feito **pelo usuário** na VPS, com `npm run deploy` (`git pull` + `npm install` + `db push` + build + `pm2 restart api web`).
-Não há CI. O plano troca isso por CI verde + `npm ci` + `prisma migrate deploy` (`.agent/docs/_arquitetura/README.md` §5).
+Há CI só para o sistema novo (`.github/workflows/api.yml`: tipos, fronteiras, OpenAPI, testes com PostgreSQL, build e `npm audit`
+como aviso até a PLAT-12); o legado e o painel ainda não têm. O plano troca isso por CI verde + `npm ci` + `prisma migrate deploy` (`.agent/docs/_arquitetura/README.md` §5).
 
 ## Idioma
 

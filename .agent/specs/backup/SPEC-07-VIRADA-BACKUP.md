@@ -9,6 +9,8 @@
 | Bloqueia     | SPEC-08 |
 | Referência   | [acordo](../../docs/backup/ACORDO.md) D-18, D-21; [acordo da plataforma](../../docs/plataforma/ACORDO.md) P-01, P-02; skill `strangler` §5 e §6; regra `strangler-migration` §5 |
 
+> **Revisão 1 (2026-12-01) — plataforma PLAT-06:** o checklist da virada ganhou o `npm audit` verde (PLAT-12), decisão do usuário.
+
 ## 1. Objetivo
 
 Passar as 7 rotas antigas do backup e as tarefas agendadas do legado para o sistema novo, com um caminho de volta de menos de um minuto, e observar uma semana antes de mexer no código do legado.
@@ -40,6 +42,7 @@ Nenhuma migração. Os dois sistemas gravam na mesma `public.backups` (acordo D-
 
 ### 6.1. Checklist antes da virada (o usuário marca)
 
+- [ ] `npm audit` do CI verde e bloqueante (plataforma PLAT-12 concluída)
 - [ ] Portão A: ERP enviando `X-ERP-Versao` (PLAT-08 mostra versões nas chamadas), versão mínima pronta (PLAT-09), banco do legado com migrações (PLAT-10)
 - [ ] LIC-05 em produção (a branch `fix/licenca-seguranca` no `main` e publicada)
 - [ ] CI verde no commit publicado, com as 50 gravações de contrato passando contra o adaptador (SPEC-05)
