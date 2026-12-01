@@ -309,3 +309,33 @@ resposta dela, não no início do envio.
 | 2 | Primeiro backup de cliente antigo | a pasta de pendentes contém o acervo inteiro. Vários GB num zip só, em horário comercial. Precisa de tratamento próprio |
 | 3 | Cota diária | hoje são 2/dia por tipo. Com gatilho por login e lock no servidor, o número provavelmente muda |
 | 4 | Granularidade do fragmento de banco | por tabela. Vale medir quanto isso economiza de verdade — as tabelas que mudam todo dia são as grandes |
+
+---
+
+## 11. Rotas `/v2` (sistema novo)
+
+> Acrescentado em 2026-12-01 (backup BKP-03). As rotas das seções acima **não mudam**: elas continuam
+> valendo para o ERP instalado. As rotas abaixo são para a versão nova do app, que será gerada do
+> `apps/api/openapi.json`. Elas estão prontas no sistema novo, mas **só passam a receber chamadas
+> depois da virada** do backup no nginx (backup SPEC-07).
+
+Diferenças em relação às rotas antigas:
+
+- **Todas** pedem o token da licença **e** o cabeçalho `X-ERP-Versao` (sem ele: `400 ERP_VERSAO_AUSENTE`).
+- O **hwid vem só do token**: o corpo não tem mais `hwid`, e `BACKUP_HWID_DIVERGENTE` não existe aqui.
+- Sucesso em `{ "data": ... }`; erro em `{ "erro": { "codigo", "mensagem", "detalhes" } }`.
+- Corpo fora do formato: `422 ENTRADA_INVALIDA`, com `detalhes: [{ campo, mensagem }]` (as antigas respondem `400 BACKUP_DADOS_INVALIDOS`).
+- Os códigos de negócio são os mesmos da seção 8.
+
+| Método e rota | Substitui | Sucesso | Corpo |
+|---|---|---|---|
+| `GET /v2/erp/backups/status` | `GET /erp/backup/status` | `200` | — |
+| `POST /v2/erp/backups/envios` | `POST /erp/backup/url-upload` | `201` com `acao: ENVIAR`; `200` com `PULAR` ou `AGUARDANDO_OUTRO_TERMINAL` | `{ tipo, ciclo, tamanhoBytes, codigoConteudo, origem? }` |
+| `POST /v2/erp/backups/envios/{uploadId}/confirmar` | `POST /erp/backup/confirmar` | `200` | `{ ok: true }` ou `{ ok: false, erro? }` (o `uploadId` vai na URL) |
+| `POST /v2/erp/backups/restauracoes` | `POST /erp/backup/url-download` | `200` | `{ ciclo? }` (sem ciclo: o corrente) |
+
+Rotas do painel (token do admin): `GET /v2/backups`, `GET /v2/backups/{licencaId}/eventos` e
+`POST /v2/backups/{licencaId}/downloads` (`201`, corpo `{ ciclo?, sequencia? }`; elo inexistente responde
+`404 BACKUP_ELO_NAO_ENCONTRADO`).
+
+O conteúdo de cada resposta (`data`) é o mesmo objeto da rota antiga correspondente.

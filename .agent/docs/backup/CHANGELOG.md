@@ -1,5 +1,22 @@
 # Backup — Histórico de alterações
 
+## 2026-12-01 — BKP-03 Infraestrutura e rotas `/v2`
+
+**Módulos afetados:** backup (grava em `licencas."hwidServidor"` e `logs`, ADR-002)
+**Onde:** apps/api, docs/
+
+### Adicionado
+- Adaptadores SQL em `infra/legado/`: `BackupRepositorioSql` (`public.backups`), `LicencasDoBackupSql` (licença, revogação, cliente, plano), `RegistroDeAuditoriaSql` (`logs`).
+- `ArmazenamentoR2` (URL de envio com o tamanho na assinatura, download com nome, HEAD, listagem, remoção em lotes, simulação) e `RelogioDoSistema`.
+- Guard `MaquinaNaoRevogadaGuard` e as 7 rotas: `GET /v2/erp/backups/status`, `POST /v2/erp/backups/envios`, `POST /v2/erp/backups/envios/{uploadId}/confirmar`, `POST /v2/erp/backups/restauracoes`, `GET /v2/backups`, `GET /v2/backups/{licencaId}/eventos`, `POST /v2/backups/{licencaId}/downloads`.
+- `BackupModule` registrado no `app.module.ts`; `index.ts` com os casos de uso e o guard; `openapi.json` com as 7 rotas.
+- Seção 11 "Rotas `/v2`" em `docs/erp-portas-de-entrada-backup.md`.
+- 23 testes de integração (PostgreSQL) e 16 de unidade (R2 e rotas).
+
+### Decisões
+- Datas convertidas com `AT TIME ZONE 'UTC'` no SQL (o `pg` usaria o fuso do processo). Aprendizado em `_shared/learn/`.
+- `@aws-sdk/*` 3.1095.0, a mesma do legado: nenhuma versão do lockfile mudou.
+
 ## 2026-12-01 — BKP-02 Domínio, portas e casos de uso
 
 **Módulos afetados:** backup
