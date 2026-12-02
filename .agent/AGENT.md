@@ -35,7 +35,7 @@ A base atual teve nota **5,2 de 10** no code review de 24/11/2026. O time aprovo
 | Painel | `apps/web` — Next.js 16, 89 rotas `/api` de repasse | `apps/web` — `(painel)`, `(publico)`, um repasse genérico, tipos de `packages/contratos` |
 | Deploy | `git pull` + `npm install` na VPS (PM2) | CI verde + `npm ci` + `prisma migrate deploy` |
 
-**Situação atual:** fase **0 (Fundação)** ainda não iniciada. `apps/api` ainda **não existe**. Confira a fase real em [`@/docs/_arquitetura/SUMMARY.md`](./docs/_arquitetura/SUMMARY.md) antes de assumir qualquer coisa.
+**Situação atual:** fase **0 (Fundação)** em andamento: `apps/api` existe com a plataforma (PLAT-01 a 07), o legado tem registro de chamadas, versão mínima e migrações (PLAT-08 a 10), e a infra da VPS está pronta no repositório (`infra/`, PLAT-11). Nenhuma rota do legado foi virada ainda. Confira a fase real em [`@/docs/_arquitetura/SUMMARY.md`](./docs/_arquitetura/SUMMARY.md) antes de assumir qualquer coisa.
 
 ### Módulos
 
@@ -212,7 +212,7 @@ Os comandos de desenvolvimento (subir API e painel, portas, testes, banco, deplo
 | `npm run deploy`, `ssh` na VPS, `pm2 restart/stop/delete/flush`, qualquer comando que publique em produção | O deploy hoje não tem CI nem volta atrás: só o usuário publica |
 | `prisma migrate reset`, `prisma db push --force-reset` ou `--accept-data-loss`, `DROP`, `TRUNCATE`, `DELETE`/`UPDATE` sem `WHERE` | Apaga ou altera dados de forma irreversível |
 | Qualquer comando de Prisma ou SQL com `DATABASE_URL` de produção, homologação ou de outra pessoa | Só banco descartável criado nesta sessão |
-| Editar ou apagar uma migração em `prisma/migrations/` (ou `apps/api/prisma/migrations/`) já commitada | Quebra o histórico do banco de produção |
+| Editar ou apagar uma migração em `prisma/migrations/` (ou `apps/api/prisma/migrations/`) já commitada | Quebra o histórico do banco de produção. Única exceção registrada: as duas migrações antigas do legado, arquivadas na PLAT-10 ([ADR-006](./docs/_arquitetura/adr/ADR-006-MIGRACOES-ANTIGAS-ARQUIVADAS.md)) |
 | Chamar `DELETE /clientes/remover-debug`, `/api/debug/*` ou a página `/debug` contra um ambiente real | Apaga clientes, pagamentos e histórico sem auditoria (achado S4) |
 | Ler ou imprimir `.env`, `*.pem`, chaves RSA da licença, `FISCAL_TOKENS_KEY`, tokens da Focus, chaves do Stripe/Asaas/R2/Resend; colocar segredos em código, logs ou docs | Vazamento de credenciais e de dados de clientes |
 | Usar chave **live** do Stripe ou do Asaas, ou emitir nota fiscal em produção na Focus | Cobra cliente real ou emite nota real |

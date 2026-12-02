@@ -2,12 +2,20 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Legado (`prisma/`, `prisma.config.ts`, `package.json` da raiz) |
 | Fase         | 0 · Fundação — bloco 2 (Portão A) |
 | Dependências | A branch `fix/licenca-seguranca` no `main` **antes** de gerar a base (§7.1) |
 | Bloqueia     | PLAT-11; Portão A |
-| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-26; fatos F8 e F9; skill `migration` §3 e §4; risco R7 |
+| Referência   | [acordo](../../../docs/plataforma/ACORDO.md) D-26; fatos F8 e F9; skill `migration` §3 e §4; risco R7 |
+
+> **Revisão 1 (2026-12-01) — implementação, decisão do usuário:**
+> - As duas migrações antigas **não se sustentam** (a segunda altera `clientes`, que nenhuma migração cria): o `migrate diff --from-migrations` falha com `relation "clientes" does not exist`. Por isso não dava para criar a base "por cima" delas (§2, §6.2, decisão 2 da §7).
+> - **Decisão do usuário:** as duas foram **arquivadas** com `git mv` (conteúdo intacto) em `prisma/migracoes-arquivadas/`, com README, e a base `20261201230000_base_schema_atual` foi gerada **do vazio** (`migrate diff --from-empty`): 804 linhas, 29 tabelas, nenhum `DROP`, já com as colunas da LIC-06. Exceção à regra do `AGENT.md` §6.3 registrada na [ADR-006](../../../docs/_arquitetura/adr/ADR-006-MIGRACOES-ANTIGAS-ARQUIVADAS.md).
+> - O roteiro de produção (§6.4) muda: marca-se só a **base** como aplicada; as duas antigas continuam registradas no banco sem atrapalhar (verificado numa produção simulada).
+> - O `db:push` roda a trava depois do `dotenv` (vale o `NODE_ENV` do terminal e o do `.env`).
+> - Critério "as duas migrações antigas byte a byte iguais": cumprido no arquivo arquivado (`git mv`, similaridade 100%).
+> - Fora da lista: `prisma/migracoes-arquivadas/README.md`, ADR-006, `CLAUDE.md` (`db:migrar`).
 
 ## 1. Objetivo
 
@@ -114,12 +122,12 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] `migrate deploy` num banco vazio aplica as 3 migrações sem erro
-- [ ] `migrate diff --from-config-datasource --to-schema ... --exit-code` sai com 0 depois disso
-- [ ] O SQL novo não tem `DROP TABLE` nem `DROP COLUMN`
-- [ ] As duas migrações antigas estão byte a byte iguais (`git diff` vazio nelas)
-- [ ] `NODE_ENV=production npm run db:push` sai com erro antes de chamar o Prisma
-- [ ] `docs/migracao-de-base-legado.md` tem o roteiro do §6.4
+- [x] `migrate deploy` num banco vazio aplica as 3 migrações sem erro
+- [x] `migrate diff --from-config-datasource --to-schema ... --exit-code` sai com 0 depois disso
+- [x] O SQL novo não tem `DROP TABLE` nem `DROP COLUMN`
+- [x] As duas migrações antigas estão byte a byte iguais (`git diff` vazio nelas)
+- [x] `NODE_ENV=production npm run db:push` sai com erro antes de chamar o Prisma
+- [x] `docs/migracao-de-base-legado.md` tem o roteiro do §6.4
 
 ## 10. Casos de teste
 

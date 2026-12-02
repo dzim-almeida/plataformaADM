@@ -2,19 +2,19 @@
 
 > Reescrito (não acumulado) sempre que uma fase muda de situação, um módulo vira rota no nginx ou um portão é atravessado (skill `strangler` §7). O plano está em [`README.md`](./README.md).
 
-_Última atualização: 2026-12-01 (fase 1: backup BKP-02, 03, 04 e 06 na branch `feat/backup`)_
+_Última atualização: 2026-12-02 (fase 0: PLAT-01 a PLAT-11 implementadas; fase 1: backup BKP-02, 03, 04 e 06 na `develop`)_
 
 ## Fase atual
 
-**Fase 0 · Fundação — em andamento.** O bloco 1 ([PLAT-01 a PLAT-07](../../specs/plataforma/README.md)) está pronto: `apps/api` existe, com CI verde, sem receber tráfego. Do bloco 2, o legado já registra as chamadas por rota e versão (PLAT-08) e tem o aviso de versão mínima (PLAT-09); faltam PLAT-10, PLAT-11 e PLAT-12. A plataforma (PR #2) e a LIC-05 (PR #3) já estão na `develop`. A fase 1 (backup) está **em construção** antes do Portão A ([ADR-001 do backup](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)): 4 das [9 specs](../../specs/backup/README.md) prontas na branch `feat/backup`, sem nenhuma rota virada.
+**Fase 0 · Fundação — em andamento.** O bloco 1 ([PLAT-01 a PLAT-07](../../specs/plataforma/README.md)) está pronto: `apps/api` existe, com CI verde, sem receber tráfego. Do bloco 2, o legado registra as chamadas por rota e versão (PLAT-08), tem o aviso de versão mínima (PLAT-09) e migrações (PLAT-10), e a infra da VPS está pronta no repositório (PLAT-11: nginx por rota, PM2, deploy com CI verde). Falta a PLAT-12 (a partir de 2026-12-09) e o usuário aplicar os roteiros na VPS. A fase 1 (backup) está **em construção** antes do Portão A ([ADR-001 do backup](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)): 4 das [9 specs](../../specs/backup/README.md) prontas e já na `develop` (PR #4), sem nenhuma rota virada.
 
 ## Situação por fase
 
 | Fase | Módulo(s) | Situação | Rotas viradas no nginx | Observação |
 |------|-----------|----------|------------------------|------------|
-| 0 | `plataforma` | Em andamento: bloco 1 pronto; PLAT-08 e PLAT-09 prontas; PLAT-10 a PLAT-12 pendentes | — | Pré-requisitos: `X-ERP-Versao`, testes de contrato, versão mínima, migrações no legado |
+| 0 | `plataforma` | Em andamento: PLAT-01 a PLAT-11 prontas; PLAT-12 a partir de 2026-12-09; roteiros da VPS com o usuário | — | Pré-requisitos: `X-ERP-Versao`, testes de contrato, versão mínima, migrações no legado |
 | Portão A | — | Fechado | — | |
-| 1 | `backup` | Em construção em `apps/api` (antes do Portão A, [ADR-001](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)): domínio, infra, 7 rotas `/v2` e tarefas (desligadas) prontas; chave das tarefas no legado pronta. Faltam BKP-01 (gravações), BKP-05 (`legado-erp`) e BKP-07 a 09 | 0 | Módulo modelo. Virada exige Portão A, LIC-05 em produção e contratos verdes |
+| 1 | `backup` | Em construção em `apps/api` (antes do Portão A, [ADR-001](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)): domínio, infra, 7 rotas `/v2` e tarefas (desligadas) prontas; chave das tarefas no legado pronta. Faltam BKP-01 (gravações) e BKP-05 (`legado-erp`), que aguardam o usuário, e BKP-07 a 09 | 0 | Módulo modelo. Virada exige Portão A, LIC-05 em produção e contratos verdes |
 | 2 | `comunicacao` | Não iniciada | 0 | |
 | 3 | `fiscal` | Não iniciada | 0 | |
 | 4 | `identidade`, `catalogo` | Não iniciada | 0 | |
@@ -30,7 +30,8 @@ _Última atualização: 2026-12-01 (fase 1: backup BKP-02, 03, 04 e 06 na branch
 | ERP envia `X-ERP-Versao` e a API registra | API pronta (PLAT-08, ainda não publicada); falta o ERP desktop mandar o cabeçalho |
 | Testes de contrato das rotas `/erp/*` gravados | Ferramenta pronta (PLAT-07); gravações por módulo, antes de cada virada ([ADR-004](./adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md)) |
 | Aviso de versão mínima | Pronto (PLAT-09, ainda não publicado) |
-| Migração de base do legado + `prisma migrate deploy` | Pendente (PLAT-10, espera a LIC-05 no `main`) |
+| Migração de base do legado + `prisma migrate deploy` | Pronto (PLAT-10); em produção, depois do roteiro `docs/migracao-de-base-legado.md` |
+| nginx por rota, PM2 com `api-nova`, deploy com CI verde | Pronto no repositório (PLAT-11); aplicar na VPS é do usuário |
 | Esqueleto de `apps/api` (plataforma, CI, dependency-cruiser) | Pronto (PLAT-01 a PLAT-07), CI verde |
 
 ## Trabalho em andamento fora da migração
@@ -40,9 +41,8 @@ _Última atualização: 2026-12-01 (fase 1: backup BKP-02, 03, 04 e 06 na branch
 
 ## Pendências conhecidas
 
-- Porta do `apps/api` definida: **3002**, processo PM2 `api-nova` ([acordo da plataforma](../plataforma/ACORDO.md) D-03). Entra no `CLAUDE.md` com a PLAT-01.
 - [ADR-004](./adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md) aceita em 2026-12-01: o item "testes de contrato" do Portão A é cumprido por módulo, antes da virada de cada um.
-- P-01 e P-02 respondidos (2026-12-01): assumir nginx; o `SERVER_URL` do painel passa a ser o domínio público, na PLAT-11.
+- P-01 e P-02 respondidos (2026-12-01) e aplicados na PLAT-11: nginx; `SERVER_URL` do painel = domínio público (o `deploy.sh` confere).
 - Docker: adiado para a fase 7 ([ADR-005](./adr/ADR-005-DOCKER-DEPOIS-DO-LEGADO.md), Proposta).
 - ERP desktop mandando `X-ERP-Versao`: checklist para o time do ERP em `docs/erp-cabecalho-versao.md` (entra na próxima versão do ERP).
 - PLAT-12 (vulnerabilidades, legado e novo): lembrete agendado para 2026-12-09.

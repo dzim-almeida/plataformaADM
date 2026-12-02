@@ -15,7 +15,7 @@ description: Como criar, revisar, aplicar e testar migrações Prisma na platafo
 |---|--------|--------------|
 | Schema | `prisma/schema.prisma` (29 models, schema `public`) | `apps/api/prisma/schema.prisma` (um `@@schema` por módulo) — criado na fase 0 |
 | Config | `prisma.config.ts` na raiz: carrega `apps/server/.env` e usa **`DIRECT_URL` se existir, senão `DATABASE_URL`** | Definida na fase 0 |
-| Migrações | `prisma/migrations/` com 2 migrações **desatualizadas**; produção atualizada por `npm run db:push` | `apps/api/prisma/migrations/`, aplicadas por `prisma migrate deploy` no deploy |
+| Migrações | `prisma/migrations/` começa na base `20261201230000_base_schema_atual` (PLAT-10; as 2 antigas estão arquivadas, ADR-006); produção por `npm run db:migrar` depois do roteiro `docs/migracao-de-base-legado.md` | `apps/api/prisma/migrations/`, aplicadas por `prisma migrate deploy` no deploy |
 | Quem aplica em produção | O usuário (`npm run deploy`) | O deploy com CI verde |
 
 > ⚠️ **Armadilha do `DIRECT_URL`:** o `prisma.config.ts` lê o `apps/server/.env` e **prefere `DIRECT_URL`**. Se você exportar só `DATABASE_URL` apontando para um banco descartável, o Prisma pode usar o `DIRECT_URL` do `.env` (que pode ser o banco real). **Sempre exporte as duas** para o banco descartável. O `dotenv` não sobrescreve variável que já existe no ambiente, então as exportadas vencem o `.env`.
@@ -107,6 +107,8 @@ O Prisma não tem "downgrade". Para provar que a migração é segura, aplique-a
 ---
 
 ## 3. Legado: saindo do `db push` (fase 0)
+
+> **Concluído na PLAT-10 (2026-12-01):** a base é `prisma/migrations/20261201230000_base_schema_atual/`; as duas migrações antigas foram arquivadas em `prisma/migracoes-arquivadas/` ([ADR-006](../../docs/_arquitetura/adr/ADR-006-MIGRACOES-ANTIGAS-ARQUIVADAS.md)). A marcação em produção segue `docs/migracao-de-base-legado.md` (o usuário executa). Para gerar migração nova do legado, exporte também `SHADOW_DATABASE_URL` (banco vazio descartável).
 
 O plano troca o `db push` do legado por uma **migração de base** (*baseline*): um SQL que descreve o schema `public` como ele está hoje, marcado como "já aplicado" em produção, e daí em diante `prisma migrate deploy`.
 

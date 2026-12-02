@@ -1,10 +1,10 @@
 # Plataforma — Resumo da implementação
 
-_Última atualização: 2026-12-01 (PLAT-01 a PLAT-09)_
+_Última atualização: 2026-12-02 (PLAT-01 a PLAT-11)_
 
 ## Onde o módulo está
 
-**Bloco 1 (esqueleto) concluído; bloco 2 em parte.** O `apps/api` existe, compila em `strict`, sobe na porta 3002 e tem CI verde no GitHub. Nenhuma rota de produção usa o sistema novo ainda. Do Portão A, o legado já registra as chamadas (PLAT-08) e tem o aviso de versão mínima (PLAT-09); faltam a migração de base (PLAT-10), a infraestrutura de produção (PLAT-11) e a atualização de segurança das dependências (PLAT-12).
+**Blocos 1 e 2 concluídos, menos a PLAT-12.** O `apps/api` existe, compila em `strict`, sobe na porta 3002 e tem CI verde no GitHub. Nenhuma rota de produção usa o sistema novo ainda. Do Portão A, o legado registra as chamadas (PLAT-08), tem o aviso de versão mínima (PLAT-09) e migrações de verdade (PLAT-10); a infraestrutura da VPS (nginx por rota, PM2 com três processos, deploy com CI verde) está pronta no repositório (PLAT-11), **aplicada na VPS só quando o usuário seguir os roteiros**. Falta a atualização de segurança das dependências (PLAT-12).
 
 ## O que está pronto
 
@@ -19,6 +19,8 @@ _Última atualização: 2026-12-01 (PLAT-01 a PLAT-09)_
 | Contratos | Ferramenta de gravação e conferência das respostas do legado (`apps/api/testes/contrato/`) | PLAT-07 |
 | Legado | Uma linha JSON por chamada + relatório por rota e versão (`infra/relatorios/`) | PLAT-08 |
 | Legado | `426 ERP_DESATUALIZADO` com `ERP_VERSAO_MINIMA` | PLAT-09 |
+| Legado | Migração de base (`prisma migrate deploy`); `db:push` recusa produção | PLAT-10 |
+| Infra | `infra/nginx/` (rota por rota), `infra/pm2.config.js` (`api`, `web`, `api-nova`), `infra/deploy.sh` | PLAT-11 |
 
 ## Arquivos principais
 
@@ -28,6 +30,8 @@ _Última atualização: 2026-12-01 (PLAT-01 a PLAT-09)_
 - `apps/api/src/plataforma/seguranca/guarda-de-rotas.ts` — quem pode chamar cada rota
 - `apps/api/.dependency-cruiser.cjs` — regras de fronteira
 - `apps/api/testes/contrato/` — gravar e conferir contratos
+- `infra/nginx/rotas.conf` — quem responde cada rota (virar e voltar: `infra/nginx/README.md`)
+- `infra/deploy.sh` — o deploy da VPS (`npm run deploy`)
 
 ## Como usar / integrar
 
@@ -37,9 +41,7 @@ _Última atualização: 2026-12-01 (PLAT-01 a PLAT-09)_
 
 ## Pendências conhecidas
 
-- **PLAT-10** (migração de base do legado): espera a LIC-05 no `main`.
-- **PLAT-11** (nginx, PM2, deploy): liberada (P-01: nginx; P-02: `SERVER_URL` = domínio público; logs com `pm2-logrotate`), depois da PLAT-10.
 - **PLAT-12** (segurança das dependências, legado e novo): a partir de 2026-12-09 (lembrete agendado); até lá o `npm audit` do CI é só aviso.
-- Antes do deploy com a PLAT-08: `pm2 install pm2-logrotate` na VPS.
+- **Na VPS, antes do primeiro `npm run deploy` novo (usuário):** seguir `docs/migracao-de-base-legado.md` (o deploy cancela sem isso); `SERVER_URL=https://api.startbig.com.br` no `apps/web/.env`; `apps/api/.env` criado a partir do `.env.example`; `pm2 install pm2-logrotate`; aplicar `infra/nginx/` conforme o README (guardar o `server { }` atual antes). Nessa primeira vez, `git pull` e depois `bash infra/deploy.sh` (o `npm run deploy` antigo pararia no `db:push`).
 - ERP desktop: cabeçalho `X-ERP-Versao` pela próxima versão (`docs/erp-cabecalho-versao.md`).
 - Instalar dependências com o npm 11 (aprendizado em `docs/_shared/learn/`).
