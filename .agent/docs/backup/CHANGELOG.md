@@ -1,5 +1,19 @@
 # Backup — Histórico de alterações
 
+## 2026-12-02 — BKP-05 Rotas antigas do backup no `legado-erp`
+
+**Módulos afetados:** legado-erp (nasce aqui), backup
+**Onde:** apps/api
+
+### Adicionado
+- Módulo `legado-erp` com `ErpBackupLegadoController` (`/erp/backup/url-upload`, `/confirmar`, `/status`, `/url-download`) e `BackupsLegadoController` (`/backups`, `/backups/:licencaId/eventos`, `/backups/:licencaId/url-download`), registrado no `app.module.ts`. Respondem no formato antigo, com os mesmos status (todo `POST` é 201) e os 404 do painel sem `codigo`.
+- Cópia dos 3 schemas do backup do legado (`backup/esquemas-do-legado.ts`) e `validarComoOLegado` (400 `BACKUP_DADOS_INVALIDOS` com os problemas do Zod).
+- Testes: as 50 gravações da BKP-01 contra o adaptador, 5 efeitos no banco e a comparação cópia × original dos schemas.
+
+### Decisões
+- Schemas copiados em vez de importar `@startbig/schemas`, que o `apps/api` compilado não carrega (decisão do usuário). Aprendizado em `_arquitetura/learn/`.
+- As rotas existem no `api-nova`, mas nada chega a elas até a virada no nginx (BKP-07).
+
 ## 2026-12-02 — BKP-01 Gravações de contrato das 7 rotas antigas
 
 **Módulos afetados:** backup, legado-erp (testes)

@@ -2,12 +2,20 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-02) |
 | Lugar        | Sistema novo (`apps/api/src/modulos/legado-erp/`) |
 | Fase         | 1 · Backup |
 | Dependências | SPEC-01 (gravações), SPEC-03; PLAT-03 (`@FormatoLegado`), PLAT-04 (`@RotaDoErpLegada`) |
 | Bloqueia     | SPEC-07 |
-| Referência   | [acordo](../../docs/backup/ACORDO.md) D-16, D-17, §4.2; [README do legado-erp](../../docs/legado-erp/README.md) §4; skill `strangler` §4; risco R1 |
+| Referência   | [acordo](../../../docs/backup/ACORDO.md) D-16, D-17, §4.2; [README do legado-erp](../../../docs/legado-erp/README.md) §4; skill `strangler` §4; risco R1 |
+
+> **Revisão 1 (2026-12-02) — schemas copiados, não importados (decisão do usuário):** o `apps/api` compilado (`node dist/main.js`) não consegue carregar o `@startbig/schemas`, que é publicado como código TypeScript com imports sem extensão (só roda no legado, com `ts-node`). Os testes passariam (o Vitest traduz TypeScript), mas a API nova quebraria ao subir em produção. O usuário escolheu **copiar os 3 schemas do backup** para `backup/esquemas-do-legado.ts`, com um teste que compara a cópia com o original em corpos válidos e inválidos. Assim `apps/api/package.json` não ganha o `@startbig/schemas`, e `validar-como-o-legado.ts` usa a cópia. As alternativas descartadas foram compilar o pacote do legado (mexe no legado congelado e no deploy) e empacotá-lo no build do `apps/api` (ferramenta nova).
+
+> **Revisão 2 (2026-12-02) — implementação:**
+> - **Bucket no teste:** o teste do adaptador fica em `legado-erp/testes/` e só pode importar o `index.ts` do backup, que não exporta o token da porta do bucket. Em vez de abrir essa exceção, o teste sobe um **servidor S3 falso** local (`testes/contrato/backup/servidor-s3-falso.ts`, fora da lista) e aponta o `BACKUP_S3_ENDPOINT` para ele: o `ArmazenamentoR2` de verdade entra no teste, e o `HEAD` responde com o que está no `ArmazenamentoFalso` dos cenários.
+> - **Apoio:** `testes/apoio-adaptador.ts` (fora da lista) sobe a plataforma real com o `LegadoErpModule` e roda a conferência de segurança do boot (`conferirRotasNoBoot`).
+> - **`apps/api/package.json`** não mudou (revisão 1). Provado que o `dist` carrega o `legado-erp`: `npm run build` + `require` do módulo compilado, e `npm run openapi:conferir`.
+> - **`.agent/docs/legado-erp/README.md`:** proposta ao usuário (não alterado, skill `doc` §7): marcar as rotas do backup como "atendidas pelo adaptador (BKP-05)".
 
 ## 1. Objetivo
 
@@ -36,7 +44,7 @@ Fazer o sistema novo atender as 7 rotas antigas do backup **exatamente** como o 
 
 ## 4. Contrato da API
 
-As 7 rotas do [acordo](../../docs/backup/ACORDO.md) §4.2, com o comportamento gravado na SPEC-01. Regras que o adaptador precisa reproduzir:
+As 7 rotas do [acordo](../../../docs/backup/ACORDO.md) §4.2, com o comportamento gravado na SPEC-01. Regras que o adaptador precisa reproduzir:
 
 | Ponto | Comportamento do legado |
 |-------|-------------------------|
@@ -103,7 +111,7 @@ export function validarComoOLegado<T>(
 ```
 
 - O caminho (`req.url`) é passado como parâmetro: simples de ler e de testar.
-- Os demais `ErroDeNegocio` (403, 404, 409, 429, 503) saem pelo filtro da plataforma no formato antigo, com o status da tabela, que é igual ao do legado em todos os códigos do [acordo](../../docs/backup/ACORDO.md) §4.3.
+- Os demais `ErroDeNegocio` (403, 404, 409, 429, 503) saem pelo filtro da plataforma no formato antigo, com o status da tabela, que é igual ao do legado em todos os códigos do [acordo](../../../docs/backup/ACORDO.md) §4.3.
 
 ### 6.2. Controller do painel
 
@@ -163,10 +171,10 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] As 50 gravações da SPEC-01 passam contra o adaptador, sem nenhuma pulada
-- [ ] Nenhuma regra de negócio no `legado-erp` (só validação, chamada de caso de uso e formato)
-- [ ] `npm run fronteiras` passa (ninguém importa `legado-erp`; só ele importa `@startbig/schemas`)
-- [ ] Testes da §10.2 passando
+- [x] As 50 gravações da SPEC-01 passam contra o adaptador, sem nenhuma pulada
+- [x] Nenhuma regra de negócio no `legado-erp` (só validação, chamada de caso de uso e formato)
+- [x] `npm run fronteiras` passa (ninguém importa `legado-erp`; só ele importa `@startbig/schemas`)
+- [x] Testes da §10.2 passando
 
 ## 10. Casos de teste
 

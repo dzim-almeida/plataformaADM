@@ -12,7 +12,7 @@ Migração do backup em nuvem (ERP → Cloudflare R2) do legado (`features/erp/e
 | BKP-02 | [`SPEC-02-DOMINIO-BACKUP.md`](./completed/SPEC-02-DOMINIO-BACKUP.md) | Sistema novo | Concluída | Regras puras, portas e 13 casos de uso testados em memória |
 | BKP-03 | [`SPEC-03-INFRA-V2-BACKUP.md`](./completed/SPEC-03-INFRA-V2-BACKUP.md) | Sistema novo | Concluída | SQL sobre o `public`, R2 e as 7 rotas `/v2` |
 | BKP-04 | [`SPEC-04-TAREFAS-BACKUP.md`](./completed/SPEC-04-TAREFAS-BACKUP.md) | Sistema novo | Concluída | Tarefas no pg-boss, desligadas por padrão |
-| BKP-05 | [`SPEC-05-LEGADO-ERP-BACKUP.md`](./SPEC-05-LEGADO-ERP-BACKUP.md) | Sistema novo | Backlog | Rotas antigas no `legado-erp`, gravações verdes |
+| BKP-05 | [`SPEC-05-LEGADO-ERP-BACKUP.md`](./completed/SPEC-05-LEGADO-ERP-BACKUP.md) | Sistema novo | Concluída | Rotas antigas no `legado-erp`, gravações verdes |
 | BKP-06 | [`SPEC-06-CHAVE-TAREFAS-LEGADO-BACKUP.md`](./completed/SPEC-06-CHAVE-TAREFAS-LEGADO-BACKUP.md) | Legado | Concluída | `BACKUP_TAREFAS_NO_LEGADO` |
 | BKP-07 | [`SPEC-07-VIRADA-BACKUP.md`](./SPEC-07-VIRADA-BACKUP.md) | Infra (usuário) | Backlog | Virada no nginx, volta e semana de observação |
 | BKP-08 | [`SPEC-08-REMOCAO-LEGADO-BACKUP.md`](./SPEC-08-REMOCAO-LEGADO-BACKUP.md) | Legado | Backlog | Backup apagado do legado (menos o e-mail de retenção) |
