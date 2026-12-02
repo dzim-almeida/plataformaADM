@@ -2,12 +2,20 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Sistema novo (`apps/api/src/modulos/backup/`) |
 | Fase         | 1 · Backup |
 | Dependências | SPEC-02; PLAT-02, PLAT-03, PLAT-04 |
 | Bloqueia     | SPEC-04, SPEC-05 |
-| Referência   | [acordo](../../docs/backup/ACORDO.md) D-03 a D-07, D-12 a D-15, §4.1; [ADR-002](../../docs/backup/adr/ADR-002-GRAVACOES-EM-TABELAS-DE-OUTROS-MODULOS.md); `common/storage/storage.service.ts`; `packages/database/src/repositories/backup.repository.ts` |
+| Referência   | [acordo](../../../docs/backup/ACORDO.md) D-03 a D-07, D-12 a D-15, §4.1; [ADR-002](../../../docs/backup/adr/ADR-002-GRAVACOES-EM-TABELAS-DE-OUTROS-MODULOS.md); `common/storage/storage.service.ts`; `packages/database/src/repositories/backup.repository.ts` |
+
+> **Revisão 1 (2026-12-01) — implementação:** sem mudança de contrato; os pontos abaixo ficam registrados.
+> - **Datas em UTC:** o SQL dos adaptadores converte toda data com `AT TIME ZONE 'UTC'` (gravação e leitura). O Prisma do legado guarda `DateTime` como `timestamp` sem fuso, em UTC, e o `pg` usaria o fuso do processo (3 h de erro numa VPS em São Paulo). Coberto pelo teste 1b do repositório; aprendizado em `docs/_shared/learn/2026-12-01-datas-do-prisma-no-pg-sem-fuso.md`.
+> - **`ciclosSuperados`** virou uma consulta só (com `ROW_NUMBER`), com a mesma regra do `findCiclosSuperados` do legado.
+> - **Dependências:** `@aws-sdk/client-s3` e `@aws-sdk/s3-request-presigner` 3.1095.0, já presentes no lockfile pelo legado: nenhuma versão mudou.
+> - **`ArmazenamentoR2`** recebe a criação do cliente S3 por parâmetro (os testes simulam o `send`; a assinatura de URL é a real).
+> - **Fora da lista:** `aplicacao/index.ts` (o `index.ts` do módulo exporta de `./aplicacao`), `testes/apoio-sql.ts` (semeia cliente, plano e licença), `package-lock.json` (2 linhas da declaração do workspace).
+> - **OpenAPI:** `POST /v2/erp/backups/envios` documenta as respostas `201` e `200`; os tipos de saída também saem pelo `index.ts` para a SPEC-05.
 
 ## 1. Objetivo
 
@@ -204,12 +212,12 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] As 7 rotas `/v2` respondem conforme o §4, com `{ data }` e `{ erro }`
-- [ ] `openapi.json` tem as 7 rotas com corpo e resposta
-- [ ] Nenhum SQL monta texto com valor do usuário (só parâmetros `$n`)
-- [ ] Os testes de integração rodam contra o banco descartável com o schema do legado
-- [ ] `npm run fronteiras` passa (o `aplicacao/` não importa `infra/`; `infra/legado/` só usa `BancoDeDados`)
-- [ ] `docs/erp-portas-de-entrada-backup.md` lista as rotas `/v2` sem mudar o texto das antigas
+- [x] As 7 rotas `/v2` respondem conforme o §4, com `{ data }` e `{ erro }`
+- [x] `openapi.json` tem as 7 rotas com corpo e resposta
+- [x] Nenhum SQL monta texto com valor do usuário (só parâmetros `$n`)
+- [x] Os testes de integração rodam contra o banco descartável com o schema do legado
+- [x] `npm run fronteiras` passa (o `aplicacao/` não importa `infra/`; `infra/legado/` só usa `BancoDeDados`)
+- [x] `docs/erp-portas-de-entrada-backup.md` lista as rotas `/v2` sem mudar o texto das antigas
 
 ## 10. Casos de teste
 

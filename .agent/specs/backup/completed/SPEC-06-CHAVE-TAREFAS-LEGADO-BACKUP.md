@@ -2,12 +2,14 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-01) |
 | Lugar        | Legado (`apps/server/src/features/cron/cron.service.ts`) |
 | Fase         | 1 · Backup |
 | Dependências | — |
 | Bloqueia     | SPEC-07 |
-| Referência   | [acordo](../../docs/backup/ACORDO.md) D-18, D-19, D-20; regra `legacy-server` §1 (preparação da remoção de um assunto) |
+| Referência   | [acordo](../../../docs/backup/ACORDO.md) D-18, D-19, D-20; regra `legacy-server` §1 (preparação da remoção de um assunto) |
+
+> **Revisão 1 (2026-12-01) — implementação:** conforme a §6. Fora da lista: `apps/server/test/apoio/prisma-falso.ts` ganhou o operador `lt` (a limpeza de sessões do GC usa `ultimoHeartbeat: { lt }`, e o caso 4 da §10 roda o GC de verdade). O caso 3 também cobre a variável vazia.
 
 ## 1. Objetivo
 
@@ -62,9 +64,9 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] Sem a variável, as rotinas rodam como hoje (testes existentes do legado passam)
-- [ ] Com `false`, as 5 rotinas de backup não rodam e o aviso de retenção roda
-- [ ] `npx tsc --noEmit -p apps/server/tsconfig.json` passa
+- [x] Sem a variável, as rotinas rodam como hoje (testes existentes do legado passam)
+- [x] Com `false`, as 5 rotinas de backup não rodam e o aviso de retenção roda
+- [x] `npx tsc --noEmit -p apps/server/tsconfig.json` passa
 
 ## 10. Casos de teste — `apps/server/test/cron/tarefas-de-backup.test.ts`
 
