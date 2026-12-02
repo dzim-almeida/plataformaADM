@@ -1,5 +1,18 @@
 # Backup — Histórico de alterações
 
+## 2026-12-02 — BKP-01 Gravações de contrato das 7 rotas antigas
+
+**Módulos afetados:** backup, legado-erp (testes)
+**Onde:** apps/api (só testes)
+
+### Adicionado
+- 50 gravações em `apps/api/src/modulos/legado-erp/testes/contrato/backup/` (23 do `url-upload`, 6 do `confirmar`, 7 do `status`, 7 do `url-download` e 7 do painel), gravadas do legado com a LIC-05 da `develop`.
+- `legado-confere.integracao.test.ts` (grava com `GRAVAR_CONTRATOS=1`, confere sem ela), `cenarios.ts`, `semear.ts`, `armazenamento-falso.ts` e `banco-do-contrato.ts`.
+
+### Decisões
+- Gravado a partir da LIC-05 na `develop`, e não no `main` (decisão do usuário, opção A).
+- Cada arquivo de contrato usa um banco próprio, criado e apagado pelo teste.
+
 ## 2026-12-01 — BKP-06 Chave para desligar as tarefas de backup do legado
 
 **Módulos afetados:** backup

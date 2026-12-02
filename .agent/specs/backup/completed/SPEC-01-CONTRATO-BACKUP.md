@@ -2,12 +2,22 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-02) |
 | Lugar        | Sistema novo (testes em `apps/api/src/modulos/legado-erp/testes/contrato/backup/`) |
 | Fase         | 1 · Backup |
-| Dependências | PLAT-07 (gravador); **LIC-05 no `main`** ([acordo](../../docs/backup/ACORDO.md) P-02) |
+| Dependências | PLAT-07 (gravador); **LIC-05 no `main`** ([acordo](../../../docs/backup/ACORDO.md) P-02) |
 | Bloqueia     | SPEC-05 |
-| Referência   | [acordo](../../docs/backup/ACORDO.md) D-09, D-16, D-17, §4; skill `strangler` §2; risco R1 |
+| Referência   | [acordo](../../../docs/backup/ACORDO.md) D-09, D-16, D-17, §4; skill `strangler` §2; risco R1 |
+
+> **Revisão 1 (2026-12-02) — LIC-05 da `develop` (decisão do usuário):** a dependência "LIC-05 no `main`" foi trocada por "LIC-05 na `develop`" (PR #3, integrado em 01/12). O usuário escolheu gravar a partir da `develop` (opção A), porque é o legado que vai para produção. Se a LIC-05 mudar antes de chegar ao `main`, as gravações são refeitas com aprovação do usuário.
+
+> **Revisão 2 (2026-12-02) — implementação:**
+> - **Banco próprio:** cada arquivo de contrato cria um banco só dele (`banco-do-contrato.ts`, fora da lista), porque `GET /backups` lista todas as licenças e o banco descartável comum recebe licenças de outros testes ao mesmo tempo. Os cenários do painel rodam primeiro. O banco é apagado no fim.
+> - **Prisma do legado:** o teste cria o cliente Prisma que o legado usa (o legado reaproveita `globalThis.prisma`) para fechar o pool de conexões antes de apagar o banco.
+> - **E-mail:** o teste põe uma chave falsa do Resend no ambiente (a mesma dos testes do legado): o legado cria o cliente de e-mail só de carregar o guard do ERP. Nenhum cenário envia e-mail.
+> - **Ids e datas:** ids fixos por cenário (as gravações não mudam entre execuções); as datas "de hoje" são semeadas a segundos de agora, e um ciclo antigo fixo (`2020-01-06`) é usado onde o texto da resposta mostraria o ciclo anterior.
+> - **Coringas:** na gravação, o ciclo corrente vira `<ciclo-corrente>` em qualquer texto (inclusive dentro de mensagens e chaves) e `horasDesdeUltimo` vira `<numero>`.
+> - O armazenamento falso tem, por enquanto, só os métodos do `StorageService` do legado; os da porta do sistema novo entram com a BKP-05.
 
 ## 1. Objetivo
 
@@ -134,7 +144,7 @@ npx vitest run --project integracao src/modulos/legado-erp/testes/contrato/backu
 0. O legado não usa `@HttpCode`: todo `POST` bem-sucedido responde **201** (padrão do Nest), inclusive `PULAR` e `confirmado: false`. O adaptador tem de repetir isso.
 1. As gravações ficam dentro de `legado-erp/testes/` (skill `strangler` §2.2), mesmo sendo escritas na série do backup.
 2. O relógio não é congelado: os cenários semeiam datas relativas a "agora", e o ciclo vira coringa.
-3. Os cenários cobrem **todos** os códigos de erro do [acordo](../../docs/backup/ACORDO.md) §4.3 que as rotas antigas podem devolver.
+3. Os cenários cobrem **todos** os códigos de erro do [acordo](../../../docs/backup/ACORDO.md) §4.3 que as rotas antigas podem devolver.
 
 ## 8. Ajustes em outras specs
 
@@ -142,10 +152,10 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] 23 + 6 + 7 + 7 + 7 = **50** arquivos JSON gravados, um por cenário
-- [ ] Nenhum JSON contém token, chave privada ou dado real (`grep` por `eyJ` e `BEGIN`)
-- [ ] `legado-confere.integracao.test.ts` passa contra o legado (com a LIC-05)
-- [ ] Rodar duas vezes seguidas sem `GRAVAR_CONTRATOS` não muda nenhum arquivo
+- [x] 23 + 6 + 7 + 7 + 7 = **50** arquivos JSON gravados, um por cenário
+- [x] Nenhum JSON contém token, chave privada ou dado real (`grep` por `eyJ` e `BEGIN`)
+- [x] `legado-confere.integracao.test.ts` passa contra o legado (com a LIC-05)
+- [x] Rodar duas vezes seguidas sem `GRAVAR_CONTRATOS` não muda nenhum arquivo
 
 ## 10. Casos de teste
 
