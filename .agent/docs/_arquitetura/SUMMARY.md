@@ -2,11 +2,11 @@
 
 > Reescrito (não acumulado) sempre que uma fase muda de situação, um módulo vira rota no nginx ou um portão é atravessado (skill `strangler` §7). O plano está em [`README.md`](./README.md).
 
-_Última atualização: 2026-12-01 (fase 1: backup BKP-02, 03, 04 e 06 na branch `feat/backup`)_
+_Última atualização: 2026-12-02 (fase 1: backup BKP-01 a BKP-06 prontas; `legado-erp` criado)_
 
 ## Fase atual
 
-**Fase 0 · Fundação — em andamento.** O bloco 1 ([PLAT-01 a PLAT-07](../../specs/plataforma/README.md)) está pronto: `apps/api` existe, com CI verde, sem receber tráfego. Do bloco 2, o legado já registra as chamadas por rota e versão (PLAT-08) e tem o aviso de versão mínima (PLAT-09); faltam PLAT-10, PLAT-11 e PLAT-12. A plataforma (PR #2) e a LIC-05 (PR #3) já estão na `develop`. A fase 1 (backup) está **em construção** antes do Portão A ([ADR-001 do backup](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)): 4 das [9 specs](../../specs/backup/README.md) prontas na branch `feat/backup`, sem nenhuma rota virada.
+**Fase 0 · Fundação — em andamento.** O bloco 1 ([PLAT-01 a PLAT-07](../../specs/plataforma/README.md)) está pronto: `apps/api` existe, com CI verde, sem receber tráfego. Do bloco 2, o legado já registra as chamadas por rota e versão (PLAT-08) e tem o aviso de versão mínima (PLAT-09); faltam PLAT-10, PLAT-11 e PLAT-12. A plataforma (PR #2) e a LIC-05 (PR #3) já estão na `develop`. A fase 1 (backup) está **em construção** antes do Portão A ([ADR-001 do backup](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)): 6 das [9 specs](../../specs/backup/README.md) prontas (construção completa, inclusive o `legado-erp` com as rotas antigas e 50 gravações de contrato verdes), sem nenhuma rota virada.
 
 ## Situação por fase
 
@@ -14,7 +14,7 @@ _Última atualização: 2026-12-01 (fase 1: backup BKP-02, 03, 04 e 06 na branch
 |------|-----------|----------|------------------------|------------|
 | 0 | `plataforma` | Em andamento: bloco 1 pronto; PLAT-08 e PLAT-09 prontas; PLAT-10 a PLAT-12 pendentes | — | Pré-requisitos: `X-ERP-Versao`, testes de contrato, versão mínima, migrações no legado |
 | Portão A | — | Fechado | — | |
-| 1 | `backup` | Em construção em `apps/api` (antes do Portão A, [ADR-001](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)): domínio, infra, 7 rotas `/v2` e tarefas (desligadas) prontas; chave das tarefas no legado pronta. Faltam BKP-01 (gravações), BKP-05 (`legado-erp`) e BKP-07 a 09 | 0 | Módulo modelo. Virada exige Portão A, LIC-05 em produção e contratos verdes |
+| 1 | `backup` | Construção completa em `apps/api` (antes do Portão A, [ADR-001](../backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md)): domínio, infra, 7 rotas `/v2`, tarefas (desligadas), chave no legado e as 7 rotas antigas no `legado-erp` com 50 contratos verdes. Faltam BKP-07 (virada), 08 e 09 | 0 | Módulo modelo. Virada exige Portão A, LIC-05 em produção e contratos verdes no CI |
 | 2 | `comunicacao` | Não iniciada | 0 | |
 | 3 | `fiscal` | Não iniciada | 0 | |
 | 4 | `identidade`, `catalogo` | Não iniciada | 0 | |
