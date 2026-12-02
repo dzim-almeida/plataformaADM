@@ -2,18 +2,24 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-02) |
 | Lugar        | Infra (`infra/`, `package.json` da raiz) |
 | Fase         | 0 · Fundação — bloco 2 |
 | Dependências | PLAT-06 (CI), PLAT-10 (`db:migrar`) |
 | Bloqueia     | backup SPEC-07 (virada) |
-| Referência   | [acordo](../../docs/plataforma/ACORDO.md) D-03, D-27, D-28, D-29; pontos P-01 e P-02; fato F7; plano §4.1 e §8 |
+| Referência   | [acordo](../../../docs/plataforma/ACORDO.md) D-03, D-27, D-28, D-29; pontos P-01 e P-02; fato F7; plano §4.1 e §8 |
 
+> **Revisão 2 (2026-12-02) — implementação:**
+> - **Ensaio com nginx 1.24 instalado no ambiente**, não com o contêiner `nginx:1.27` (§9, §10): não há Docker funcionando aqui. As diretivas usadas (`upstream`, `keepalive`, `proxy_pass`, `$request_id`) são as mesmas nas duas versões.
+> - O `infra/deploy.sh` ganhou duas travas além da do CI: **cancela se o `SERVER_URL` do painel não for o domínio público** (Revisão 1) e **cancela se a migração de base ainda estiver pendente** (o roteiro da PLAT-10 §6.4 não foi seguido), em vez de só avisar no texto. O CI "em andamento" também cancela; um commit que não mexeu no sistema novo (sem job `api`) só avisa, porque o legado e o painel ainda não têm CI.
+> - O deploy também roda `pm2 save` (o `api-nova` sobrevive a um reboot da VPS) e avisa se o `pm2-logrotate` não estiver instalado. A rotação fica no `pm2-logrotate` (comandos no topo do `infra/pm2.config.js`), não no arquivo do PM2.
+> - O critério "nenhum arquivo referencia o `ecosystem.config.js`" vale para código e docs de operação; o acordo, esta spec e o README do módulo o citam como **histórico** da decisão D-28 e ficam como estão.
+>
 > **Revisão 1 (2026-12-01) — respostas do usuário a P-01, P-02 e logs:**
 > - **Proxy:** assumir **nginx** (P-01). Se, ao aplicar, a VPS usar outro proxy, esta spec ganha nova revisão antes.
 > - **`SERVER_URL` do painel = `https://api.startbig.com.br`** (P-02), configurado no deploy desta spec: o painel passa sempre pelo nginx, e nenhuma virada de rota do painel precisa mexer nele depois. A §6.3 vale assim: o `README.md` do nginx explica a troca, e o `infra/deploy.sh` confere a variável.
 > - **Logs:** `infra/pm2.config.js` define `max_size`/rotação com o `pm2-logrotate`, e o guia de deploy manda rodar `pm2 install pm2-logrotate` antes do primeiro deploy com a PLAT-08.
-> - **Docker:** fica para depois do legado ([ADR-005](../../docs/_arquitetura/adr/ADR-005-DOCKER-DEPOIS-DO-LEGADO.md), Proposta). Esta spec continua com PM2.
+> - **Docker:** fica para depois do legado ([ADR-005](../../../docs/_arquitetura/adr/ADR-005-DOCKER-DEPOIS-DO-LEGADO.md), Proposta). Esta spec continua com PM2.
 
 ## 1. Objetivo
 
@@ -153,11 +159,11 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] `nginx -t` passa com os três arquivos incluídos numa configuração de teste local (contêiner `nginx:1.27`), e `/v2/saude` vai para a porta 3002 enquanto `/erp/backup/status` vai para a 3001
-- [ ] `pm2 start infra/pm2.config.js` local sobe os três processos (ou, sem PM2, `node -e "require('./infra/pm2.config.js')"` carrega sem erro e lista os três nomes)
-- [ ] `bash -n infra/deploy.sh` (checagem de sintaxe) passa e o script não contém `db push`
-- [ ] `ecosystem.config.js` removido e nenhum arquivo o referencia (`grep`)
-- [ ] `CLAUDE.md` descreve o novo deploy e as três portas
+- [x] `nginx -t` passa com os três arquivos incluídos numa configuração de teste local (contêiner `nginx:1.27`), e `/v2/saude` vai para a porta 3002 enquanto `/erp/backup/status` vai para a 3001
+- [x] `pm2 start infra/pm2.config.js` local sobe os três processos (ou, sem PM2, `node -e "require('./infra/pm2.config.js')"` carrega sem erro e lista os três nomes)
+- [x] `bash -n infra/deploy.sh` (checagem de sintaxe) passa e o script não contém `db push`
+- [x] `ecosystem.config.js` removido e nenhum arquivo o referencia (`grep`)
+- [x] `CLAUDE.md` descreve o novo deploy e as três portas
 
 ## 10. Casos de teste
 
