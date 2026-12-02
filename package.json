@@ -11,7 +11,7 @@
     "dev:server": "npm run dev --workspace=apps/server",
     "dev:api": "npm run dev --workspace=apps/api",
     "test:api": "npm test --workspace=apps/api",
-    "build": "npm run build --workspace=apps/web && npm run build --workspace=apps/server",
+    "build": "npm run build --workspace=apps/web && npm run build --workspace=apps/server && npm run build --workspace=apps/api",
     "start": "npm run start --workspace=apps/web",
     "lint": "npm run lint --workspace=apps/web",
     "postinstall": "prisma generate",
@@ -24,7 +24,7 @@
     "backup:testar-email": "dotenv -e apps/server/.env -- tsx scripts/testar-email-retencao.ts",
     "fiscal:censo": "dotenv -e apps/server/.env -- tsx scripts/censo-fiscal.ts",
     "licenca:testar-corrida": "dotenv -e apps/server/.env -- tsx scripts/testar-corrida-vagas.ts",
-    "deploy": "git pull && npm install && npm run db:push && npm run build && pm2 restart api web --update-env"
+    "deploy": "bash infra/deploy.sh"
   },
   "prisma": {
     "seed": "dotenv -e apps/server/.env -- tsx prisma/seed.ts"

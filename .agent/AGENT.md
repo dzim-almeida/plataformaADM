@@ -35,7 +35,7 @@ A base atual teve nota **5,2 de 10** no code review de 24/11/2026. O time aprovo
 | Painel | `apps/web` — Next.js 16, 89 rotas `/api` de repasse | `apps/web` — `(painel)`, `(publico)`, um repasse genérico, tipos de `packages/contratos` |
 | Deploy | `git pull` + `npm install` na VPS (PM2) | CI verde + `npm ci` + `prisma migrate deploy` |
 
-**Situação atual:** fase **0 (Fundação)** ainda não iniciada. `apps/api` ainda **não existe**. Confira a fase real em [`@/docs/_arquitetura/SUMMARY.md`](./docs/_arquitetura/SUMMARY.md) antes de assumir qualquer coisa.
+**Situação atual:** fase **0 (Fundação)** em andamento: `apps/api` existe com a plataforma (PLAT-01 a 07), o legado tem registro de chamadas, versão mínima e migrações (PLAT-08 a 10), e a infra da VPS está pronta no repositório (`infra/`, PLAT-11). Nenhuma rota do legado foi virada ainda. Confira a fase real em [`@/docs/_arquitetura/SUMMARY.md`](./docs/_arquitetura/SUMMARY.md) antes de assumir qualquer coisa.
 
 ### Módulos
 

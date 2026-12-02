@@ -97,9 +97,30 @@ seguem a classificação do `.agent/AGENT.md` §6: o agente só roda com confirm
 
 ## Deploy (hoje)
 
-Feito **pelo usuário** na VPS, com `npm run deploy` (`git pull` + `npm install` + `db push` + build + `pm2 restart api web`).
+Feito **pelo usuário** na VPS, com `npm run deploy`, que roda o `infra/deploy.sh` (PLAT-11). Ele para no primeiro erro e:
+
+1. `git pull --ff-only`;
+2. confere o CI do commit (job `api`, pelo `gh`; sem `gh`, pergunta) e **cancela** se não estiver verde;
+3. confere `SERVER_URL=https://api.startbig.com.br` no `apps/web/.env` (o painel passa pelo nginx);
+4. `npm ci`;
+5. **cancela** se a migração de base ainda não foi marcada em produção (roteiro `docs/migracao-de-base-legado.md`, uma vez só);
+6. `npm run db:migrar` (`prisma migrate deploy`; o `db:push` recusa rodar com `NODE_ENV=production`);
+7. `npm run build` (painel, legado e sistema novo);
+8. `pm2 reload infra/pm2.config.js --update-env` e `pm2 save`.
+
+**Primeira vez com o deploy novo:** rode `git pull` e depois `bash infra/deploy.sh` (não `npm run deploy`): o script antigo
+já carregado chamaria o `db:push`, que agora recusa produção e pararia o deploy no meio.
+
+| Processo PM2 | O quê | Porta |
+|--------------|-------|-------|
+| `web` | Painel (`apps/web`) | 3000 |
+| `api` | Legado (`apps/server`) | 3001 |
+| `api-nova` | Sistema novo (`apps/api`, roda o `dist/` compilado) | 3002 |
+
+O nginx da VPS decide quem responde cada rota com os arquivos de `infra/nginx/` (hoje: `/v2/` no sistema novo, todo o resto no
+legado). Virar e voltar uma rota está em `infra/nginx/README.md`; mexer no nginx de produção é decisão do usuário.
 Há CI só para o sistema novo (`.github/workflows/api.yml`: tipos, fronteiras, OpenAPI, testes com PostgreSQL, build e `npm audit`
-como aviso até a PLAT-12); o legado e o painel ainda não têm. O plano troca isso por CI verde + `npm ci` + `prisma migrate deploy` (`.agent/docs/_arquitetura/README.md` §5).
+como aviso até a PLAT-12); o legado e o painel ainda não têm.
 
 ## Idioma
 

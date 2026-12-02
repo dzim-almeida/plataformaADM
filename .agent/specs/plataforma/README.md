@@ -18,7 +18,7 @@ A infraestrutura comum do sistema novo (`apps/api/src/plataforma/`) e os pré-re
 | PLAT-08 | [`SPEC-08-REGISTRO-DE-CHAMADAS-LEGADO-PLATAFORMA.md`](./completed/SPEC-08-REGISTRO-DE-CHAMADAS-LEGADO-PLATAFORMA.md) | 2 | Legado + infra | Concluída (2026-12-01) | Linha JSON por chamada; relatório por rota e versão |
 | PLAT-09 | [`SPEC-09-VERSAO-MINIMA-LEGADO-PLATAFORMA.md`](./completed/SPEC-09-VERSAO-MINIMA-LEGADO-PLATAFORMA.md) | 2 | Legado | Concluída (2026-12-01) | `426 ERP_DESATUALIZADO` |
 | PLAT-10 | [`SPEC-10-MIGRACAO-DE-BASE-LEGADO-PLATAFORMA.md`](./completed/SPEC-10-MIGRACAO-DE-BASE-LEGADO-PLATAFORMA.md) | 2 | Legado (Prisma) | Concluída (2026-12-01) | Fim do `db push` |
-| PLAT-11 | [`SPEC-11-INFRA-PRODUCAO-PLATAFORMA.md`](./SPEC-11-INFRA-PRODUCAO-PLATAFORMA.md) | 2 | Infra | Backlog | nginx, PM2 e deploy com CI verde |
+| PLAT-11 | [`SPEC-11-INFRA-PRODUCAO-PLATAFORMA.md`](./completed/SPEC-11-INFRA-PRODUCAO-PLATAFORMA.md) | 2 | Infra | Concluída (2026-12-02) | nginx, PM2 e deploy com CI verde |
 | PLAT-12 | [`SPEC-12-ATUALIZACAO-DE-SEGURANCA-PLATAFORMA.md`](./SPEC-12-ATUALIZACAO-DE-SEGURANCA-PLATAFORMA.md) | 2 | Legado + sistema novo | Backlog | Vulnerabilidades do `npm audit` corrigidas nos dois lados; audit bloqueante no CI (a partir de 2026-12-09) |
 
 ## 2. Dependências

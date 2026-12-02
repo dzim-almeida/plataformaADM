@@ -1,5 +1,21 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-02 — PLAT-11 nginx, PM2 e deploy com CI verde
+
+**Módulos afetados:** plataforma (infra)
+**Onde:** `infra/nginx/`, `infra/pm2.config.js`, `infra/deploy.sh`, `package.json`, `CLAUDE.md`
+
+### Adicionado
+- `infra/nginx/` (`upstreams.conf`, `proxy-comum.conf`, `rotas.conf`, README): o nginx decide por rota quem responde; hoje `/v2/` no sistema novo e o resto no legado. Virada e volta ensaiadas num nginx de teste.
+- `infra/pm2.config.js` com `api` (3001), `web` (3000) e `api-nova` (3002).
+- `infra/deploy.sh`: `git pull --ff-only`, CI verde, `SERVER_URL` conferido, `npm ci`, trava da migração de base, `db:migrar`, build dos três, `pm2 reload`.
+
+### Alterado
+- `npm run deploy` passa a ser `bash infra/deploy.sh` (sai o `db push` e o `npm install`); `npm run build` inclui o `apps/api`.
+
+### Removido
+- `ecosystem.config.js` da raiz (nomes `startbig-*` não batiam com a VPS).
+
 ## 2026-12-01 — PLAT-10 Migração de base do legado e fim do `db push`
 
 **Módulos afetados:** plataforma (legado: `prisma/`)
