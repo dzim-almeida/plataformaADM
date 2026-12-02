@@ -19,6 +19,8 @@
 > - **Coringas:** na gravação, o ciclo corrente vira `<ciclo-corrente>` em qualquer texto (inclusive dentro de mensagens e chaves) e `horasDesdeUltimo` vira `<numero>`.
 > - O armazenamento falso tem, por enquanto, só os métodos do `StorageService` do legado; os da porta do sistema novo entram com a BKP-05.
 
+> **Revisão 3 (2026-12-02) — depois da PLAT-12:** a PLAT-12 (Zod e Nest novos, a partir de 2026-12-09) pode mudar o texto das mensagens do Zod que saem em `detalhes` nos 400 (`BACKUP_DADOS_INVALIDOS`). As gravações serão **conferidas de novo** depois dela; só as que mudarem são refeitas, com aprovação do usuário (PLAT-12 §4). Esse texto **não** vira coringa. A LIC-05 **em produção** continua obrigatória para a virada (BKP-07).
+
 ## 1. Objetivo
 
 Gravar o que o legado (com a LIC-05) responde em cada situação que o ERP e o painel conhecem, nas 7 rotas antigas do backup. Essas gravações são o **gabarito**: a SPEC-05 só termina quando o adaptador responder igual a todas elas.

@@ -164,7 +164,7 @@ Série em `specs/backup/`. Todas dependem da série `plataforma` (D-02), indicad
 > Todos respondidos em 2026-12-01. Ficam aqui como registro.
 
 - **P-01** `POST /v2/erp/backups/envios`: `201` só quando `acao: ENVIAR` (cria o envio) e `200` para `PULAR` e `AGUARDANDO_OUTRO_TERMINAL`? **Aprovado:** `201` com `ENVIAR`, `200` com `PULAR` e `AGUARDANDO_OUTRO_TERMINAL`.
-- **P-02** Quando a LIC-05 entra no `main`? Ela bloqueia a SPEC-01 (D-09). **Aprovado:** a LIC-05 entra no `main` antes de começar a SPEC-01; as specs 02 a 04 andam sem ela, já escritas com a regra da LIC-05. O merge é feito pelo usuário (o agente não altera a branch `fix/licenca-seguranca`).
+- **P-02** Quando a LIC-05 entra no `main`? Ela bloqueia a SPEC-01 (D-09). **Aprovado:** a LIC-05 entra no `main` antes de começar a SPEC-01; as specs 02 a 04 andam sem ela, já escritas com a regra da LIC-05. O merge é feito pelo usuário (o agente não altera a branch `fix/licenca-seguranca`). **Revisão (2026-12-02, decisão do usuário):** a condição fica cumprida com a LIC-05 na `develop` (PR #3): as gravações da SPEC-01 foram feitas contra o legado do repositório, que já a tem. A LIC-05 **em produção** continua obrigatória para a virada (BKP-07).
 - **P-03** Propor ao time a correção do [`README.md`](./README.md) do módulo: §5 descreve `banco.zip` / `imagens.zip` (F17), e §3 cita `/v2/erp/backups...` sem a lista de rotas da §4.1 deste acordo. **Aprovado e aplicado** em 2026-12-01.
 - **P-04** Decisões que fecham no acordo da `plataforma`: código e status do `422`, do pedido sem `X-ERP-Versao` e do `ERP_DESATUALIZADO`; nome dos decorators de segurança; porta do `apps/api` em desenvolvimento. **Encaminhado** ao acordo da `plataforma`.
 
