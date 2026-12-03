@@ -38,6 +38,8 @@ import { FiscalModule } from './features/fiscal/fiscal.module'
 import { ModuloModule } from './features/modulo/modulo.module'
 import { EmailModule } from './core/email/email.module'
 import { EmailHistoricoModule } from './features/email/email-historico.module'
+// Conta quem chama cada rota do ERP e com qual versão (plano de refatoração, pré-requisito 1)
+import { UsoErpModule } from './core/uso-erp/uso-erp.module'
 import { AuthGuard } from './core/guards/auth.guard'
 import { RolesGuard } from './core/guards/roles.guard'
 
@@ -69,6 +71,7 @@ import { RolesGuard } from './core/guards/roles.guard'
     FiscalModule,
     ModuloModule,
     EmailHistoricoModule,
+    UsoErpModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
