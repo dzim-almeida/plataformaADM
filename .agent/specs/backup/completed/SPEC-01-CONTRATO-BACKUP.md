@@ -21,6 +21,8 @@
 
 > **Revisão 3 (2026-12-02) — depois da PLAT-12:** a PLAT-12 (Zod e Nest novos, a partir de 2026-12-09) pode mudar o texto das mensagens do Zod que saem em `detalhes` nos 400 (`BACKUP_DADOS_INVALIDOS`). As gravações serão **conferidas de novo** depois dela; só as que mudarem são refeitas, com aprovação do usuário (PLAT-12 §4). Esse texto **não** vira coringa. A LIC-05 **em produção** continua obrigatória para a virada (BKP-07).
 
+> **Revisão 4 (2026-12-03) — semeadura perto da meia-noite:** os envios "de hoje" passaram a ser semeados por `hojeHa()` (`semear.ts`): N segundos antes de "agora" ou de "meia-noite de São Paulo + 10 minutos", o que for mais tarde. Antes, uma suíte rodada no primeiro minuto do dia semeava envios no dia anterior e cenários como U20 e S1 falhavam sem bug. A confirmação semeada passou a ser 1 s depois da emissão (era 60 s, no futuro). O relógio continua real (decisão §7.2) e nenhuma gravação mudou. Resta uma janela: uma execução que **atravessa** a meia-noite durante a suíte.
+
 ## 1. Objetivo
 
 Gravar o que o legado (com a LIC-05) responde em cada situação que o ERP e o painel conhecem, nas 7 rotas antigas do backup. Essas gravações são o **gabarito**: a SPEC-05 só termina quando o adaptador responder igual a todas elas.

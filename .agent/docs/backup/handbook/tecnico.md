@@ -257,7 +257,7 @@ Registradas no pg-boss só com `BACKUP_TAREFAS_ATIVAS=true`; com `false`, as age
 | `*.integracao.test.ts` (repositório, licenças, auditoria, tarefas agendadas) | SQL e pg-boss com PostgreSQL |
 | `armazenamento-r2.test.ts`, `rotas-v2.test.ts` | R2 com cliente simulado; as 7 rotas `/v2` |
 
-Total: **108** testes em 17 arquivos (conferido em 2026-12-03 com `npx vitest run src/modulos/backup`).
+Total: **109** testes em 17 arquivos (conferido em 2026-12-03 com `npx vitest run src/modulos/backup`). Teste de mutação em 2026-12-03: 32 alterações de propósito nas regras críticas, todas pegas pelos testes.
 
 ### 14.2. Contrato e legado
 
@@ -269,7 +269,7 @@ Total: **108** testes em 17 arquivos (conferido em 2026-12-03 com `npx vitest ru
 | `legado-erp/testes/esquemas-do-legado.test.ts` | Cópia dos schemas igual ao original |
 | `apps/server/test/cron/tarefas-de-backup.test.ts` | A chave `BACKUP_TAREFAS_NO_LEGADO` (4 testes) |
 
-Total no `legado-erp`: **109** testes em 4 arquivos (conferido em 2026-12-03 com `npx vitest run src/modulos/legado-erp`).
+Total no `legado-erp`: **111** testes em 5 arquivos (conferido em 2026-12-03 com `npx vitest run src/modulos/legado-erp`).
 
 ---
 

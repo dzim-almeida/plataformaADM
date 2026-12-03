@@ -11,7 +11,7 @@
 import type { BancoDeTeste, CenarioDeContrato, TokenDoCenario } from '../../../../../../testes/contrato/formato'
 import type { ArmazenamentoFalso } from './armazenamento-falso'
 import {
-  CAIXA, CODIGO_A, CODIGO_B, SERVIDOR, cicloAtual, horasAtras, idFixo, revogarMaquina, segundosAtras, semearBackup, semearLicenca,
+  CAIXA, CODIGO_A, CODIGO_B, SERVIDOR, cicloAtual, horasAtras, idFixo, revogarMaquina, hojeHa, semearBackup, semearLicenca,
   type LicencaSemeada,
 } from './semear'
 
@@ -42,7 +42,7 @@ export function montarCenarios(bucket: ArmazenamentoFalso): CenarioDeContrato[] 
   const noBucket = (chave: string, tamanho = 20_000) => { bucket.objetos.set(chave, tamanho) }
   // Um full confirmado no ciclo corrente, enviado "agora há pouco" (conta como hoje).
   const fullConfirmado = (banco: BancoDeTeste, licenca: LicencaSemeada, numero: number, extra: Partial<Parameters<typeof semearBackup>[2]> = {}) =>
-    semearBackup(banco, licenca, { id: backupId(numero, 1), ciclo, emitidoEm: segundosAtras(40), ...extra })
+    semearBackup(banco, licenca, { id: backupId(numero, 1), ciclo, emitidoEm: hojeHa(40), ...extra })
 
   // Corpo padrão do url-upload: um full automático do ciclo corrente, vindo do servidor.
   const envio = (mudancas: Record<string, unknown> = {}) => ({ hwid: SERVIDOR, tipo: 'full', ciclo, tamanhoBytes: 30_000, codigoConteudo: CODIGO_B, origem: 'AUTOMATICO', ...mudancas })
@@ -71,7 +71,7 @@ export function montarCenarios(bucket: ArmazenamentoFalso): CenarioDeContrato[] 
       token: 'admin', metodo: 'GET', caminho: l => `/backups/${l.licencaId}/eventos`,
       preparar: async ({ banco, licenca }) => {
         await fullConfirmado(banco, licenca, 5)
-        await semearBackup(banco, licenca, { id: backupId(5, 2), ciclo, tipo: 'FRAGMENTO', sequencia: 1, status: 'FALHOU', emitidoEm: segundosAtras(20), erroMensagem: 'Falha reportada pelo ERP.' })
+        await semearBackup(banco, licenca, { id: backupId(5, 2), ciclo, tipo: 'FRAGMENTO', sequencia: 1, status: 'FALHOU', emitidoEm: hojeHa(20), erroMensagem: 'Falha reportada pelo ERP.' })
       },
     },
     {
@@ -117,7 +117,7 @@ export function montarCenarios(bucket: ArmazenamentoFalso): CenarioDeContrato[] 
     {
       numero: 14, arquivo: 'post-erp-backup-url-upload.U4-aguardando-outro-terminal', descricao: 'outra máquina emitiu um envio há 5 minutos', metodo: 'POST', caminho: upload,
       corpo: envio(),
-      preparar: async ({ banco, licenca }) => { await semearBackup(banco, licenca, { id: backupId(14, 1), ciclo, status: 'EMITIDO', hwid: CAIXA, emitidoEm: segundosAtras(300) }) },
+      preparar: async ({ banco, licenca }) => { await semearBackup(banco, licenca, { id: backupId(14, 1), ciclo, status: 'EMITIDO', hwid: CAIXA, emitidoEm: hojeHa(300) }) },
     },
     { numero: 15, arquivo: 'post-erp-backup-url-upload.U5-tamanho-invalido', descricao: 'tamanhoBytes: 10', metodo: 'POST', caminho: upload, corpo: envio({ tamanhoBytes: 10 }) },
     {
@@ -178,7 +178,7 @@ export function montarCenarios(bucket: ArmazenamentoFalso): CenarioDeContrato[] 
       preparar: async ({ banco, licenca }) => {
         await fullConfirmado(banco, licenca, 30)
         for (let s = 1; s <= 3; s++)
-          await semearBackup(banco, licenca, { id: backupId(30, s + 1), ciclo, tipo: 'FRAGMENTO', sequencia: s, emitidoEm: segundosAtras(30 - s) })
+          await semearBackup(banco, licenca, { id: backupId(30, s + 1), ciclo, tipo: 'FRAGMENTO', sequencia: s, emitidoEm: hojeHa(30 - s) })
       },
     },
     { numero: 31, arquivo: 'post-erp-backup-url-upload.U21-sem-token', descricao: 'sem token', token: null, semLicenca: true, metodo: 'POST', caminho: upload, corpo: envio() },
@@ -202,9 +202,9 @@ export function montarCenarios(bucket: ArmazenamentoFalso): CenarioDeContrato[] 
       metodo: 'GET', caminho: status,
       preparar: async ({ banco, licenca }) => {
         await fullConfirmado(banco, licenca, 41)
-        await semearBackup(banco, licenca, { id: backupId(41, 2), ciclo, tipo: 'FRAGMENTO', sequencia: 1, emitidoEm: segundosAtras(30) })
-        await semearBackup(banco, licenca, { id: backupId(41, 3), ciclo, tipo: 'FRAGMENTO', sequencia: 2, emitidoEm: segundosAtras(20), codigoConteudo: CODIGO_B })
-        await semearBackup(banco, licenca, { id: backupId(41, 4), ciclo, tipo: 'FRAGMENTO', sequencia: 3, status: 'FALHOU', emitidoEm: segundosAtras(10), erroMensagem: 'sem internet' })
+        await semearBackup(banco, licenca, { id: backupId(41, 2), ciclo, tipo: 'FRAGMENTO', sequencia: 1, emitidoEm: hojeHa(30) })
+        await semearBackup(banco, licenca, { id: backupId(41, 3), ciclo, tipo: 'FRAGMENTO', sequencia: 2, emitidoEm: hojeHa(20), codigoConteudo: CODIGO_B })
+        await semearBackup(banco, licenca, { id: backupId(41, 4), ciclo, tipo: 'FRAGMENTO', sequencia: 3, status: 'FALHOU', emitidoEm: hojeHa(10), erroMensagem: 'sem internet' })
       },
     },
     { numero: 42, arquivo: 'get-erp-backup-status.S2-trial-sem-full', descricao: 'trial sem full: pode enviar', dadosDaLicenca: { isTrial: true }, metodo: 'GET', caminho: status },
@@ -217,7 +217,7 @@ export function montarCenarios(bucket: ArmazenamentoFalso): CenarioDeContrato[] 
     {
       numero: 45, arquivo: 'get-erp-backup-status.S5-envio-em-andamento', descricao: 'outra máquina está enviando',
       metodo: 'GET', caminho: status,
-      preparar: async ({ banco, licenca }) => { await semearBackup(banco, licenca, { id: backupId(45, 1), ciclo, status: 'EMITIDO', hwid: CAIXA, emitidoEm: segundosAtras(300) }) },
+      preparar: async ({ banco, licenca }) => { await semearBackup(banco, licenca, { id: backupId(45, 1), ciclo, status: 'EMITIDO', hwid: CAIXA, emitidoEm: hojeHa(300) }) },
     },
     { numero: 46, arquivo: 'get-erp-backup-status.S6-nao-e-o-servidor', descricao: 'o caixa pede o status: 403', token: { hwid: CAIXA }, metodo: 'GET', caminho: status },
     { numero: 47, arquivo: 'get-erp-backup-status.S7-assume-servidor', descricao: 'licença sem servidor: assume e responde', dadosDaLicenca: { hwidServidor: null }, metodo: 'GET', caminho: status },
@@ -230,7 +230,7 @@ export function montarCenarios(bucket: ArmazenamentoFalso): CenarioDeContrato[] 
   function confirmacoes(): Definicao[] {
     // Um envio emitido de 20.000 bytes, esperando confirmação.
     const emitido = (banco: BancoDeTeste, licenca: LicencaSemeada, numero: number) =>
-      semearBackup(banco, licenca, { id: backupId(numero, 1), ciclo, status: 'EMITIDO', emitidoEm: segundosAtras(60) })
+      semearBackup(banco, licenca, { id: backupId(numero, 1), ciclo, status: 'EMITIDO', emitidoEm: hojeHa(60) })
     const corpo = (numero: number, mudancas: Record<string, unknown> = {}) => ({ uploadId: backupId(numero, 1), hwid: SERVIDOR, ok: true, ...mudancas })
     return [
       {
@@ -274,7 +274,7 @@ export function montarCenarios(bucket: ArmazenamentoFalso): CenarioDeContrato[] 
       const elos: { sequencia: number; chave: string; tamanho: number }[] = []
       if (!semFull) elos.push({ sequencia: 0, chave: (await fullConfirmado(banco, licenca, numero)).chave, tamanho: 20_000 })
       for (let s = 1; s <= fragmentos; s++) {
-        const frag = await semearBackup(banco, licenca, { id: backupId(numero, s + 1), ciclo, tipo: 'FRAGMENTO', sequencia: s, tamanhoBytes: 1_000 * s, emitidoEm: segundosAtras(30 - s) })
+        const frag = await semearBackup(banco, licenca, { id: backupId(numero, s + 1), ciclo, tipo: 'FRAGMENTO', sequencia: s, tamanhoBytes: 1_000 * s, emitidoEm: hojeHa(30 - s) })
         elos.push({ sequencia: s, chave: frag.chave, tamanho: 1_000 * s })
       }
       for (const elo of elos) if (!faltando.includes(elo.sequencia)) noBucket(elo.chave, elo.tamanho)

@@ -31,8 +31,28 @@ export function cicloAtual(agora = new Date()): string {
   return dia.toISOString().slice(0, 10)
 }
 
-// "há N segundos" e "há N horas", contados a partir de agora.
-export const segundosAtras = (n: number) => new Date(Date.now() - n * 1000)
+// Instante "de hoje" para semear um envio: N segundos antes de uma âncora que está
+// SEMPRE no dia de hoje em São Paulo. Sem isto, uma suíte rodada logo depois da
+// meia-noite semearia "há 5 minutos" no dia de ONTEM, e cenários que contam os
+// envios do dia (limite diário, /status) falhariam sem bug nenhum.
+// A âncora é "agora" ou "meia-noite + 10 minutos", o que for MAIS TARDE: nesse
+// segundo caso os envios ficam alguns minutos no futuro, o que não muda nenhuma regra.
+// (Use N de no máximo 600 segundos.)
+const FOLGA_DEPOIS_DA_MEIA_NOITE_MS = 10 * 60_000
+export function hojeHa(segundos: number, agora = new Date()): Date {
+  const ancora = Math.max(agora.getTime(), meiaNoiteEmSaoPaulo(agora).getTime() + FOLGA_DEPOIS_DA_MEIA_NOITE_MS)
+  return new Date(ancora - segundos * 1000)
+}
+
+// A meia-noite de São Paulo do dia de "agora" (mesma conta do legado, inicioDoDiaSaoPaulo).
+function meiaNoiteEmSaoPaulo(agora: Date): Date {
+  const partes = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(agora)
+  const valor = (tipo: string) => Number(partes.find(p => p.type === tipo)?.value ?? 0)
+  const decorridoMs = (valor('hour') % 24) * 3_600_000 + valor('minute') * 60_000 + valor('second') * 1_000 + agora.getMilliseconds()
+  return new Date(agora.getTime() - decorridoMs)
+}
+
+// "há N horas", contado a partir de agora (para datas que não precisam cair hoje).
 export const horasAtras = (n: number) => new Date(Date.now() - n * 3_600_000)
 
 // A chave do arquivo no bucket, no formato do legado.
@@ -104,7 +124,7 @@ export async function semearBackup(
   const chave = chaveDoArquivo(licenca.clienteId, licenca.licencaId, dados.ciclo, tipo, sequencia)
   // Confirmado sem tamanho real informado: o real é o declarado (como depois de um /confirmar).
   const tamanhoReal = dados.tamanhoRealBytes !== undefined ? dados.tamanhoRealBytes : status === 'CONFIRMADO' || status === 'REMOVIDO' ? tamanho : null
-  const confirmadoEm = dados.confirmadoEm !== undefined ? dados.confirmadoEm : status === 'CONFIRMADO' ? new Date(dados.emitidoEm.getTime() + 60_000) : null
+  const confirmadoEm = dados.confirmadoEm !== undefined ? dados.confirmadoEm : status === 'CONFIRMADO' ? new Date(dados.emitidoEm.getTime() + 1_000) : null // confirmado 1 s depois de emitido
   await banco.consultar(
     `INSERT INTO public.backups (id, "clienteId", "licencaId", hwid, tipo, ciclo, sequencia, "chaveS3", status, origem,
        "tamanhoBytes", "tamanhoRealBytes", "codigoConteudo", "erroMensagem", "emitidoEm", "confirmadoEm")

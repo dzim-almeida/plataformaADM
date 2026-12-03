@@ -28,6 +28,16 @@ describe('MontarPainel', () => {
     expect(painel.resumo).toEqual({ elegiveis: 3, emDia: 1, atrasados: 1, nunca: 1, bytesTotal: 30_000, horasAteAtrasado: 36 })
   })
 
+  it('2b. fronteira das 36 h: exatamente 36 h ainda é EM_DIA; um minuto a mais já é ATRASADO', async () => {
+    // Igual ao legado: atrasado é MAIS de 36 horas (horasDesde > 36), não "36 ou mais".
+    const c = cenario({
+      noPainel: [umaLicencaNoPainel({ id: 'no-limite' }), umaLicencaNoPainel({ id: 'passou' })],
+      registros: [fullHa('no-limite', 36), fullHa('passou', 36 + 1 / 60)],
+    })
+    const situacoes = Object.fromEntries((await c.montarPainel.executar()).itens.map(i => [i.licencaId, i.situacao]))
+    expect(situacoes).toEqual({ 'no-limite': 'EM_DIA', passou: 'ATRASADO' })
+  })
+
   it('3. fragmento de ciclo diferente do full não entra na corrente nem nos bytes', async () => {
     const c = cenario({
       noPainel: [umaLicencaNoPainel()],
