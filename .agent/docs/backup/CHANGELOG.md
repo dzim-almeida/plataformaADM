@@ -1,5 +1,14 @@
 # Backup — Histórico de alterações
 
+## 2026-12-03 — Teste de mutação do backup vira script do projeto
+
+**Módulos afetados:** backup (testes)
+**Onde:** apps/api (ferramenta de teste), sem mudança de comportamento
+
+### Adicionado
+- `npm run mutacao --workspace=apps/api -- backup`: quebra de propósito 32 regras críticas do backup, uma de cada vez, e confere que os testes de unidade pegam cada uma (`apps/api/testes/mutacao/`). Resultado atual: 32 de 32.
+- Teste da fronteira das 36 h do painel (o único mutante que sobrevivia) e `hojeHa()` na semeadura dos contratos (nunca semeia "hoje" no dia anterior).
+
 ## 2026-12-02 — BKP-05 Rotas antigas do backup no `legado-erp`
 
 **Módulos afetados:** legado-erp (nasce aqui), backup
