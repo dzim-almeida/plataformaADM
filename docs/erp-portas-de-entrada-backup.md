@@ -23,8 +23,11 @@ Demais logins da semana   →  FRAGMENTO  só o que é novo, 1 zip
 
 Uma semana é um **ciclo**, identificado pela segunda-feira que o abre
 (`2026-08-03`). Quando o full do ciclo novo é confirmado na nuvem, o servidor
-apaga o ciclo anterior inteiro. O ERP não participa disso e não precisa saber
-que existe retenção.
+passa a poder apagar os ciclos antigos, mas **sempre guarda um ciclo anterior de
+reserva**: na prática ficam na nuvem o ciclo corrente e o anterior (entre 7 e 14
+dias de histórico). A limpeza roda de madrugada, confere de novo que o full novo
+está na nuvem e só apaga ciclos mais velhos que esses dois. O ERP não participa
+disso e não precisa saber que existe retenção.
 
 **O gatilho é o login**, não um horário. O PC do cliente pode estar desligado à
 noite, então o backup dispara quando alguém abre o ERP no começo do dia.
@@ -257,6 +260,9 @@ POST /erp/backup/url-download   { "hwid": "..." }
 Devolve as URLs assinadas já na ordem de extração, com TTL curto (5 min — é
 interativo, alguém clicou e vai baixar agora).
 
+Sem `ciclo`, devolve o ciclo corrente. O ciclo anterior (o de reserva, §1) pode
+ser pedido informando a segunda-feira dele: `{ "hwid": "...", "ciclo": "2026-07-27" }`.
+
 Se algum elo registrado tiver sumido do bucket, ele vem em `indisponiveis`.
 **Isso precisa aparecer na tela.** Uma restauração com buracos que se apresenta
 como completa é o pior resultado possível deste sistema — pior que falhar, porque
@@ -307,7 +313,7 @@ resposta dela, não no início do envio.
 |---|---|---|
 | 1 | Teto de tamanho por envio | **5 GiB**, que é o limite do PUT único no protocolo S3/R2 — não é escolha nossa e não dá para subir. A ~12 MB/dia de fotos, o full de um cliente cruza isso por volta de **14 meses de operação** e o backup para de funcionar sem aviso. O conserto é o full sair em partes, e não muda a lógica do ciclo |
 | 2 | Primeiro backup de cliente antigo | a pasta de pendentes contém o acervo inteiro. Vários GB num zip só, em horário comercial. Precisa de tratamento próprio |
-| 3 | Cota diária | hoje são 2/dia por tipo. Com gatilho por login e lock no servidor, o número provavelmente muda |
+| 3 | Cota diária | **resolvido:** 4 envios por dia **por licença** (`limiteDiario` no `/status`), sem contar os que falharam. Com o lock entre terminais, a cota virou só um teto contra loop com bug |
 | 4 | Granularidade do fragmento de banco | por tabela. Vale medir quanto isso economiza de verdade — as tabelas que mudam todo dia são as grandes |
 
 ---

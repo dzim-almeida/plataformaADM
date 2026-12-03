@@ -59,6 +59,10 @@ npm run test:api            # testes do sistema novo (Vitest: unidade + integra�
 npm run typecheck --workspace=apps/api   # checagem de tipos do sistema novo (strict)
 ```
 ```bash
+npm run mutacao --workspace=apps/api -- backup   # teste de mutação: quebra regras de propósito e confere que os testes pegam
+                                                 # (apps/api/testes/mutacao/README.md); não precisa de banco
+```
+```bash
 npx tsc --noEmit -p apps/server/tsconfig.json   # checagem de tipos do legado (o start NÃO checa)
 ```
 ```bash

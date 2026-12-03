@@ -1,6 +1,8 @@
 # Adaptador do ERP antigo (`legado-erp`) — Visão geral
 
 > Descreve **o que existe hoje** (commit `981fa71`, levantado em 2026-11-30) e o **destino no Plano de Refatoração**. Mantido pelo time: o agente só propõe mudanças.
+>
+> **Atualização (2026-12-03, aprovada pelo usuário):** o módulo nasceu em `apps/api/src/modulos/legado-erp/` com as rotas do backup (§3).
 
 ## 1. O que é
 
@@ -20,7 +22,7 @@ O módulo que mantém o **ERP antigo** funcionando durante a migração. Ele ate
 
 | Rotas antigas (hoje no legado) | Módulo novo |
 |--------------------------------|-------------|
-| `POST /erp/backup/{url-upload,confirmar,url-download}`, `GET /erp/backup/status` | `backup` (fase 1) |
+| `POST /erp/backup/{url-upload,confirmar,url-download}`, `GET /erp/backup/status` e as do painel `GET /backups`, `GET /backups/:licencaId/eventos`, `POST /backups/:licencaId/url-download` | `backup` (fase 1) — **atendidas pelo adaptador (BKP-05, 2026-12-02)**, com as 50 gravações de contrato verdes; o nginx ainda manda para o legado até a virada (BKP-07) |
 | `/erp/fiscal/nfe/*`, `/erp/fiscal/nfce/*`, `/erp/fiscal/nfse/*`, `GET /erp/fiscal/{config,franquia}`, `POST /erp/fiscal/{certificado,ativacao,csc}` | `fiscal` (fase 3) |
 | `POST /erp/auth/{login,primeiro-acesso}`, `/erp/usuario/*` | `identidade` (fase 4) |
 | `POST /erp/{conectar,desconectar,heartbeat,validar,auto-cadastro}`, `GET /erp/chave-publica` e as **duplicadas** em `/licenca/*` | `licenca` (fase 5) |

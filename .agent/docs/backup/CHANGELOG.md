@@ -1,5 +1,41 @@
 # Backup — Histórico de alterações
 
+## 2026-12-03 — Teste de mutação do backup vira script do projeto
+
+**Módulos afetados:** backup (testes)
+**Onde:** apps/api (ferramenta de teste), sem mudança de comportamento
+
+### Adicionado
+- `npm run mutacao --workspace=apps/api -- backup`: quebra de propósito 32 regras críticas do backup, uma de cada vez, e confere que os testes de unidade pegam cada uma (`apps/api/testes/mutacao/`). Resultado atual: 32 de 32.
+- Teste da fronteira das 36 h do painel (o único mutante que sobrevivia) e `hojeHa()` na semeadura dos contratos (nunca semeia "hoje" no dia anterior).
+
+## 2026-12-02 — BKP-05 Rotas antigas do backup no `legado-erp`
+
+**Módulos afetados:** legado-erp (nasce aqui), backup
+**Onde:** apps/api
+
+### Adicionado
+- Módulo `legado-erp` com `ErpBackupLegadoController` (`/erp/backup/url-upload`, `/confirmar`, `/status`, `/url-download`) e `BackupsLegadoController` (`/backups`, `/backups/:licencaId/eventos`, `/backups/:licencaId/url-download`), registrado no `app.module.ts`. Respondem no formato antigo, com os mesmos status (todo `POST` é 201) e os 404 do painel sem `codigo`.
+- Cópia dos 3 schemas do backup do legado (`backup/esquemas-do-legado.ts`) e `validarComoOLegado` (400 `BACKUP_DADOS_INVALIDOS` com os problemas do Zod).
+- Testes: as 50 gravações da BKP-01 contra o adaptador, 5 efeitos no banco e a comparação cópia × original dos schemas.
+
+### Decisões
+- Schemas copiados em vez de importar `@startbig/schemas`, que o `apps/api` compilado não carrega (decisão do usuário). Aprendizado em `_arquitetura/learn/`.
+- As rotas existem no `api-nova`, mas nada chega a elas até a virada no nginx (BKP-07).
+
+## 2026-12-02 — BKP-01 Gravações de contrato das 7 rotas antigas
+
+**Módulos afetados:** backup, legado-erp (testes)
+**Onde:** apps/api (só testes)
+
+### Adicionado
+- 50 gravações em `apps/api/src/modulos/legado-erp/testes/contrato/backup/` (23 do `url-upload`, 6 do `confirmar`, 7 do `status`, 7 do `url-download` e 7 do painel), gravadas do legado com a LIC-05 da `develop`.
+- `legado-confere.integracao.test.ts` (grava com `GRAVAR_CONTRATOS=1`, confere sem ela), `cenarios.ts`, `semear.ts`, `armazenamento-falso.ts` e `banco-do-contrato.ts`.
+
+### Decisões
+- Gravado a partir da LIC-05 na `develop`, e não no `main` (decisão do usuário, opção A).
+- Cada arquivo de contrato usa um banco próprio, criado e apagado pelo teste.
+
 ## 2026-12-01 — BKP-06 Chave para desligar as tarefas de backup do legado
 
 **Módulos afetados:** backup
