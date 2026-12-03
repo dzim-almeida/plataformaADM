@@ -46,4 +46,4 @@ _Última atualização: 2026-12-02 (fase 0: PLAT-01 a PLAT-11 implementadas; fas
 - Docker: adiado para a fase 7 ([ADR-005](./adr/ADR-005-DOCKER-DEPOIS-DO-LEGADO.md), Proposta).
 - ERP desktop mandando `X-ERP-Versao`: checklist para o time do ERP em `docs/erp-cabecalho-versao.md` (entra na próxima versão do ERP).
 - PLAT-12 (vulnerabilidades, legado e novo): lembrete agendado para 2026-12-09.
-- O plano diz para registrar as decisões em `docs/decisoes/`; hoje elas estão em `@/docs/_arquitetura/adr/`. Decidir com o time se ficam aqui ou se são copiadas na fase 0.
+- ~~Registro das decisões em `docs/decisoes/`~~ — feito em 2026-12-03: [`docs/decisoes/README.md`](../../../docs/decisoes/README.md) é o índice; os textos continuam em `adr/` (sem cópia).
