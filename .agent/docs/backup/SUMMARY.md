@@ -63,4 +63,5 @@ _Última atualização: 2026-12-03 (BKP-01 a BKP-06 e BKP-10; PR #6 mergeado; AD
 - **Verificação ponta a ponta** (skill `verify`) com o nginx de teste fica para a BKP-07 (depende da PLAT-11).
 - **`README.md` do módulo:** cita `features/backup` e `common/storage` como "hoje no legado"; continua certo até a BKP-08.
 - Portão A (`X-ERP-Versao` no ERP desktop, PLAT-10, PLAT-11, PLAT-12) antes da virada (BKP-07).
-- Limite de 5 GB por envio (acordo D-11), fora desta série.
+- Limite de 5 GB por envio (acordo D-11), fora desta série. **Teste de recusa acima do limite feito** (`rotas-v2.test.ts`, casos 4b e 4c).
+- **LIC-05 substituída pelo novo sistema** (decisão do usuário, 2026-12-08): as regras que o backup copiou da LIC-05 (trial da LIC-05, servidor atual) não somem com ela. Vão para o módulo `licenca` (fase 5). Até lá, `licencas-do-backup-sql.ts` continua sendo o único ponto que lê as tabelas da licença; a troca dele é o que a fase 5 precisa cobrir.
