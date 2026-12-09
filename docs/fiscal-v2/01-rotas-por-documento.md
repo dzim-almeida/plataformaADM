@@ -86,7 +86,7 @@ Controller: `FiscalNfseController` em `@Controller('erp/fiscal/nfse')` (`fiscal-
 - **Rota por empresa, não por nota**: o campo `nfseRota` (`nacional` ou `municipal`) fica na ficha. Trocar a rota não muda notas já emitidas (REQ-13).
 - **Payload diferente**: a DPS (nacional) e o RPS (municipal) não têm `items`. Têm `descricao_servico` e `valor_servico` (`fiscal.schema.ts`, `emitirNfseSchema`). Por isso a validação do ERP não reusa a da NF-e.
 - **Código de tributação e alíquota** variam por município, e a rota `municipio` (S4) é que diz quais campos são exigidos.
-- O cancelamento usa **`POST` no ERP** e **`DELETE` na Focus**. Ver divergência D4 em `02-planejamento-nfe-mvp.md` §4.
+- O cancelamento usa **`POST` no ERP** e **`DELETE` na Focus**. Ver a divergência V4 em `02-planejamento-nfe-mvp.md` §4.
 
 ---
 
@@ -195,6 +195,30 @@ Estes pontos são contrato com as lojas (`CLAUDE.md`: o ERP não atualiza junto 
 |---|-------|----------------------------|
 | 1 | Quem chama as rotas `/erp/*` e o que o ERP faz com `status = processando` | O código do ERP (Python) não está neste repositório |
 | 2 | Quantas lojas usam cada documento (NF-e só, NFC-e, NFS-e) | Exige rodar `scripts/censo-fiscal.ts` contra o banco. Não rodei: o harness proíbe script que fala com dados sem confirmação |
-| 3 | Campos da NotaBig (o "exemplo anexo" citado em §7 da especificação) | Não veio no envio. Só a especificação em texto |
+| 3 | Contrato da NotaBig | Chegou um **exemplo** de OpenAPI (`docs/notabig-openapi.exemplo.yaml`), que o próprio arquivo diz não ser o contrato oficial. Usado na §11 |
 | 4 | Valor real de `ambiente` nas fichas de produção | Não consultei o banco |
 | 5 | Comportamento do Focus para ref já `erro_autorizacao` | O código devolve a nota existente, mesmo com erro. Isto bate com o que a especificação NotaBig pede (§5) |
+
+---
+
+## 11. Equivalência com o exemplo de OpenAPI da NotaBig
+
+Fonte: `docs/notabig-openapi.exemplo.yaml` (exemplo, **não** contrato). A tabela mostra o caminho que o mapper da NotaBig teria de chamar para cada rota de hoje.
+
+| Rota do ERP (hoje) | Caminho no exemplo da NotaBig | Método | Diferença que o mapper precisa tratar |
+|--------------------|-------------------------------|--------|----------------------------------------|
+| N1 `nfe/emitir` | `/v1/nfe` | POST | `ref` vai na query (`Referencia`). Resposta 202 (nova) ou 200 (existente) |
+| N2 `nfe/consultar` | `/v1/nfe/{ref}` | GET | Precisa de `completa=true` para XML e PDF. **Sem `protocolo`** (V11) |
+| N3 `nfe/cancelar` | `/v1/nfe/{ref}/cancelamento` | POST | Justificativa de 15 a 255 caracteres |
+| N4 `nfe/inutilizar` | `/v1/nfe/inutilizacao` | POST | `Idempotency-Key` obrigatório; `cnpj` no corpo, vindo da ficha (V13) |
+| N5 `nfe/carta-correcao` | `/v1/nfe/{ref}/carta-correcao` | POST | **202**, assíncrona (V15). Hífen, e não `_` |
+| C1 a C4 (NFC-e) | `/v1/nfce`, `/v1/nfce/{ref}`, `/v1/nfce/{ref}/cancelamento`, `/v1/nfce/inutilizacao` | — | Sem `qrcode` na resposta (V12) |
+| S1 `nfse/emitir` | `/v1/nfse/nacional` ou `/v1/nfse/municipal` | POST | Duas rotas, escolhidas pela ficha (`rota_nfse`) |
+| S2 `nfse/consultar` | `/v1/nfse/nacional/{ref}` ou `/v1/nfse/municipal/{ref}` | GET | Igual ao anterior |
+| S3 `nfse/cancelar` | `/v1/nfse/nacional/{ref}` ou `/v1/nfse/municipal/{ref}` | DELETE | Verbo `DELETE` (ver V4 em `02-planejamento-nfe-mvp.md`) |
+| S4 `nfse/municipio` | `/v1/municipios/{codigo_ibge}` | GET | Também `/v1/municipios` (busca por nome e UF) |
+| X3 `certificado` | `/v1/empresas/{id}` | PUT | Certificado é campo da empresa, só de escrita |
+| X4 `ativacao` | `/v1/empresas` (GET e POST) e `/v1/empresas/{id}` (GET e PUT) | — | Sem caminho de habilitação (V9) |
+| X5 `csc` | `/v1/empresas/{id}` | PUT | CSC é campo da empresa, só de escrita |
+
+**Leitura:** certificado e CSC não precisam de caminho próprio na NotaBig: entram pelo cadastro da empresa. A habilitação (REQ-14) é o que falta no exemplo.
