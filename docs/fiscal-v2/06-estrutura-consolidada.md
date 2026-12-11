@@ -1,0 +1,200 @@
+# Fiscal v2 · 06. Estrutura consolidada do módulo fiscal
+
+| Campo | Valor |
+|-------|-------|
+| Tipo | Desenho consolidado e análise. **Nenhuma pasta foi criada** |
+| Data | 2026-12-11 |
+| Substitui | A árvore de `03-estrutura-de-pastas.md` onde houver diferença (ver §3) |
+| Inclui | Sub-área `cadastro-empresa/` (aprovada), conforme `04-cadastro-e-verificacao-da-empresa.md` |
+
+**Legenda:** `[MVP]` primeira entrega (NF-e). `[fase 2]` NFC-e. `[fase 4]` NFS-e. `NOVO` foi acrescentado nesta revisão.
+
+---
+
+## 1. A árvore
+
+```
+apps/api/src/modulos/fiscal/
+│
+├── index.ts                                  [MVP] porta pública: o que outros módulos podem usar
+├── fiscal.module.ts                          [MVP] NOVO: registra tudo no NestJS (faltava)
+│
+├── dominio/                                  regras puras: sem NestJS, sem banco, sem HTTP
+│   ├── tipo-documento.ts                     [MVP] NFE, NFCE, NFSE_NACIONAL, NFSE_MUNICIPAL
+│   ├── nota.ts                               [MVP] estados e transições
+│   ├── referencia.ts                         [MVP] regra da ref (até 60 caracteres)
+│   ├── cota.ts                               [MVP] competência e teto mensal
+│   ├── habilitacao.ts                        [MVP] NOVO: pendências por tipo
+│   └── erros.ts                              [MVP] códigos de erro do fiscal
+│
+├── aplicacao/                                casos de uso: um arquivo por ação
+│   ├── portas/                               contratos que a infra implementa
+│   │   ├── emissor-fiscal.ts                 [MVP] falar com a NotaBig (emissão)
+│   │   ├── cadastro-de-empresa.ts            [MVP] NOVO: falar com a NotaBig (cadastro)
+│   │   ├── registro-de-notas.ts              [MVP] gravar notas
+│   │   ├── direitos-da-licenca.ts            [MVP] a licença pode emitir?
+│   │   └── relogio.ts                        [MVP] que horas são (para o teste)
+│   │
+│   ├── emitir-nota.ts                        [MVP] NÚCLEO: NF-e, NFC-e e NFS-e
+│   ├── consultar-nota.ts                     [MVP] NÚCLEO
+│   ├── cancelar-nota.ts                      [MVP] NÚCLEO
+│   ├── consumo-mensal.ts                     [MVP] NÚCLEO
+│   ├── ativar-emissao.ts                     [MVP] ALTERADO: só orquestra os casos do cadastro (§3)
+│   │
+│   ├── cadastro-empresa/                     [MVP] NOVO (sub-área aprovada)
+│   │   ├── cadastrar-empresa.ts              busca pelo CNPJ; cria só se não existir
+│   │   ├── consultar-empresa.ts
+│   │   ├── atualizar-empresa.ts
+│   │   ├── enviar-certificado.ts             envia o A1 e grava a validade
+│   │   ├── verificar-habilitacao.ts          regra local + resultado com data
+│   │   ├── cadastrar-csc.ts                  [fase 2] (única versão, ver §3)
+│   │   └── definir-rota-nfse.ts              [fase 4] (única versão, ver §3)
+│   │
+│   ├── nfe/                                  exclusivo da NF-e
+│   │   ├── inutilizar-faixa.ts               [MVP]
+│   │   └── carta-de-correcao.ts              [MVP]
+│   │
+│   ├── nfse/                                 exclusivo da NFS-e
+│   │   └── consultar-municipio.ts            [fase 4]
+│   │
+│   └── tarefas/                              rotinas automáticas (pg-boss)
+│       ├── conferir-pendentes.ts             [MVP] notas presas em "processando"
+│       └── verificar-empresas.ts             [MVP] NOVO: verificação remota diária
+│
+├── infra/                                    fala com o mundo de fora
+│   ├── notabig/                              único lugar que conhece a NotaBig
+│   │   ├── cliente-http.ts                   [MVP] chamadas HTTP
+│   │   ├── mapper-nfe.ts                     [MVP]
+│   │   ├── mapper-status.ts                  [MVP]
+│   │   ├── mapper-empresa.ts                 [MVP] NOVO: nunca devolve certificado nem CSC
+│   │   ├── emissor-notabig.ts                [MVP] implementa a porta de emissão
+│   │   └── cadastro-empresa-notabig.ts      [MVP] NOVO: implementa a porta de cadastro
+│   ├── prisma/                               banco (schema fiscal)
+│   │   ├── registro-de-notas-prisma.ts       [MVP]
+│   │   └── empresa-fiscal-prisma.ts          [MVP] NOVO: ficha, id da NotaBig, resultado da verificação
+│   ├── certificado/                          [MVP] NOVO
+│   │   └── ler-validade-pfx.ts               lê a validade sem guardar o arquivo
+│   ├── legado/                               ponte provisória até o módulo licenca existir
+│   │   └── direitos-da-licenca-legado.ts     [MVP]
+│   └── agendador/                            pg-boss
+│       └── agendar-conferencia.ts            [MVP] liga as duas tarefas
+│
+├── http/                                     portas de entrada novas (/v2/fiscal/...)
+│   ├── nfe.controller.ts                     [MVP]
+│   ├── empresa.controller.ts                 [MVP] NOVO: cadastro, consulta, certificado, habilitação
+│   ├── nfce.controller.ts                    [fase 2]
+│   ├── nfse.controller.ts                    [fase 4]
+│   └── esquemas.ts                           [MVP] formatos de entrada e saída (Zod)
+│
+└── testes/                                   sem banco, sem rede
+    ├── nota.test.ts                          [MVP]
+    ├── emitir-nota.test.ts                   [MVP]
+    ├── habilitacao.test.ts                   [MVP] NOVO
+    ├── cadastrar-empresa.test.ts             [MVP] NOVO
+    └── em-memoria/                           versões falsas das portas
+        ├── registro-de-notas-em-memoria.ts   [MVP]
+        └── cadastro-de-empresa-em-memoria.ts [MVP] NOVO
+
+apps/api/src/modulos/legado-erp/fiscal/       ponte das rotas antigas do ERP (fora do módulo)
+├── fiscal-legado.controller.ts               [MVP]
+└── testes/contrato/                          respostas gravadas do legado [MVP]
+```
+
+---
+
+## 2. Contagem
+
+Contagem de arquivos `.ts` na árvore da §1 (pastas não entram):
+
+| Status | Arquivos | Observação |
+|--------|:--------:|------------|
+| `[MVP]` | 48 | 42 marcados, mais 6 da sub-área `cadastro-empresa/` e `ler-validade-pfx.ts`, que herdam o status |
+| `[fase 2]` | 2 | `cadastrar-csc.ts` e `nfce.controller.ts` |
+| `[fase 4]` | 3 | `definir-rota-nfse.ts`, `consultar-municipio.ts` e `nfse.controller.ts` |
+| **Total** | **53** | |
+
+Desses, 11 são novos nesta revisão (marcados `NOVO`). O número de `[MVP]` é o tamanho real da primeira entrega, e é o que a spec precisa cobrir.
+
+---
+
+## 3. O que mudou e por quê
+
+Esta revisão encontrou problemas na árvore anterior. Os três primeiros são correções reais:
+
+| # | Problema encontrado | Correção | Motivo |
+|---|---------------------|----------|--------|
+| 1 | **CSC em dois lugares**: `nfce/configurar-csc.ts` e `cadastro-empresa/cadastrar-csc.ts` | Fica só `cadastro-empresa/cadastrar-csc.ts` | Dois casos de uso para o mesmo dado geram duas regras que divergem |
+| 2 | **Rota da NFS-e em dois lugares**: `nfse/definir-rota.ts` e `cadastro-empresa/definir-rota-nfse.ts` | Fica só `cadastro-empresa/definir-rota-nfse.ts` | Mesmo motivo |
+| 3 | **`fiscal.module.ts` ausente.** Sem ele, o NestJS não sabe que o módulo existe | Adicionado | O backup tem o seu (`backup.module.ts`) |
+| 4 | **`portas/cadastro-de-empresa.ts` ausente**, apesar de o cadastro depender dela | Adicionada | Sem a porta, o caso de uso teria de importar a NotaBig |
+| 5 | **Testes do cadastro ausentes** (`habilitacao`, `cadastrar-empresa`, versão em memória) | Adicionados | Critérios de aceite do doc 04 §8 precisam deles |
+| 6 | **`ativar-emissao.ts` sobrepõe o cadastro.** Ele faz cadastro, certificado e ativação, que já estão nos casos de `cadastro-empresa/` | Vira só orquestrador: chama `cadastrar-empresa`, `enviar-certificado` e `verificar-habilitacao`, nessa ordem | Lógica em um lugar só. A rota `/erp/fiscal/ativacao` continua igual para o ERP |
+| 7 | **Tarefa de verificação remota ausente** | `tarefas/verificar-empresas.ts` (decisão 4 do doc 04, pendente) | Sem tarefa, o resultado da verificação envelhece |
+
+---
+
+## 4. Análise da estrutura
+
+### 4.1 Quem pode importar o quê
+
+Estas são as regras que o `dependency-cruiser` vai conferir no CI. Qualquer linha em vermelho (proibida) quebra o build.
+
+| De | Pode importar | Não pode importar |
+|----|---------------|-------------------|
+| `dominio/` | Nada de fora da pasta | `aplicacao/`, `infra/`, `http/`, NestJS, Prisma |
+| `aplicacao/` (casos de uso) | `dominio/`, `aplicacao/portas/` | `infra/`, `http/`, `@nestjs/*`, `@prisma/*` |
+| `aplicacao/portas/` | `dominio/` | Qualquer implementação |
+| `infra/notabig/` | `aplicacao/portas/`, `dominio/` | `http/`, outras pastas de `infra/` |
+| `infra/prisma/` | `aplicacao/portas/`, `dominio/` | `http/`, `infra/notabig/` |
+| `http/` | `aplicacao/` (casos de uso), `esquemas.ts` | `infra/` direto, `dominio/` direto |
+| `fiscal.module.ts` | Tudo do módulo (é quem monta) | — |
+| `index.ts` | Só o que exporta | Tudo o mais, de fora |
+| `legado-erp/fiscal/` | `modulos/fiscal/index.ts` | Qualquer arquivo interno do fiscal |
+
+**Ponto de atenção:** `infra/notabig/` é o único lugar que conhece a NotaBig. Se algum caso de uso importar um mapper da NotaBig, o build precisa falhar. Esta é a regra mais importante da estrutura.
+
+### 4.2 Fronteiras com outros módulos
+
+| Módulo vizinho | Como o fiscal fala com ele | Situação |
+|----------------|----------------------------|----------|
+| `licenca` (fase 5) | Porta `direitos-da-licenca.ts`. Hoje, adaptador em `infra/legado/` | Provisório. Troca só o adaptador |
+| `cobranca` (fase 6) | Evento `ExcedenteFechado`, publicado pelo fiscal | Só publica |
+| `identidade` (fase 4) | Guard de `plataforma/seguranca` | Sem dependência de módulo |
+| `legado-erp` | Chama `index.ts` do fiscal | Ninguém depende do `legado-erp` |
+
+### 4.3 Pontos fortes
+
+- **Cada regra tem um lugar.** CSC, rota da NFS-e e cadastro têm uma única versão.
+- **O provedor está isolado.** Trocar a NotaBig por outra emissora mexeria só em `infra/notabig/`.
+- **O domínio é testável sem nada.** `habilitacao.ts`, `nota.ts`, `referencia.ts` e `cota.ts` rodam sem banco nem rede.
+- **Fases vivem em arquivos separados.** NFC-e e NFS-e entram sem mexer no que já funciona.
+
+### 4.4 Riscos e pontos abertos
+
+| # | Risco | Sinal | Mitigação |
+|---|-------|-------|-----------|
+| E1 | `aplicacao/` cresce e vira um depósito | Arquivo de caso de uso com mais de uma ação | Uma ação por arquivo. Revisão no PR |
+| E2 | O adaptador provisório da licença vira definitivo | Ainda existe `infra/legado/` depois da fase 5 | Marcar no `CHANGELOG` com data da troca |
+| E3 | `ativar-emissao` volta a ter lógica própria | Regra de certificado dentro dele | Teste que confere que ele só chama os outros casos |
+| E4 | Pastas `nfce/` e `nfse/` vazias com `[fase 2]` e `[fase 4]` | Pasta sem arquivo usado | Criar só quando a fase começar |
+| E5 | Ponte `legado-erp` cresce além da rota | Lógica de negócio no controller da ponte | Controller só traduz: a regra fica no caso de uso |
+| E6 | Verificação remota ainda sem dado (V21) | `NOTABIG_NAO_HABILITOU` nunca aparece | Só a camada local vale até a NotaBig responder |
+
+### 4.5 Checklist para revisar a estrutura antes de criar pastas
+
+- [ ] Todo arquivo de `aplicacao/` tem uma ação com nome de verbo (`emitir`, `cadastrar`, `verificar`)
+- [ ] Nenhuma pasta fora de `infra/notabig/` tem o nome da NotaBig no código
+- [ ] Nenhum arquivo do `dominio/` importa nada de fora dele
+- [ ] `ativar-emissao.ts` só chama casos de uso (sem regra própria)
+- [ ] `fiscal.module.ts` lista todos os controllers e providers do módulo
+- [ ] `index.ts` exporta só o que outro módulo ou o `legado-erp` usa
+- [ ] Cada teste de `testes/` tem uma versão em memória das portas que usa, quando precisa de porta
+
+---
+
+## 5. Próximos passos
+
+1. **Você revisa esta árvore** e aprova ou pede ajustes.
+2. **Envio das perguntas.** O texto está em `05-perguntas-para-notabig.md`, pronto para copiar. Eu não consigo enviar: precisa ser pelo canal oficial da NotaBig, por você.
+3. **Escrever a spec do MVP** com a skill `spec`, em `.agent/specs/fiscal/`. A árvore desta página vira a lista de arquivos da spec.
+4. **Criar as pastas só depois da spec aprovada**, conforme o harness.
