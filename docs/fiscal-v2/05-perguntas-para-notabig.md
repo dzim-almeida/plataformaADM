@@ -4,7 +4,7 @@
 |-------|-------|
 | Tipo | Texto pronto para enviar. **Não foi enviado**: não há canal de envio disponível daqui |
 | Data | 2026-12-11 |
-| Origem | V1 a V24 de `02-planejamento-nfe-mvp.md` §4 e `04-cadastro-e-verificacao-da-empresa.md` §7, e as perguntas da seção 7 da especificação |
+| Origem | V1 a V24 de `02-planejamento-nfe-mvp.md` §4 e `04-empresa.md` §7, e as perguntas da seção 7 da especificação |
 
 **Antes de enviar:** o texto não contém dados de clientes, CNPJ real nem nome de pessoas. Confira se o canal de envio é o oficial da NotaBig.
 

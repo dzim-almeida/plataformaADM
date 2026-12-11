@@ -1,4 +1,4 @@
-# Fiscal v2 · 04. Cadastro e verificação da empresa na NotaBig
+# Fiscal v2 · 04. Empresa na NotaBig: cadastro e verificação
 
 | Campo | Valor |
 |-------|-------|
@@ -178,8 +178,8 @@ apps/api/src/modulos/fiscal/
 │
 ├── aplicacao/
 │   ├── portas/
-│   │   └── cadastro-de-empresa.ts        [MVP] contrato: buscar, criar, atualizar, enviar certificado
-│   └── cadastro-empresa/                 [MVP] uma ação por arquivo
+│   │   └── provedor-de-empresa.ts        [MVP] contrato: buscar, criar, atualizar, enviar certificado
+│   └── empresa/                 [MVP] uma ação por arquivo
 │       ├── cadastrar-empresa.ts          busca pelo CNPJ e cria só se não existir
 │       ├── consultar-empresa.ts          lê os dados já cadastrados
 │       ├── atualizar-empresa.ts          muda dados e ambiente
@@ -190,7 +190,7 @@ apps/api/src/modulos/fiscal/
 │
 ├── infra/
 │   ├── notabig/
-│   │   ├── cadastro-empresa-notabig.ts   [MVP] implementa a porta, com token de parceiro
+│   │   ├── empresa-notabig.ts   [MVP] implementa a porta, com token de parceiro
 │   │   └── mapper-empresa.ts             [MVP] traduz a empresa; descarta qualquer campo de segredo na volta
 │   ├── certificado/
 │   │   └── ler-validade-pfx.ts           [MVP] lê a data de validade sem guardar o arquivo
@@ -203,7 +203,7 @@ apps/api/src/modulos/fiscal/
 └── testes/
     ├── habilitacao.test.ts               [MVP]
     ├── cadastrar-empresa.test.ts         [MVP] reaproveita empresa existente; nunca cria duplicada
-    └── em-memoria/cadastro-de-empresa-em-memoria.ts   [MVP]
+    └── em-memoria/empresa-em-memoria.ts   [MVP]
 ```
 
 **Rota nova do ERP, se necessária:** `GET /erp/fiscal/habilitacao`, que devolve a verificação dos três tipos de uma vez. Hoje só existe a versão de NFS-e (`/erp/fiscal/nfse/habilitacao`). Ver V9.
@@ -212,9 +212,9 @@ apps/api/src/modulos/fiscal/
 
 ## 6. Alternativa: módulo próprio
 
-Se você quiser um módulo separado, por exemplo `cadastro-fiscal`, ele precisa de dono para os dados. Então:
+Se você quiser um módulo separado, por exemplo `empresa`, ele precisa de dono para os dados. Então:
 
-- a tabela `empresa_fiscal_config` passa para ele, e o `fiscal` lê tudo por uma porta (`CadastroDaEmpresa`);
+- a tabela `empresa_fiscal_config` passa para ele, e o `fiscal` lê tudo por uma porta (`ProvedorDeEmpresa`);
 - o `AGENT.md` e o plano §6 ganham um módulo novo na tabela de dono de tabelas;
 - o fluxo de emissão passa a depender de uma chamada a outro módulo para cada nota, o que pede cache.
 

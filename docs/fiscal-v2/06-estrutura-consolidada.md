@@ -5,7 +5,7 @@
 | Tipo | Desenho consolidado e análise. **Nenhuma pasta foi criada** |
 | Data | 2026-12-11 |
 | Substitui | A árvore de `03-estrutura-de-pastas.md` onde houver diferença (ver §3) |
-| Inclui | Sub-área `cadastro-empresa/` (aprovada), conforme `04-cadastro-e-verificacao-da-empresa.md` |
+| Inclui | Sub-área `empresa/` (aprovada), conforme `04-empresa.md` |
 
 **Legenda:** `[MVP]` primeira entrega (NF-e). `[fase 2]` NFC-e. `[fase 4]` NFS-e. `NOVO` foi acrescentado nesta revisão.
 
@@ -30,7 +30,7 @@ apps/api/src/modulos/fiscal/
 ├── aplicacao/                                casos de uso: um arquivo por ação
 │   ├── portas/                               contratos que a infra implementa
 │   │   ├── emissor-fiscal.ts                 [MVP] falar com a NotaBig (emissão)
-│   │   ├── cadastro-de-empresa.ts            [MVP] NOVO: falar com a NotaBig (cadastro)
+│   │   ├── provedor-de-empresa.ts            [MVP] NOVO: falar com a NotaBig (cadastro)
 │   │   ├── registro-de-notas.ts              [MVP] gravar notas
 │   │   ├── direitos-da-licenca.ts            [MVP] a licença pode emitir?
 │   │   └── relogio.ts                        [MVP] que horas são (para o teste)
@@ -41,7 +41,7 @@ apps/api/src/modulos/fiscal/
 │   ├── consumo-mensal.ts                     [MVP] NÚCLEO
 │   ├── ativar-emissao.ts                     [MVP] ALTERADO: só orquestra os casos do cadastro (§3)
 │   │
-│   ├── cadastro-empresa/                     [MVP] NOVO (sub-área aprovada)
+│   ├── empresa/                     [MVP] NOVO (sub-área aprovada)
 │   │   ├── cadastrar-empresa.ts              busca pelo CNPJ; cria só se não existir
 │   │   ├── consultar-empresa.ts
 │   │   ├── atualizar-empresa.ts
@@ -68,7 +68,7 @@ apps/api/src/modulos/fiscal/
 │   │   ├── mapper-status.ts                  [MVP]
 │   │   ├── mapper-empresa.ts                 [MVP] NOVO: nunca devolve certificado nem CSC
 │   │   ├── emissor-notabig.ts                [MVP] implementa a porta de emissão
-│   │   └── cadastro-empresa-notabig.ts      [MVP] NOVO: implementa a porta de cadastro
+│   │   └── empresa-notabig.ts      [MVP] NOVO: implementa a porta de cadastro
 │   ├── prisma/                               banco (schema fiscal)
 │   │   ├── registro-de-notas-prisma.ts       [MVP]
 │   │   └── empresa-fiscal-prisma.ts          [MVP] NOVO: ficha, id da NotaBig, resultado da verificação
@@ -93,7 +93,7 @@ apps/api/src/modulos/fiscal/
     ├── cadastrar-empresa.test.ts             [MVP] NOVO
     └── em-memoria/                           versões falsas das portas
         ├── registro-de-notas-em-memoria.ts   [MVP]
-        └── cadastro-de-empresa-em-memoria.ts [MVP] NOVO
+        └── empresa-em-memoria.ts [MVP] NOVO
 
 apps/api/src/modulos/legado-erp/fiscal/       ponte das rotas antigas do ERP (fora do módulo)
 ├── fiscal-legado.controller.ts               [MVP]
@@ -108,7 +108,7 @@ Contagem de arquivos `.ts` na árvore da §1 (pastas não entram):
 
 | Status | Arquivos | Observação |
 |--------|:--------:|------------|
-| `[MVP]` | 48 | 42 marcados, mais 6 da sub-área `cadastro-empresa/` e `ler-validade-pfx.ts`, que herdam o status |
+| `[MVP]` | 48 | 42 marcados, mais 6 da sub-área `empresa/` e `ler-validade-pfx.ts`, que herdam o status |
 | `[fase 2]` | 2 | `cadastrar-csc.ts` e `nfce.controller.ts` |
 | `[fase 4]` | 3 | `definir-rota-nfse.ts`, `consultar-municipio.ts` e `nfse.controller.ts` |
 | **Total** | **53** | |
@@ -123,12 +123,12 @@ Esta revisão encontrou problemas na árvore anterior. Os três primeiros são c
 
 | # | Problema encontrado | Correção | Motivo |
 |---|---------------------|----------|--------|
-| 1 | **CSC em dois lugares**: `nfce/configurar-csc.ts` e `cadastro-empresa/cadastrar-csc.ts` | Fica só `cadastro-empresa/cadastrar-csc.ts` | Dois casos de uso para o mesmo dado geram duas regras que divergem |
-| 2 | **Rota da NFS-e em dois lugares**: `nfse/definir-rota.ts` e `cadastro-empresa/definir-rota-nfse.ts` | Fica só `cadastro-empresa/definir-rota-nfse.ts` | Mesmo motivo |
+| 1 | **CSC em dois lugares**: `nfce/configurar-csc.ts` e `empresa/cadastrar-csc.ts` | Fica só `empresa/cadastrar-csc.ts` | Dois casos de uso para o mesmo dado geram duas regras que divergem |
+| 2 | **Rota da NFS-e em dois lugares**: `nfse/definir-rota.ts` e `empresa/definir-rota-nfse.ts` | Fica só `empresa/definir-rota-nfse.ts` | Mesmo motivo |
 | 3 | **`fiscal.module.ts` ausente.** Sem ele, o NestJS não sabe que o módulo existe | Adicionado | O backup tem o seu (`backup.module.ts`) |
-| 4 | **`portas/cadastro-de-empresa.ts` ausente**, apesar de o cadastro depender dela | Adicionada | Sem a porta, o caso de uso teria de importar a NotaBig |
+| 4 | **`portas/provedor-de-empresa.ts` ausente**, apesar de o cadastro depender dela | Adicionada | Sem a porta, o caso de uso teria de importar a NotaBig |
 | 5 | **Testes do cadastro ausentes** (`habilitacao`, `cadastrar-empresa`, versão em memória) | Adicionados | Critérios de aceite do doc 04 §8 precisam deles |
-| 6 | **`ativar-emissao.ts` sobrepõe o cadastro.** Ele faz cadastro, certificado e ativação, que já estão nos casos de `cadastro-empresa/` | Vira só orquestrador: chama `cadastrar-empresa`, `enviar-certificado` e `verificar-habilitacao`, nessa ordem | Lógica em um lugar só. A rota `/erp/fiscal/ativacao` continua igual para o ERP |
+| 6 | **`ativar-emissao.ts` sobrepõe o cadastro.** Ele faz cadastro, certificado e ativação, que já estão nos casos de `empresa/` | Vira só orquestrador: chama `cadastrar-empresa`, `enviar-certificado` e `verificar-habilitacao`, nessa ordem | Lógica em um lugar só. A rota `/erp/fiscal/ativacao` continua igual para o ERP |
 | 7 | **Tarefa de verificação remota ausente** | `tarefas/verificar-empresas.ts` (decisão 4 do doc 04, pendente) | Sem tarefa, o resultado da verificação envelhece |
 
 ---

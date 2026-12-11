@@ -47,7 +47,7 @@ apps/api/src/
     │   │   ├── cancelar-nota.ts         ← [MVP] NÚCLEO
     │   │   ├── consumo-mensal.ts        ← [MVP] NÚCLEO: quanto da cota já foi usado
     │   │   ├── ativar-emissao.ts        ← [MVP] configura a empresa (certificado, cadastro)
-    │   │   ├── cadastro-empresa/        ← [MVP] NOVO: cadastro e verificação na NotaBig (doc 04)
+    │   │   ├── empresa/        ← [MVP] NOVO: cadastro e verificação na NotaBig (doc 04)
     │   │   │   ├── cadastrar-empresa.ts      ← busca pelo CNPJ; cria só se não existir
     │   │   │   ├── consultar-empresa.ts
     │   │   │   ├── atualizar-empresa.ts
@@ -75,7 +75,7 @@ apps/api/src/
     │   │   │   ├── cliente-http.ts      ← faz as chamadas HTTP
     │   │   │   ├── mapper-nfe.ts        ← traduz dados da plataforma para o formato da NotaBig
     │   │   │   ├── mapper-status.ts     ← traduz status da NotaBig para o formato do ERP
-    │   │   │   ├── cadastro-empresa-notabig.ts ← NOVO: implementa a porta de cadastro (doc 04)
+    │   │   │   ├── empresa-notabig.ts ← NOVO: implementa a porta de cadastro (doc 04)
     │   │   │   ├── mapper-empresa.ts    ← NOVO: nunca devolve certificado nem CSC
     │   │   │   └── emissor-notabig.ts   ← implementa a porta EmissorFiscal
     │   │   │
