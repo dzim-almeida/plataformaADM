@@ -5,6 +5,7 @@
 | Tipo | Ilustração. **Nenhuma pasta ou arquivo abaixo existe ainda** |
 | Data | 2026-12-09 |
 | Complementa | [`02-planejamento-nfe-mvp.md`](./02-planejamento-nfe-mvp.md) (§2.2) |
+| **Vigente** | A árvore consolidada está em [`06-estrutura-consolidada.md`](./06-estrutura-consolidada.md). Esta versão fica para histórico |
 
 **Dados falsos:** CNPJ `00.000.000/0001-00`, referências `ref-exemplo-123` e endereços `*.exemplo`. Nenhum valor é real.
 
