@@ -6,7 +6,7 @@
 | Data | 2026-12-09 |
 | Base | `feat/plataforma` (após o merge com `b92f2c5`, que trouxe os documentos da NotaBig) |
 | Insumos | Especificação NotaBig (`docs/notabig-especificacao-integracao.md`, decisões D1 a D5), lista de serviços (`docs/notabig-servicos.md`, pontos A1 a A4), exemplo de OpenAPI (`docs/notabig-openapi.exemplo.yaml`), Plano de Refatoração (25/11/2026), [`01-rotas-por-documento.md`](./01-rotas-por-documento.md) |
-| Status | **Aguardando decisões da seção 5** |
+| Status | **Parcial.** E1 a E5 respondidas em 2026-12-11 (seção 8). Decisões 1 a 3 da seção 5: aceitas as recomendações (ADRs a escrever) |
 
 **Convenção de nomes neste documento:** `D1…D5` são as decisões da **NotaBig**. `V1…V20` são as **divergências** entre plano, especificação, OpenAPI e código. `P1…P5` são as **pré-condições** do MVP.
 
@@ -320,3 +320,24 @@ Se as decisões 1 a 3 forem aprovadas:
 2. Enviar à NotaBig os pedidos 4 a 7 da §5.
 3. Escrever a spec do MVP com a skill `spec`, em `.agent/specs/fiscal/`.
 4. Começar M1 (gravação de contratos), que **não depende da NotaBig**.
+
+---
+
+## 8. Atualização de 2026-12-11 (após a discussão do cadastro de empresa)
+
+O desenho de arquivos e as portas da NotaBig para a emissão estão em [`08-emissao-nfe.md`](./08-emissao-nfe.md). Resumo do que mudou neste documento:
+
+| # | Decisão | Resposta |
+|---|---------|----------|
+| E1 | Núcleo reaproveitável por NFC-e e NFS-e | Sim |
+| E2 | Registrar antes, confirmar depois (estado `enviando`, cota contada na confirmação) | Aprovada. Tarefa de pendentes: cron do pg-boss |
+| E3 | Certificado na emissão | A NotaBig decide. A API só monta a mensagem de aviso |
+| E4 | Protocolo | Exigência de contrato com a NotaBig (V11). Sem contorno |
+| E5 | Decisões 1 a 3 da seção 5 | Aceitas as recomendações |
+
+**Efeitos nas etapas:**
+- **M2** passa a incluir `confirmar-nota` e o estado `enviando`.
+- **M3** depende também do token da loja (R3 e R6 em [`07`](./07-pendencias-empresa.md)).
+- **M5** vira a tarefa `fiscal.conferir-pendentes` (cron do pg-boss), que varre `enviando` e `processando`.
+- **M6 e M7** dependem do cadastro de empresa (em standby).
+- **Correção:** a §2.1 do planejamento sugeria que só a nota nova (HTTP 202) conta na cota. Depois de um timeout isso deixa a nota sem contagem; a cota passa a olhar o nosso registro (`cotaContada`).

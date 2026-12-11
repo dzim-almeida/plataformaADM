@@ -140,6 +140,22 @@ Registrados em [`07-pendencias-empresa.md`](./07-pendencias-empresa.md). A árvo
 - `infra/prisma/empresa-fiscal-prisma.ts` e a ficha ganham colunas novas (id da NotaBig, token da loja cifrado, resultado da verificação): exige migração.
 - `empresa/cadastrar-csc.ts` sobe de `[fase 2]` para `[MVP]` se a D2 for aprovada.
 
+### 3.2 Acréscimos aprovados para a emissão de NF-e (2026-12-11)
+
+Detalhados em [`08-emissao-nfe.md`](./08-emissao-nfe.md) §2. São **16 arquivos novos** de código, aprovados pelo usuário:
+
+- `dominio/`: `emitente.ts`, `duplicidade.ts`, `inutilizacao.ts`.
+- `aplicacao/portas/`: `configuracao-de-emissao.ts`, `controle-de-consumo.ts`, `historico-de-emissoes.ts`, `idempotencia-fiscal.ts`, `diario.ts`.
+- `aplicacao/`: `confirmar-nota.ts` (o coração da E2).
+- `infra/notabig/`: `mapper-resposta.ts`, `mapper-erros.ts`.
+- `infra/cifra/`: `cifra-de-tokens.ts`.
+- `infra/legado/`: `controle-de-consumo-legado.ts`, `historico-de-emissoes-legado.ts`, `idempotencia-fiscal-legado.ts`.
+- `legado-erp/fiscal/`: `traduzir-para-erp.ts`.
+
+**Contagem estimada** (a refazer quando a árvore da §1 for atualizada): 53, menos 1 (`ler-validade-pfx.ts` saiu, §3.1), mais 16 = **68** arquivos `.ts`.
+
+**Divergência aberta (PE1):** a árvore usa `infra/prisma/`, mas o `apps/api` ainda não tem Prisma. Ver `08` §8.
+
 ---
 
 ## 4. Análise da estrutura

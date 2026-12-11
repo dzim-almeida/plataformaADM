@@ -88,7 +88,13 @@
 >
 > **P29. Consultar ou rotacionar o token.** O token da loja aparece só na resposta do cadastro, ou podemos consultá-lo de novo? Existe rotação e revogação? Se a nossa gravação falhar logo após a criação, como recuperamos o token?
 >
-> Obrigado. Podemos marcar uma conversa de 30 minutos para as questões P1 a P9 e P22 a P29?
+> **Emissão (revisão após fechar o desenho do núcleo)**
+>
+> **P30. Recusa na emissão.** Quando a emissão é recusada com 422 (dados fiscais inválidos), a `ref` fica registrada ou continua livre? Podemos reenviar a mesma `ref` depois de corrigir os dados?
+>
+> **P31. Mesma referência em processamento.** Se a mesma `ref` chega enquanto a nota ainda está em `processando_autorizacao`, a resposta é 200 com o estado atual? O reenvio nunca gera uma segunda nota?
+>
+> Obrigado. Podemos marcar uma conversa de 30 minutos para as questões P1 a P9 e P22 a P31?
 
 ---
 
@@ -111,4 +117,6 @@
 | P26 | Define onde o cadastro mora (V29), junto com P5 | Assumimos um ambiente por empresa (D7) |
 | P27 | Define se o cadastro é 1 ou 2 chamadas e a clareza das mensagens (V30) | Validamos o certificado localmente e mostramos nossa mensagem |
 | P28 | Confirma o desenho "enviar o certificado uma vez e emitir só com token" | Sem a resposta, o desenho do token fica em aberto (V23) |
+| P30 | Define se a `ref` pode ser reenviada depois de um 422 (estado `recusada` em `08`) | Se a `ref` ficar presa, o ERP precisa gerar `ref` nova a cada correção |
+| P31 | Confirma que o reenvio durante o processamento é seguro (E2 em `08`) | Sem isso, o reenvio após timeout pode duplicar |
 | P29 | O token pode ser entregue uma única vez (R6 em `07`) | Sem consulta nem rotação, uma falha de gravação deixa a loja sem emitir. Exige gravar o token antes de qualquer outro passo |
