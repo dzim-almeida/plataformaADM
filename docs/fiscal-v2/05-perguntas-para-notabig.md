@@ -68,7 +68,23 @@
 >
 > **P21. Municípios.** Existe uma lista oficial de municípios com a rota de NFS-e e as exigências de cada um? Como ela é atualizada?
 >
-> Obrigado. Podemos marcar uma conversa de 30 minutos para as questões P1 a P9?
+> **Cadastro de empresa (revisão após ler o exemplo de OpenAPI)**
+>
+> **P22. Token na consulta e na atualização da empresa.** `GET` e `PUT /v1/empresas/{id}` usam o token da loja, mas ele só existe depois do cadastro. Podemos usar o token de parceiro nessas duas rotas?
+>
+> **P23. Atualização parcial.** O `PUT` exige os campos obrigatórios da empresa. Podemos enviar só o certificado, ou só o CSC? Se um campo for omitido, o valor que já existe é mantido ou apagado? Existe `PATCH`?
+>
+> **P24. Campos do cadastro.** A inscrição estadual é obrigatória mesmo para MEI e prestador de serviço? O regime `4` (MEI) é aceito? Existem `complemento`, `email`, `telefone` e login e senha da prefeitura (NFS-e municipal)? O `codigo_municipio` do endereço é obrigatório?
+>
+> **P25. CNPJ duplicado.** Cadastrar um CNPJ que já existe devolve qual status e qual código de erro?
+>
+> **P26. Servidores e ambiente.** O cadastro da empresa vive no servidor de produção, no de homologação, ou nos dois? Uma empresa em homologação e a mesma em produção são registros separados?
+>
+> **P27. Certificado no cadastro.** O certificado pode ir já no `POST` da empresa, ou só no `PUT`? Quais são os códigos de erro para senha incorreta, CNPJ do certificado diferente do da empresa, certificado vencido e arquivo inválido?
+>
+> **P28. Emitir sem reenviar o certificado.** Depois de enviado, o certificado fica guardado na NotaBig, de modo que a emissão use só o token da loja? O que acontece com o token quando o certificado é trocado ou vence? Como o token é renovado e revogado?
+>
+> Obrigado. Podemos marcar uma conversa de 30 minutos para as questões P1 a P9 e P22 a P28?
 
 ---
 
@@ -84,3 +100,10 @@
 | P10 e P11 | Mudam o que o ERP lê na carta e na emissão | Precisamos confirmar com o time do ERP (P4 do planejamento) |
 | P14 | Duas recomendações diferentes nos documentos deles | Escolhemos depois, mas precisa estar fechado antes da homologação |
 | P15 | Nossa nota anterior sobre esse ponto estava errada: o ERP chama `POST`, e o `DELETE` é só na Focus | Corrigimos nosso texto. A decisão é interna |
+| P22 | Sem token de parceiro em `/empresas/{id}`, não há como enviar o certificado (V25) | Bloqueia o cadastro. Só se resolve com outro desenho de token |
+| P23 | Se o `PUT` apagar campo omitido, cada envio de CSC ou certificado precisa reenviar a empresa inteira (V26) | Lemos a empresa, juntamos e reenviamos, sem apagar o certificado: depende de P27 |
+| P24 | MEI, IE opcional e login da prefeitura existem no legado (V27) | MEI e NFS-e municipal ficam de fora até a resposta |
+| P25 | Define como tratamos a corrida entre dois cadastros (V28) | Seguimos com a busca antes de criar e o CNPJ único local |
+| P26 | Define onde o cadastro mora (V29), junto com P5 | Assumimos um ambiente por empresa (D7) |
+| P27 | Define se o cadastro é 1 ou 2 chamadas e a clareza das mensagens (V30) | Validamos o certificado localmente e mostramos nossa mensagem |
+| P28 | Confirma o desenho "enviar o certificado uma vez e emitir só com token" | Sem a resposta, o desenho do token fica em aberto (V23) |

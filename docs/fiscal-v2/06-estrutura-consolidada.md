@@ -131,6 +131,15 @@ Esta revisão encontrou problemas na árvore anterior. Os três primeiros são c
 | 6 | **`ativar-emissao.ts` sobrepõe o cadastro.** Ele faz cadastro, certificado e ativação, que já estão nos casos de `empresa/` | Vira só orquestrador: chama `cadastrar-empresa`, `enviar-certificado` e `verificar-habilitacao`, nessa ordem | Lógica em um lugar só. A rota `/erp/fiscal/ativacao` continua igual para o ERP |
 | 7 | **Tarefa de verificação remota ausente** | `tarefas/verificar-empresas.ts` (decisão 4 do doc 04, pendente) | Sem tarefa, o resultado da verificação envelhece |
 
+### 3.1 Ajustes pendentes (após ler o OpenAPI de empresa, 2026-12-11)
+
+Registrados em [`07-pendencias-empresa.md`](./07-pendencias-empresa.md). A árvore da §1 **ainda não** reflete estes itens. Eles só entram nela depois de resolvidos:
+
+- `portas/provedor-de-empresa.ts` com 4 métodos (buscar por CNPJ, criar, consultar por id, atualizar).
+- `infra/certificado/ler-validade-pfx.ts` passa a ler também o CNPJ do titular (nome sugerido: `ler-certificado-pfx.ts`). Depende da aprovação do `node-forge` (D4).
+- `infra/prisma/empresa-fiscal-prisma.ts` e a ficha ganham colunas novas (id da NotaBig, token da loja cifrado, resultado da verificação): exige migração.
+- `empresa/cadastrar-csc.ts` sobe de `[fase 2]` para `[MVP]` se a D2 for aprovada.
+
 ---
 
 ## 4. Análise da estrutura
@@ -196,5 +205,6 @@ Estas são as regras que o `dependency-cruiser` vai conferir no CI. Qualquer lin
 
 1. **Você revisa esta árvore** e aprova ou pede ajustes.
 2. **Envio das perguntas.** O texto está em `05-perguntas-para-notabig.md`, pronto para copiar. Eu não consigo enviar: precisa ser pelo canal oficial da NotaBig, por você.
-3. **Escrever a spec do MVP** com a skill `spec`, em `.agent/specs/fiscal/`. A árvore desta página vira a lista de arquivos da spec.
-4. **Criar as pastas só depois da spec aprovada**, conforme o harness.
+3. **Resolver as pendências de empresa** (`07-pendencias-empresa.md`, seção 5) antes de escrever a spec do cadastro.
+4. **Escrever a spec do MVP** com a skill `spec`, em `.agent/specs/fiscal/`. A árvore desta página vira a lista de arquivos da spec.
+5. **Criar as pastas só depois da spec aprovada**, conforme o harness.
