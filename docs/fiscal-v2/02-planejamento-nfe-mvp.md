@@ -265,6 +265,8 @@ Cada uma foi conferida no texto ou no código. Nenhuma foi corrigida em silênci
 | V19 | Legado: `ref` com máximo de 50 caracteres | Especificação e OpenAPI: máximo de 60 | Diferença só amplia o aceito | Nenhuma quebra | Baixa | Alinhar em 60 |
 | V20 | OpenAPI diz usar "o mesmo formato que o legado usa hoje" | Caminhos diferem: `/v1/...`, `carta-correcao` com hífen, `nfse/nacional` (no legado: `nfsen`, `carta_correcao`) | Mapeamento de caminho não é só trocar a URL base | Interno, mas afeta o mapper | Baixa | O mapper cuida disso (M3) |
 
+Divergências do cadastro e da verificação da empresa (V21 a V24: habilitação ausente, validade do certificado ausente, token da loja ausente, ambiente único por empresa) estão em `04-cadastro-e-verificacao-da-empresa.md` §7.
+
 ---
 
 ## 5. Decisões que dependem de você

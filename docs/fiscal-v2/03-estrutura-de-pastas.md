@@ -31,6 +31,7 @@ apps/api/src/
     │   │   ├── nota.ts                  ← [MVP] estados e transições da nota
     │   │   ├── referencia.ts            ← [MVP] regra da "ref" (até 60 caracteres)
     │   │   ├── cota.ts                  ← [MVP] competência e teto mensal
+    │   │   ├── habilitacao.ts            ← [MVP] NOVO: regra de pendências por tipo (doc 04)
     │   │   └── erros.ts                 ← [MVP] códigos de erro próprios do fiscal
     │   │
     │   ├── aplicacao/                   ← [MVP] CASOS DE USO. Um arquivo por ação.
@@ -45,6 +46,14 @@ apps/api/src/
     │   │   ├── cancelar-nota.ts         ← [MVP] NÚCLEO
     │   │   ├── consumo-mensal.ts        ← [MVP] NÚCLEO: quanto da cota já foi usado
     │   │   ├── ativar-emissao.ts        ← [MVP] configura a empresa (certificado, cadastro)
+    │   │   ├── cadastro-empresa/        ← [MVP] NOVO: cadastro e verificação na NotaBig (doc 04)
+    │   │   │   ├── cadastrar-empresa.ts      ← busca pelo CNPJ; cria só se não existir
+    │   │   │   ├── consultar-empresa.ts
+    │   │   │   ├── atualizar-empresa.ts
+    │   │   │   ├── enviar-certificado.ts     ← envia o A1 e grava a validade
+    │   │   │   ├── verificar-habilitacao.ts  ← regra local + resultado com data
+    │   │   │   ├── cadastrar-csc.ts          ← fase 2
+    │   │   │   └── definir-rota-nfse.ts      ← fase 4
     │   │   │
     │   │   ├── nfe/                     ← só o que é exclusivo da NF-e
     │   │   │   ├── inutilizar-faixa.ts  ← [MVP]
@@ -65,11 +74,15 @@ apps/api/src/
     │   │   │   ├── cliente-http.ts      ← faz as chamadas HTTP
     │   │   │   ├── mapper-nfe.ts        ← traduz dados da plataforma para o formato da NotaBig
     │   │   │   ├── mapper-status.ts     ← traduz status da NotaBig para o formato do ERP
+    │   │   │   ├── cadastro-empresa-notabig.ts ← NOVO: implementa a porta de cadastro (doc 04)
+    │   │   │   ├── mapper-empresa.ts    ← NOVO: nunca devolve certificado nem CSC
     │   │   │   └── emissor-notabig.ts   ← implementa a porta EmissorFiscal
     │   │   │
     │   │   ├── prisma/                  ← [MVP] gravação no banco (schema `fiscal`)
     │   │   │   └── registro-de-notas-prisma.ts ← implementa a porta RegistroDeNotas
     │   │   │
+    │   │   ├── certificado/              ← NOVO: lê a validade do A1 sem guardar o arquivo (doc 04)
+    │   │   │   └── ler-validade-pfx.ts
     │   │   ├── legado/                  ← [MVP] ponte provisória até o módulo `licenca` existir
     │   │   │   └── direitos-da-licenca-legado.ts ← lê a tabela `licenca` do jeito antigo
     │   │   │
@@ -78,7 +91,7 @@ apps/api/src/
     │   │
     │   ├── http/                        ← [MVP] PORTAS DE ENTRADA novas (/v2/fiscal/...)
     │   │   ├── nfe.controller.ts        ← [MVP] rotas de NF-e no formato novo
-    │   │   ├── configuracao.controller.ts ← [MVP] certificado e cadastro da empresa
+    │   │   ├── empresa.controller.ts    ← [MVP] NOVO: cadastro, consulta, certificado e habilitação (doc 04)
     │   │   ├── nfce.controller.ts       ← [fase 2]
     │   │   ├── nfse.controller.ts       ← [fase 4]
     │   │   └── esquemas.ts              ← [MVP] formatos de entrada e saída (Zod)
