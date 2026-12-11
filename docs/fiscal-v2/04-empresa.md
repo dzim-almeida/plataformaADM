@@ -154,6 +154,8 @@ A mensagem de erro de validação devolve o **nome do campo**, nunca o valor. Is
 
 ### 4.2 Validade do certificado, lida localmente
 
+> **Substituída em 2026-12-11.** A decisão passou a ser: a NotaBig valida o certificado e devolve a validade e o token na resposta do cadastro (`07-pendencias-empresa.md` §0). A leitura local abaixo fica só como **plano B**, não será construída.
+
 A NotaBig não devolve a validade (V22), e a especificação pede que ela esteja na resposta. A alternativa é o sistema ler a data de validade do próprio arquivo A1 no momento do envio:
 
 - lê o `.pfx` na memória, com uma biblioteca de PKCS#12 (candidatas: `node-forge`), com versão fixa;

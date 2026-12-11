@@ -70,6 +70,8 @@
 >
 > **Cadastro de empresa (revisão após ler o exemplo de OpenAPI)**
 >
+> Nosso desenho assume que a NotaBig valida o certificado (arquivo, senha, validade e CNPJ da empresa) e devolve, **na resposta do cadastro**, o token da loja e a validade do certificado. As perguntas P4, P6 e P22 a P29 confirmam isso.
+>
 > **P22. Token na consulta e na atualização da empresa.** `GET` e `PUT /v1/empresas/{id}` usam o token da loja, mas ele só existe depois do cadastro. Podemos usar o token de parceiro nessas duas rotas?
 >
 > **P23. Atualização parcial.** O `PUT` exige os campos obrigatórios da empresa. Podemos enviar só o certificado, ou só o CSC? Se um campo for omitido, o valor que já existe é mantido ou apagado? Existe `PATCH`?
@@ -84,7 +86,9 @@
 >
 > **P28. Emitir sem reenviar o certificado.** Depois de enviado, o certificado fica guardado na NotaBig, de modo que a emissão use só o token da loja? O que acontece com o token quando o certificado é trocado ou vence? Como o token é renovado e revogado?
 >
-> Obrigado. Podemos marcar uma conversa de 30 minutos para as questões P1 a P9 e P22 a P28?
+> **P29. Consultar ou rotacionar o token.** O token da loja aparece só na resposta do cadastro, ou podemos consultá-lo de novo? Existe rotação e revogação? Se a nossa gravação falhar logo após a criação, como recuperamos o token?
+>
+> Obrigado. Podemos marcar uma conversa de 30 minutos para as questões P1 a P9 e P22 a P29?
 
 ---
 
@@ -107,3 +111,4 @@
 | P26 | Define onde o cadastro mora (V29), junto com P5 | Assumimos um ambiente por empresa (D7) |
 | P27 | Define se o cadastro é 1 ou 2 chamadas e a clareza das mensagens (V30) | Validamos o certificado localmente e mostramos nossa mensagem |
 | P28 | Confirma o desenho "enviar o certificado uma vez e emitir só com token" | Sem a resposta, o desenho do token fica em aberto (V23) |
+| P29 | O token pode ser entregue uma única vez (R6 em `07`) | Sem consulta nem rotação, uma falha de gravação deixa a loja sem emitir. Exige gravar o token antes de qualquer outro passo |

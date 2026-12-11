@@ -7,7 +7,30 @@
 | Origem | Análise do OpenAPI de exemplo (`docs/notabig-openapi.exemplo.yaml`, seção Empresas) contra o legado (`fiscal-onboarding.service.ts`, `focus-empresa.mapper.ts`, `fiscal-saude.service.ts`) |
 | Regra | A **spec do cadastro de empresa só é escrita depois** que a coluna "Situação" das seções 1 e 2 estiver sem item `ABERTA` (ou com a decisão de seguir sem a resposta registrada) |
 
-**Convenção:** `V21` a `V24` estão em `04-empresa.md` §7. Aqui entram `V25` a `V30`. As perguntas para a NotaBig estão em `05-perguntas-para-notabig.md` (P22 a P28).
+**Convenção:** `V21` a `V24` estão em `04-empresa.md` §7. Aqui entram `V25` a `V30`. As perguntas para a NotaBig estão em `05-perguntas-para-notabig.md` (P22 a P29).
+
+---
+
+## 0. Status: STANDBY e dependência registrada (2026-12-11)
+
+**O planejamento do cadastro de empresa está em standby** até a equipe da NotaBig responder. Nenhuma spec foi escrita.
+
+**Decisão do usuário:** a NotaBig é a responsável por validar o certificado (arquivo, senha, validade e CNPJ contra a empresa que está sendo cadastrada). A plataforma **confia** nessa validação e **não** lê o `.pfx` localmente (sem `node-forge`, sem leitor de certificado). A D4 está fechada nesse sentido.
+
+**Dependência registrada:** o desenho só funciona se a **resposta do cadastro** (criação da empresa e envio do certificado) trouxer, no mínimo:
+
+| # | Exigência da NotaBig | Pergunta | Situação |
+|---|----------------------|----------|----------|
+| R1 | **Validade do certificado** (data) na resposta | P6 | ABERTA |
+| R2 | Validação do certificado pela NotaBig (senha, arquivo, validade, CNPJ da empresa), com `codigo` estável e `detalhes` no erro | P27 | ABERTA |
+| R3 | **Token da loja** entregue de forma automática, informando em qual resposta ele vem | P4 | ABERTA |
+| R4 | Rotas por id (`GET` e `PUT /v1/empresas/{id}`) aceitam o token de parceiro | P22 | ABERTA |
+| R5 | O certificado fica guardado na NotaBig e a emissão usa só o token. Efeito da troca ou do vencimento do certificado sobre o token é conhecido | P28 | ABERTA |
+| R6 | O token pode ser **consultado de novo ou rotacionado** (ou aparece uma única vez?) | P29 | ABERTA |
+
+**Sem R1 e R3, a ativação de emissão não fecha:** a plataforma não teria a validade para avisar o cliente nem o token para emitir. **Plano B (não construído):** leitor local do `.pfx` com `node-forge@1.4.4` (testado no scratchpad em 2026-12-11 com os formatos antigo e novo de PKCS#12; **não** testado com certificado A1 real).
+
+**Impacto na emissão de notas:** o token da loja é a credencial de toda emissão (ver `02-planejamento-nfe-mvp.md`). Enquanto R3 e R6 estiverem abertas, o adaptador de emissão da NotaBig não pode ser concluído.
 
 ---
 
@@ -32,7 +55,7 @@
 | D1 | "Token de segurança" do critério 4 é o CSC, o token da loja, ou os dois? | Os dois. CSC visível e simples na tela. Token da loja guardado sozinho pela plataforma, sem o cliente mexer | ABERTA |
 | D2 | Escopo: o `06` põe CSC na fase 2 e rota NFS-e na fase 4 | CSC entra nesta spec. Rota NFS-e entra só como campo opcional da porta, sem caso de uso | ABERTA |
 | D3 | Quem cria a empresa | Lojista pelo ERP (`/erp/fiscal/ativacao`, sem mudar) e admin pelo painel, com os mesmos casos de uso | ABERTA |
-| D4 | Validar o certificado localmente antes de enviar (senha, validade, CNPJ do titular) | Sim. Exige `node-forge` com versão fixa: **precisa da sua aprovação para instalar** | ABERTA |
+| D4 | Validar o certificado localmente antes de enviar (senha, validade, CNPJ do titular) | **Fechada (2026-12-11): não.** A NotaBig valida e devolve a validade (ver seção 0). Plano B: leitor local | FECHADA |
 | D5 | Upload no painel: multipart ou base64 em JSON | Base64 em JSON, como o ERP (teto de 200 KB) | ABERTA |
 | D6 | Migração: a Focus não devolve o certificado, então toda loja ativa reenvia | **Pergunta ao time do ERP:** o ERP guarda o `.pfx` e a senha para reenviar sozinho? | ABERTA |
 | D7 | Enquanto a V24 não for respondida | Um ambiente por empresa. Trocar derruba o marcador do CSC (regra atual), com teste | ABERTA |
@@ -55,7 +78,7 @@
 ## 4. Ajustes que vão para o `06-estrutura-consolidada.md` (§3.1)
 
 - [ ] A porta `provedor-de-empresa.ts` ganha `consultarPorId` (4 métodos: buscar por CNPJ, criar, consultar por id, atualizar).
-- [ ] `ler-validade-pfx.ts` também lê o CNPJ do titular (nome sugerido: `ler-certificado-pfx.ts`).
+- [x] `ler-validade-pfx.ts` **sai da árvore** (D4 fechada): a validade vem da resposta da NotaBig. Em troca, `habilitacao.ts` ganha a pendência `TOKEN_DE_EMISSAO_AUSENTE`.
 - [ ] A ficha (`empresa_fiscal_config`) precisa de colunas novas: id da NotaBig, token da loja cifrado, resultado e data da verificação. Exige migração (skill `migration`).
 - [ ] `cadastrar-csc.ts` passa para o MVP se a D2 for aprovada.
 - [ ] Reaproveitar do legado o mapper de campos faltantes (`camposFaltandoParaCriar`) com rótulos de tela.
@@ -66,5 +89,6 @@
 
 - [ ] V25 a V30 enviadas à NotaBig (texto em `05`), ou decisão de seguir com a suposição registrada.
 - [ ] D1 a D7 respondidas.
-- [ ] D4 aprovada, se for usar `node-forge`.
+- [x] D4 fechada: sem `node-forge` (a NotaBig valida o certificado).
+- [ ] R1 a R6 confirmadas pela NotaBig (seção 0).
 - [ ] D6 respondida pelo time do ERP.

@@ -136,7 +136,7 @@ Esta revisão encontrou problemas na árvore anterior. Os três primeiros são c
 Registrados em [`07-pendencias-empresa.md`](./07-pendencias-empresa.md). A árvore da §1 **ainda não** reflete estes itens. Eles só entram nela depois de resolvidos:
 
 - `portas/provedor-de-empresa.ts` com 4 métodos (buscar por CNPJ, criar, consultar por id, atualizar).
-- `infra/certificado/ler-validade-pfx.ts` passa a ler também o CNPJ do titular (nome sugerido: `ler-certificado-pfx.ts`). Depende da aprovação do `node-forge` (D4).
+- `infra/certificado/ler-validade-pfx.ts` **sai da árvore** (D4 fechada em 2026-12-11): a NotaBig valida o certificado e devolve a validade e o token na resposta do cadastro. É uma **dependência registrada** em `07-pendencias-empresa.md` §0 (R1 a R6). O cadastro está em standby.
 - `infra/prisma/empresa-fiscal-prisma.ts` e a ficha ganham colunas novas (id da NotaBig, token da loja cifrado, resultado da verificação): exige migração.
 - `empresa/cadastrar-csc.ts` sobe de `[fase 2]` para `[MVP]` se a D2 for aprovada.
 
