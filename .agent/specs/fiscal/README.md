@@ -1,10 +1,12 @@
 # Specs do Fiscal (`fiscal`) — plataformaADM
 
-Primeira entrega fiscal no sistema novo, pela **NotaBig**: certificado A1, conferência e emissão/consulta de NF-e (modelo 55), sempre em **homologação**, chamadas só pelo admin (`/v2/fiscal/...`). O código nasce em `apps/api/src/modulos/fiscal/`, com a tabela de notas no schema `fiscal` (Prisma). Fase **3 · Fiscal**, em **construção antecipada** (depende de ADR, ver §7, DV-01). Fonte: [`docs/fiscal-v2/09-plano-primeira-entrega-notabig.md`](../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md).
+Primeira entrega fiscal no sistema novo, pela **NotaBig**: certificado A1, conferência e emissão/consulta de NF-e (modelo 55), sempre em **homologação**, chamadas só pelo admin (`/v2/fiscal/...`). O código nasce em `apps/api/src/modulos/fiscal/`, com a tabela de notas no schema `fiscal` (Prisma). Fase **3 · Fiscal**, em **construção antecipada** ([ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12). Fonte: [`docs/fiscal-v2/09-plano-primeira-entrega-notabig.md`](../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md).
 
 > **Revisão 1 (2026-12-12) — série escrita de uma vez (pedido do usuário):** as 4 specs foram escritas juntas, para revisão no fim, em vez de uma aprovada por vez (skill `spec` §2.5), como no backup. Todas em **Backlog**. Nenhuma foi ativada.
 >
 > **Proposta não aplicada (aguarda o usuário):** separar a base Prisma da FIS-01 (ver a nota no topo da [FIS-01](./SPEC-01-BASE-FISCAL.md) e a DV-02). A divisão em 4 specs do `09` §1.5 foi mantida.
+>
+> **Revisão 2 (2026-12-12) — pré-requisitos cumpridos (usuário):** ADR-001 do fiscal aceita e dependência Prisma 7.8.0 aprovada. A DV-02 perde o motivo principal (a espera pela aprovação).
 
 ## 1. Mapa das specs
 
@@ -22,8 +24,8 @@ Primeira entrega fiscal no sistema novo, pela **NotaBig**: certificado A1, confe
 ```mermaid
 graph TD
     PLAT1[Plataforma PLAT-01..07 · concluídas] --> S01
-    ADR([ADR de exceção de fase · pendente]) --> S01
-    PRISMA([Aprovação da dependência Prisma · pendente]) --> S01P
+    ADR([ADR-001 do fiscal · aceita]) --> S01
+    PRISMA([Dependência Prisma 7.8.0 · aprovada]) --> S01P
     S01[01 · Base: config, cliente NotaBig, erros, /eu] --> S02[02 · Certificado]
     S01 --> S03[03 · Conferência]
     S01P[01 · parte Prisma] --> S04
@@ -112,7 +114,7 @@ Nenhuma nesta série. O admin usa as rotas pela API ou por teste.
 - Pendências e recomendações usadas como premissa: [`10-pendencias-e-divergencias-notabig.md`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §5
 - Contexto: [`06-estrutura-consolidada.md`](../../../docs/fiscal-v2/06-estrutura-consolidada.md), [`08-emissao-nfe.md`](../../../docs/fiscal-v2/08-emissao-nfe.md) (E1 a E6). Os documentos `05` e `07` estão superados
 - Visão do módulo: [`docs/fiscal/README.md`](../../docs/fiscal/README.md)
-- Exceção de fase: [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) (Proposta)
+- Exceção de fase: [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) (aceita em 2026-12-12)
 - Plano de Refatoração: [`docs/_arquitetura/README.md`](../../docs/_arquitetura/README.md); fase atual em [`SUMMARY.md`](../../docs/_arquitetura/SUMMARY.md)
 - Base Prisma compartilhada: [backup SPEC-09](../backup/SPEC-09-SCHEMA-PROPRIO-BACKUP.md)
 
@@ -122,8 +124,8 @@ Encontradas ao escrever as specs, em 2026-12-12. **Nenhuma foi corrigida em sil�
 
 | # | O quê | Fonte | Como as specs tratam | Situação |
 |---|-------|-------|----------------------|----------|
-| DV-01 | O fiscal é a fase 3; a fase 1 está em construção e a fase 2 nem começou. A regra `strangler-migration` §1 exige **ADR** para pular fase (a V1, "a escrever" no `08` PE9) | Regra × `09` | Pré-requisito P-1 da FIS-01; nenhuma spec pode ser ativada sem a ADR. Escrita em 2026-12-12: [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) (Proposta) | **Decisão do usuário** (aprovar o texto) |
-| DV-02 | A base Prisma na FIS-01 faz a FIS-02 e a FIS-03 esperarem a aprovação da dependência sem precisar de banco, com a janela de teste fechando em 2026-12-19 | `09` §1.5 | Proposta de divisão registrada (não aplicada); ordem interna da FIS-01 §6.0 | **Decisão do usuário** |
+| DV-01 | O fiscal é a fase 3; a fase 1 está em construção e a fase 2 nem começou. A regra `strangler-migration` §1 exige **ADR** para pular fase (a V1, "a escrever" no `08` PE9) | Regra × `09` | Pré-requisito P-1 da FIS-01; nenhuma spec pode ser ativada sem a ADR. Escrita em 2026-12-12: [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) (**aceita em 2026-12-12**) | Resolvido |
+| DV-02 | A base Prisma na FIS-01 faz a FIS-02 e a FIS-03 esperarem a aprovação da dependência sem precisar de banco, com a janela de teste fechando em 2026-12-19 | `09` §1.5 | Proposta de divisão registrada (não aplicada); ordem interna da FIS-01 §6.0. Com o Prisma aprovado em 2026-12-12, a divisão deixa de ser necessária | **Decisão do usuário** (recomendação agora: manter as 4 specs do `09`) |
 | DV-03 | "Regra de ouro": campos da NotaBig (`snake_case`) dentro de `data`; a regra `api-contract` §4 pede `camelCase` em PT-BR | `09` §1.1 × regra | Specs seguem o `09`; nota de revisão na regra se aprovado (FIS-01 §8) | **Decisão do usuário** |
 | DV-04 | `detalhes` como **objeto** nos 422 da conferência e da Sefaz; a `api-contract` §5 prevê lista de campos | `09` §4.5 e §5.1 × regra | Specs seguem o `09` (FIS-03 §4.3, FIS-04 §4.3) | **Decisão do usuário** |
 | DV-05 | `POST /v2/fiscal/nfe` responde 200/202 (repasse); a `api-contract` §3 pede 201 ao criar | `09` §4.3 × regra | FIS-04 D-7 | **Decisão do usuário** |

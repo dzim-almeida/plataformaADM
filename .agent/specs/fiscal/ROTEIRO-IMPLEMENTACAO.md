@@ -6,8 +6,8 @@
 
 | # | Portão | Quem | Bloqueia |
 |---|--------|------|----------|
-| 0.1 | **ADR de exceção de fase** do fiscal: [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), escrita em 2026-12-12 no padrão da [ADR-001 do backup](../../docs/backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md) (Proposta) | **Usuário aprova** o texto | Todas as specs |
-| 0.2 | **Aprovação da dependência Prisma** (`prisma`, `@prisma/client`, `@prisma/adapter-pg` 7.8.0, com `npx -y npm@11.21.2 install`) | Usuário | Parte Prisma da FIS-01 e a FIS-04 |
+| 0.1 | **ADR de exceção de fase** do fiscal: [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), escrita em 2026-12-12 no padrão da [ADR-001 do backup](../../docs/backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md) | **Aceita em 2026-12-12** | — |
+| 0.2 | **Dependência Prisma** (`prisma`, `@prisma/client`, `@prisma/adapter-pg` 7.8.0, publicados em 2026-04-22; instalar com `npx -y npm@11.21.2 install`) | **Aprovada em 2026-12-12** (instalação no passo 4) | — |
 | 0.3 | Respostas às decisões pendentes da §5 (pelo menos as marcadas "antes de") | Usuário | A spec indicada em cada uma |
 | 0.4 | Pedidos à NotaBig: **N3** (`certificados:gerir` no token de teste), **N10** (renovar o teste e um `.pfx` novo de teste), prefixo de `ref` (P20) e CNPJ alfanumérico (DV-23) | Usuário (canal oficial da NotaBig) | Teste real da FIS-02; teste real em geral depois de 19/12 |
 
@@ -36,7 +36,7 @@
 ### 2.1. Prazo: janela de teste da NotaBig
 
 - O acesso de teste da NotaBig vale **só até 2026-12-19** (`10` §1.1 item 6 e §6). Hoje (2026-12-12) restam **7 dias**.
-- Para caber: portão 0.1 e a FIS-01 sem Prisma nos primeiros dias; `/eu` real logo em seguida (confirma token e chave); FIS-03 e FIS-02 em paralelo; FIS-04 só se a aprovação do Prisma (0.2) sair cedo.
+- Para caber: a FIS-01 nos primeiros dias (portões 0.1 e 0.2 já cumpridos em 2026-12-12); `/eu` real logo em seguida (confirma token e chave); FIS-03 e FIS-02 em paralelo; FIS-04 em seguida.
 - **Se não couber:** pedir a renovação (N10) **antes** de 19/12. Depois dessa data, tudo continua testável **sem rede** (portas em memória e servidor HTTP falso), mas os critérios "teste real em homologação" das specs ficam "não verificados" até a renovação.
 
 ## 3. Verificação final ponta a ponta (skill `verify`)
@@ -67,9 +67,9 @@ Ambiente local: PostgreSQL descartável, `apps/api` com as variáveis da NotaBig
 
 | # | Decisão | Recomendação | Antes de |
 |---|---------|--------------|----------|
-| 1 | Aprovar a [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) (DV-01) | Aprovar: construir agora; ligar o ERP só na ordem das fases | Ativar a FIS-01 |
-| 2 | Aprovar o Prisma 7.8.0 no `apps/api` (P-2) | Aprovar (mesma versão do legado) | Passo 4 |
-| 3 | Dividir a FIS-01 (DV-02) | Separar a base Prisma | Ativar a FIS-01 |
+| 1 | ~~Aprovar a [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) (DV-01)~~ | **Aceita em 2026-12-12** | — |
+| 2 | ~~Aprovar o Prisma 7.8.0 no `apps/api` (P-2)~~ | **Aprovado em 2026-12-12** | — |
+| 3 | Dividir a FIS-01 (DV-02) | Com o Prisma aprovado, **manter as 4 specs** do `09` | Ativar a FIS-01 |
 | 4 | Regra de ouro (`snake_case` em `data`), `detalhes` em objeto e 200/202 (DV-03, 04, 05) | Aceitar e registrar nota de revisão na `api-contract` | Ativar a FIS-01 |
 | 5 | Onde fica a `_prisma_migrations` do `apps/api` (DV-16) | Schema `api_migracoes` | Passo 4 |
 | 6 | Unicidade do número da nota no banco (DV-11) | Sem unicidade agora; decidir com a U2 | Passo 5 |

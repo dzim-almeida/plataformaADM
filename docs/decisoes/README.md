@@ -30,7 +30,7 @@ O Plano de Refatoração (§7) pede um lugar onde ficam as decisões do projeto.
 
 | ADR | Decisão | Status |
 |-----|---------|--------|
-| [ADR-001](../../.agent/docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) | O código é construído antes das fases 1 e 2 prontas (só `/v2` de admin, em homologação); ligar o ERP espera a ordem | Proposta (2026-12-12) |
+| [ADR-001](../../.agent/docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) | O código é construído antes das fases 1 e 2 prontas (só `/v2` de admin, em homologação); ligar o ERP espera a ordem | Aceita (2026-12-12) |
 
 ### Outros módulos
 

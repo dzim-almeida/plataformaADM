@@ -1,6 +1,6 @@
 # ADR-001 — O fiscal é construído antes das fases 1 e 2 ficarem prontas; ligar o ERP continua esperando a ordem
 
-- **Status:** Proposta (2026-12-12). A decisão de fundo já foi aceita pelo usuário em 2026-12-11 (decisão E5 do [`08-emissao-nfe.md`](../../../../docs/fiscal-v2/08-emissao-nfe.md) §1, que aceitou a recomendação 1 do [`02-planejamento-nfe-mvp.md`](../../../../docs/fiscal-v2/02-planejamento-nfe-mvp.md) §5: "manter o fiscal na fase 3 com ADR de exceção"). Falta o usuário aprovar **este texto**, com o escopo e os limites abaixo.
+- **Status:** Aceita em 2026-12-12 (texto aprovado pelo usuário; a decisão de fundo já tinha sido aceita em 2026-12-11, decisão E5 do [`08-emissao-nfe.md`](../../../../docs/fiscal-v2/08-emissao-nfe.md) §1, que aceitou a recomendação 1 do [`02-planejamento-nfe-mvp.md`](../../../../docs/fiscal-v2/02-planejamento-nfe-mvp.md) §5)
 - **Módulos afetados:** `fiscal`, `plataforma` (base Prisma, configuração, CI e deploy); indiretamente `backup` (divide a base Prisma) e `legado-erp` (nada muda agora)
 
 ## 1. Contexto
@@ -36,7 +36,7 @@ Por que esperar a ordem deixou de servir para o fiscal:
    - **remover o fiscal do legado**.
 3. Liberar a **produção** (`ambiente: 1`, mesmo só para o admin) **não** é coberto por esta ADR: exige decisão do usuário, a ADR de troca de provedor (V2) e o caminho de rede até a NotaBig de produção (U3, N4 do `10`).
 4. A **fase 2 (`comunicacao`) continua sendo a próxima da migração.** Esta ADR não muda a ordem das fases; ela só permite adiantar a **construção** do fiscal.
-5. `SUMMARY.md` da arquitetura passa a mostrar a fase 3 como "Em construção antecipada (ADR-001 do fiscal)" quando a primeira spec do fiscal for ativada.
+5. `SUMMARY.md` da arquitetura mostra a fase 3 como "construção antecipada aprovada" desde a aceitação desta ADR, e como "em construção" quando a primeira spec do fiscal for ativada.
 
 ## 3. Alternativas consideradas
 
@@ -54,11 +54,11 @@ Por que esperar a ordem deixou de servir para o fiscal:
   - O deploy do `api-nova` passa a levar o `FiscalModule` e, a partir da FIS-04, a **primeira migração do `apps/api`**, que cria o schema `fiscal` e uma tabela vazia **no banco de produção** compartilhado. É permitido pela regra §2.5 (o sistema novo cria tabelas só nos schemas dele) e exige o backup do banco antes do deploy (skill `migration` §4.5). Sem as variáveis da NotaBig no `.env` de produção, as rotas respondem 503 `NOTABIG_NAO_CONFIGURADA`: nada emite em produção.
   - A base Prisma do `apps/api` nasce no fiscal (decisão E6), antes da backup SPEC-09. A coordenação está na [FIS-01](../../../specs/fiscal/SPEC-01-BASE-FISCAL.md) §6.10.1.
   - Se a fase 0, 1 ou 2 mudar alguma decisão da plataforma (formato de erro, guard, logs, Prisma), o fiscal precisa de revisão antes de ligar o ERP, como o backup.
-- **Efeitos em outros módulos, regras e docs** (propostas para o usuário aprovar junto com esta ADR; nada aplicado ainda):
+- **Efeitos em outros módulos, regras e docs** (aplicados em 2026-12-12, com a aceitação):
   - Regra [`strangler-migration`](../../../rules/strangler-migration.md) §1: acrescentar, abaixo da exceção da fase 1, "**Exceção aprovada (fase 3):** o código do `fiscal` pode ser construído antes das fases 1 e 2 prontas, só com rotas `/v2` de admin em homologação; ligar o ERP e virar rotas continua seguindo a ordem (ADR-001 do fiscal).", com o link `../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md`
-  - [`SUMMARY.md`](../../_arquitetura/SUMMARY.md): linha da fase 3 como no item 5 da decisão, ao ativar a FIS-01.
-  - [`docs/decisoes/README.md`](../../../../docs/decisoes/README.md): linha do fiscal no índice (feita junto com esta ADR, com status "Proposta").
-  - Specs do fiscal: o pré-requisito P-1 da FIS-01 §2.1 passa a apontar para esta ADR; quando ela for aceita, a FIS-01 pode ser ativada (os outros pré-requisitos continuam valendo).
+  - [`SUMMARY.md`](../../_arquitetura/SUMMARY.md): linha da fase 3 atualizada como no item 5 da decisão.
+  - [`docs/decisoes/README.md`](../../../../docs/decisoes/README.md): linha do fiscal no índice (status "Aceita").
+  - Specs do fiscal: o pré-requisito P-1 da FIS-01 §2.1 aponta para esta ADR e está cumprido. A dependência Prisma (P-2) também foi aprovada no mesmo dia.
   - Nenhum outro módulo muda de código. O `backup` só divide a base Prisma.
 
 ## 5. Como reverter

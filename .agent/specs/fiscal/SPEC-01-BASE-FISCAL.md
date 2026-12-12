@@ -4,12 +4,14 @@
 |--------------|-------|
 | Status       | Backlog |
 | Lugar        | Sistema novo (`apps/api`): `prisma/`, `src/plataforma/config/`, `src/plataforma/banco/`, `src/modulos/fiscal/` |
-| Fase         | 3 · Fiscal, **construção antecipada** (ver pré-requisito P-1: depende de ADR de exceção de fase, ainda não escrita) |
-| Dependências | Plataforma PLAT-01 a PLAT-07 (concluídas); **aprovação da dependência Prisma** (P-2); ADR de exceção de fase (P-1) |
+| Fase         | 3 · Fiscal, **construção antecipada** ([ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12) |
+| Dependências | Plataforma PLAT-01 a PLAT-07 (concluídas); ADR de exceção de fase (P-1, aceita em 2026-12-12); dependência Prisma (P-2, aprovada em 2026-12-12) |
 | Bloqueia     | FIS-02, FIS-03, FIS-04 |
 | Referência   | Plano [`09`](../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.3, §1.4 (E6, D4), §1.5 (Spec A), §2, §4.4 e §5.3 (F0); [`08`](../../../docs/fiscal-v2/08-emissao-nfe.md) §8 (PE1, PE14); [`10`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §5 (U4, U5, U7) e §4 (N2, N6); [backup SPEC-09](../backup/SPEC-09-SCHEMA-PROPRIO-BACKUP.md); regras [`backend-architecture`](../../rules/backend-architecture.md), [`api-contract`](../../rules/api-contract.md); skill [`migration`](../../skills/migration/SKILL.md) |
 
 > **Nota de revisão 0 (2026-12-12) — proposta de divisão, NÃO aplicada (aguarda o usuário):** o plano `09` §1.5 junta nesta spec a base Prisma e o cliente da NotaBig. Só a FIS-04 usa banco. Como a base Prisma espera a **aprovação de dependência** (P-2) e a janela de teste da NotaBig fecha em **2026-12-19**, manter as duas coisas juntas faz a FIS-02 e a FIS-03 (que não usam banco) esperarem a aprovação sem precisar. **Proposta:** a parte "Base Prisma" (§6.10 e critérios 13 a 17) sai desta spec e vira uma spec própria (ou entra no começo da FIS-04). Enquanto o usuário não decidir, a divisão do plano vale; a implementação pode seguir a **ordem interna** da §6.0 (NotaBig primeiro, Prisma por último), que já deixa a FIS-02 e a FIS-03 andarem.
+
+> **Revisão 1 (2026-12-12) — pré-requisitos cumpridos (usuário):** a ADR-001 do fiscal (P-1) foi aceita e a dependência Prisma 7.8.0 (P-2) foi aprovada. Com isso a proposta de divisão da Nota 0 perde o motivo principal (a espera pela aprovação); ela continua registrada, mas a ordem do `09` pode ser seguida sem partir a spec.
 
 ## 1. Objetivo
 
@@ -48,8 +50,8 @@ Criar o esqueleto do módulo `fiscal` no sistema novo e tudo o que as specs segu
 
 | # | Pré-requisito | Situação em 2026-12-12 | Por quê |
 |---|---------------|------------------------|---------|
-| P-1 | **ADR de exceção de fase** do fiscal (V1 do `02`, decidida na E5 do `08`): [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) | Escrita em 2026-12-12, **Proposta** (aguarda aprovação do texto) | A regra [`strangler-migration`](../../rules/strangler-migration.md) §1 diz que a fase 3 só começa com a fase 2 pronta. Hoje a fase 1 está em construção e a fase 2 nem começou ([`SUMMARY.md`](../../docs/_arquitetura/SUMMARY.md)). O backup resolveu o mesmo caso com a [ADR-001 do backup](../../docs/backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md) |
-| P-2 | **Aprovação da dependência Prisma** no `apps/api`: `prisma`, `@prisma/client` e `@prisma/adapter-pg`, versão fixa **7.8.0** (a mesma do `package-lock.json` da raiz), instalada com `npx -y npm@11.21.2 install ...` (o npm 10 quebra, ver `CLAUDE.md`) | Pendente | `AGENT.md` §6.2: dependência nova só com confirmação, versão fixa e publicada há 2 semanas ou mais. Conferir a data com `npm view prisma@7.8.0 time` na hora de instalar |
+| P-1 | **ADR de exceção de fase** do fiscal (V1 do `02`, decidida na E5 do `08`): [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) | **Cumprido:** aceita em 2026-12-12 | A regra [`strangler-migration`](../../rules/strangler-migration.md) §1 diz que a fase 3 só começa com a fase 2 pronta. Hoje a fase 1 está em construção e a fase 2 nem começou ([`SUMMARY.md`](../../docs/_arquitetura/SUMMARY.md)). O backup resolveu o mesmo caso com a [ADR-001 do backup](../../docs/backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md) |
+| P-2 | **Aprovação da dependência Prisma** no `apps/api`: `prisma`, `@prisma/client` e `@prisma/adapter-pg`, versão fixa **7.8.0** (a mesma do `package-lock.json` da raiz), instalada com `npx -y npm@11.21.2 install ...` (o npm 10 quebra, ver `CLAUDE.md`) | **Aprovada pelo usuário em 2026-12-12.** Os três pacotes 7.8.0 foram publicados em 2026-04-22 (conferido com `npm view <pacote>@7.8.0 time`). Ainda **não instalada**: a instalação acontece ao implementar o passo 5 da §6.0 | `AGENT.md` §6.2: dependência nova só com confirmação, versão fixa e publicada há 2 semanas ou mais |
 | P-3 | **Coordenação com a [backup SPEC-09](../backup/SPEC-09-SCHEMA-PROPRIO-BACKUP.md)**, que também cria a base Prisma | Combinada aqui (§6.10.1) | Uma base só. Quem for implementado primeiro **cria**; o outro **reaproveita** |
 | P-4 | ADR de **troca de provedor** (Focus → NotaBig, V2 do `02`, `08` PE9) | Pendente | Não bloqueia o código desta spec (rotas novas, só admin, só homologação), mas é exigida antes de a ponte do ERP usar a NotaBig |
 
