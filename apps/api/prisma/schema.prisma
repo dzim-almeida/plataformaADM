@@ -1,0 +1,20 @@
+// ============================================================================
+// Schema do Prisma do SISTEMA NOVO (apps/api) — fiscal FIS-01 §6.10.2.
+//
+// Só os schemas NOVOS, um por módulo (regra backend-architecture §4). Nunca um
+// model do "public" (que é do legado). A URL do banco fica no prisma.config.ts.
+// ============================================================================
+
+generator client {
+  provider            = "prisma-client"                  // gerador novo do Prisma 7 (gera arquivos .ts)
+  output              = "../src/plataforma/banco/gerado" // fora do node_modules: não colide com o client do legado
+  moduleFormat        = "cjs"                            // o apps/api compila para CommonJS
+  importFileExtension = "js"                             // imports com ".js": o tsc do apps/api não aceita ".ts"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["fiscal"] // a backup SPEC-09 acrescenta "backup" aqui
+}
+
+// Sem model nesta spec: a tabela "nota" nasce na FIS-04.

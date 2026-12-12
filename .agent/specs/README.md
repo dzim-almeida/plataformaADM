@@ -37,7 +37,7 @@ Cada módulo ganha uma pasta e uma linha nesta tabela **na primeira spec dele** 
 |--------|--------|------------|
 | `plataforma` | [`plataforma/README.md`](./plataforma/README.md) | Fase 0, 11 specs em 2 blocos (esqueleto; Portão A e produção). Escritas em 2026-12-01, aguardando revisão do usuário |
 | `backup` | [`backup/README.md`](./backup/README.md) | Fase 1, 9 specs (contrato → domínio → infra e `/v2` → tarefas → `legado-erp` → chave no legado → virada → remoção → schema próprio). Escritas em 2026-12-01, aguardando revisão do usuário |
-| `fiscal` | [`fiscal/README.md`](./fiscal/README.md) | Fase 3 (construção antecipada, depende de ADR), 4 specs da primeira entrega na NotaBig (base e `/eu` → certificado → conferência → emissão e consulta). Escritas em 2026-12-12, aguardando revisão do usuário |
+| `fiscal` | [`fiscal/README.md`](./fiscal/README.md) | Fase 3 (construção antecipada, depende de ADR), 4 specs da primeira entrega na NotaBig (base e `/eu` → certificado → conferência → emissão e consulta). Escritas e aprovadas em 2026-12-12; implementação em andamento (FIS-01 concluída em 2026-12-12) |
 
 ## Contrato
 

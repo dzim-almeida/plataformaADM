@@ -2,18 +2,32 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-12) |
 | Lugar        | Sistema novo (`apps/api`): `prisma/`, `src/plataforma/config/`, `src/plataforma/banco/`, `src/modulos/fiscal/` |
-| Fase         | 3 · Fiscal, **construção antecipada** ([ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12) |
+| Fase         | 3 · Fiscal, **construção antecipada** ([ADR-001 do fiscal](../../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12) |
 | Dependências | Plataforma PLAT-01 a PLAT-07 (concluídas); ADR de exceção de fase (P-1, aceita em 2026-12-12); dependência Prisma (P-2, aprovada em 2026-12-12) |
 | Bloqueia     | FIS-02, FIS-03, FIS-04 |
-| Referência   | Plano [`09`](../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.3, §1.4 (E6, D4), §1.5 (Spec A), §2, §4.4 e §5.3 (F0); [`08`](../../../docs/fiscal-v2/08-emissao-nfe.md) §8 (PE1, PE14); [`10`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §5 (U4, U5, U7) e §4 (N2, N6); [backup SPEC-09](../backup/SPEC-09-SCHEMA-PROPRIO-BACKUP.md); regras [`backend-architecture`](../../rules/backend-architecture.md), [`api-contract`](../../rules/api-contract.md); skill [`migration`](../../skills/migration/SKILL.md) |
+| Referência   | Plano [`09`](../../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.3, §1.4 (E6, D4), §1.5 (Spec A), §2, §4.4 e §5.3 (F0); [`08`](../../../../docs/fiscal-v2/08-emissao-nfe.md) §8 (PE1, PE14); [`10`](../../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §5 (U4, U5, U7) e §4 (N2, N6); [backup SPEC-09](../../backup/SPEC-09-SCHEMA-PROPRIO-BACKUP.md); regras [`backend-architecture`](../../../rules/backend-architecture.md), [`api-contract`](../../../rules/api-contract.md); skill [`migration`](../../../skills/migration/SKILL.md) |
 
 > **Nota de revisão 0 (2026-12-12) — proposta de divisão:** o plano `09` §1.5 junta nesta spec a base Prisma e o cliente da NotaBig. A proposta era separar a base Prisma para a FIS-02 e a FIS-03 não esperarem a aprovação da dependência. **Decidido em 2026-12-12 (usuário, Revisão 2): não dividir.** A ordem interna da §6.0 continua valendo.
 >
 > **Revisão 1 (2026-12-12) — pré-requisitos cumpridos (usuário):** a ADR-001 do fiscal (P-1) foi aceita e a dependência Prisma 7.8.0 (P-2) foi aprovada.
 >
-> **Revisão 2 (2026-12-12) — formato da `api-contract` e recomendações aceitas (usuário):** a "regra de ouro" do `09` §1.1 (repassar os nomes da NotaBig dentro de `data`) foi **substituída** pelo formato da regra [`api-contract`](../../rules/api-contract.md): campos em `camelCase` e PT-BR, campo opcional ausente como `null`, e `detalhes` como `null` ou a lista de campos do 422. A tradução dos nomes da NotaBig mora **só** em `infra/notabig/` (§6.6). Também foram aceitas as recomendações D-3 (tempo máximo 30000 ms), D-7 (tabela de migrações no schema `api_migracoes`) e os arquivos novos fora da árvore do `09` (DV-33).
+> **Revisão 2 (2026-12-12) — formato da `api-contract` e recomendações aceitas (usuário):** a "regra de ouro" do `09` §1.1 (repassar os nomes da NotaBig dentro de `data`) foi **substituída** pelo formato da regra [`api-contract`](../../../rules/api-contract.md): campos em `camelCase` e PT-BR, campo opcional ausente como `null`, e `detalhes` como `null` ou a lista de campos do 422. A tradução dos nomes da NotaBig mora **só** em `infra/notabig/` (§6.6). Também foram aceitas as recomendações D-3 (tempo máximo 30000 ms), D-7 (tabela de migrações no schema `api_migracoes`) e os arquivos novos fora da árvore do `09` (DV-33).
+
+> **Revisão 3 (2026-12-12) — ajustes da implementação (nenhum muda o escopo; registrados aqui em vez de edição silenciosa):**
+> - **Ordem:** implementada inteira de uma vez (passos 1 a 5 da §6.0), na ordem alternativa do roteiro (Revisão 1 do [ROTEIRO](../ROTEIRO-IMPLEMENTACAO.md)).
+> - **DV-35 — critério 14 (403 para quem não é admin):** o guard de admin do `/v2` só confere o token HS256 do painel; ele **não** confere papel (`role`): a PLAT-04 deixou `@Roles` fora do escopo. Qualquer token válido do painel passa nas rotas `@RotaDoAdmin()` (as do backup também). Mudar isso é alteração em `plataforma/seguranca`, fora desta spec: **não foi feita** e fica como decisão do usuário. O teste de rota confere os 401 (sem token, token de outro segredo, token do ERP); o 403 ficou **não verificado**.
+> - **`schema.prisma`:** o gerador ganhou `importFileExtension = "js"`. O teste descartável (roteiro §2, passo 4) mostrou que o `prisma-client` gera imports terminados em `.ts`, que o `tsc` do `apps/api` (nodenext, emitindo JavaScript) recusa.
+> - **`prisma.config.ts`:** sem `DATABASE_URL` (ex.: `prisma generate` no CI) o arquivo não declara `datasource`: gerar o client não precisa de banco, e `new URL(undefined)` quebraria. O teste descartável confirmou: a variável exportada vence o `.env`; com `?schema=api_migracoes`, a `_prisma_migrations` do `apps/api` fica nesse schema e a do `public` não é tocada; `migrate deploy` sem nenhuma migração cria só o `api_migracoes._prisma_migrations`.
+> - **Configuração (§6.1):** o trecho `z.string().optional().or(z.literal('')...)` deixava o texto vazio passar como `''` (o primeiro ramo já aceita). Implementado com o vazio conferido **primeiro** (`textoOpcional`), que é o comportamento que a spec descreve.
+> - **Id da requisição nos logs (§6.4.2 e §6.11):** para a linha de log registrar os **dois** ids (o da plataforma e o enviado à NotaBig), o `Contexto` (§6.7) e o `PedidoParaANotabig` (§6.4.1) ganharam o campo `requisicaoId` (o id original da plataforma, ou `null`). A função `contextoDaRequisicao(req)`, que os controllers usam, fica em `http/id-da-requisicao.ts`.
+> - **Desfecho na linha de log:** `SUCESSO` (2xx), `RECUSADO` (4xx; o status vai na mesma linha) ou `INCERTO`. Importar o `mapper-erros` no cliente criaria um ciclo de import (o mapper usa o tipo da resposta do cliente).
+> - **Regra `prisma-so-na-infra` (§6.10.5):** vale para o código de **produção**: `from.pathNot` ganhou `'/testes/'`, porque os testes de contrato do `legado-erp` sobem o Prisma **do legado** para rodar o servidor antigo. E o client gerado (`src/plataforma/banco/gerado/`) entrou no `doNotFollow` (como o `node_modules`): ele tem ciclos de import internos que o `no-circular` acusaria. Quem importa o gerado continua conferido (critério 18 conferido com um arquivo temporário em `aplicacao/`, apagado em seguida).
+> - **Banco descartável (§6.10.4):** o `migrate deploy` do `apps/api` recebe só a `DATABASE_URL` do banco descartável; o `SHADOW_DATABASE_URL` de quem roda é **retirado** do ambiente (o deploy não usa, e um shadow apontado para o banco errado seria apagado pelo Prisma).
+> - **`infra/deploy.sh`:** antes do `prisma:migrar`, confere que o `apps/api/.env` tem a linha `DATABASE_URL=` (só a presença, nunca o valor) e cancela com mensagem clara. O `api-nova` já lê esse arquivo.
+> - **`plataforma/banco/prisma.ts`:** `ClienteDoPrisma` estende o `PrismaClient` gerado (provider `ClienteDoPrisma` no `BancoModule`, global).
+> - **Fora da lista (arquivos de apoio de teste):** `modulos/fiscal/testes/apoio/notabig-falsa.ts` (a NotaBig falsa em `node:http`), `testes/apoio/log-capturado.ts` (logger que guarda as linhas) e `testes/em-memoria/portas-em-memoria.ts` (relógio parado, opções e `ConsultaDoToken` em memória). O `.gitignore` ficou em `apps/api/.gitignore` (novo).
 
 ## 1. Objetivo
 
@@ -39,11 +53,11 @@ Criar o esqueleto do módulo `fiscal` no sistema novo e tudo o que as specs segu
 
 | Item | Onde |
 |------|------|
-| Enviar e conferir certificado | [FIS-02](./SPEC-02-CERTIFICADO-FISCAL.md) |
-| Conferência da nota | [FIS-03](./SPEC-03-CONFERENCIA-FISCAL.md) |
-| Tabela `fiscal.nota`, emissão e consulta | [FIS-04](./SPEC-04-EMISSAO-CONSULTA-FISCAL.md) |
+| Enviar e conferir certificado | [FIS-02](../SPEC-02-CERTIFICADO-FISCAL.md) |
+| Conferência da nota | [FIS-03](../SPEC-03-CONFERENCIA-FISCAL.md) |
+| Tabela `fiscal.nota`, emissão e consulta | [FIS-04](../SPEC-04-EMISSAO-CONSULTA-FISCAL.md) |
 | Tela do painel para estas rotas | Fora da série (sem spec do painel nesta entrega; o admin chama pela API ou por teste) |
-| Rotação automática do token de 90 dias | Pendência N2 do [`10`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §4 (não há rota no OpenAPI) |
+| Rotação automática do token de 90 dias | Pendência N2 do [`10`](../../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §4 (não há rota no OpenAPI) |
 | `/saude` e "lista de problemas traduzidos" do diagnóstico | Descartados pelo usuário em 2026-12-12 (`10` §5, ajuste da U4) |
 | Ponte `legado-erp` (`/erp/fiscal/*`), cota, franquia, licença | `09` §6 (plano futuro) |
 | Mover tabelas fiscais do `public` | Não migram agora (`08` PE14 item 4) |
@@ -53,9 +67,9 @@ Criar o esqueleto do módulo `fiscal` no sistema novo e tudo o que as specs segu
 
 | # | Pré-requisito | Situação em 2026-12-12 | Por quê |
 |---|---------------|------------------------|---------|
-| P-1 | **ADR de exceção de fase** do fiscal (V1 do `02`, decidida na E5 do `08`): [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) | **Cumprido:** aceita em 2026-12-12 | A regra [`strangler-migration`](../../rules/strangler-migration.md) §1 diz que a fase 3 só começa com a fase 2 pronta; a exceção está registrada na própria regra |
+| P-1 | **ADR de exceção de fase** do fiscal (V1 do `02`, decidida na E5 do `08`): [ADR-001 do fiscal](../../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) | **Cumprido:** aceita em 2026-12-12 | A regra [`strangler-migration`](../../../rules/strangler-migration.md) §1 diz que a fase 3 só começa com a fase 2 pronta; a exceção está registrada na própria regra |
 | P-2 | **Dependência Prisma** no `apps/api`: `prisma`, `@prisma/client` e `@prisma/adapter-pg`, versão fixa **7.8.0** (a mesma do `package-lock.json` da raiz), instalada com `npx -y npm@11.21.2 install` (o npm 10 quebra, ver `CLAUDE.md`) | **Aprovada pelo usuário em 2026-12-12.** Os três pacotes 7.8.0 foram publicados em 2026-04-22 (conferido com `npm view <pacote>@7.8.0 time`). Ainda **não instalada**: a instalação acontece ao implementar o passo 5 da §6.0 | `AGENT.md` §6.2: dependência nova só com confirmação, versão fixa e publicada há 2 semanas ou mais |
-| P-3 | **Coordenação com a [backup SPEC-09](../backup/SPEC-09-SCHEMA-PROPRIO-BACKUP.md)**, que também cria a base Prisma | Combinada aqui (§6.10.1) | Uma base só. Quem for implementado primeiro **cria**; o outro **reaproveita** |
+| P-3 | **Coordenação com a [backup SPEC-09](../../backup/SPEC-09-SCHEMA-PROPRIO-BACKUP.md)**, que também cria a base Prisma | Combinada aqui (§6.10.1) | Uma base só. Quem for implementado primeiro **cria**; o outro **reaproveita** |
 | P-4 | ADR de **troca de provedor** (Focus → NotaBig, V2 do `02`, `08` PE9) | Pendente | Não bloqueia o código desta spec (rotas novas, só admin, só homologação), mas é exigida antes de a ponte do ERP usar a NotaBig |
 
 ## 3. Arquivos afetados
@@ -97,7 +111,7 @@ Criar o esqueleto do módulo `fiscal` no sistema novo e tudo o que as specs segu
 | `infra/deploy.sh` | alterar | `npm run prisma:migrar --workspace=apps/api` depois do `npm run db:migrar` |
 | `CLAUDE.md` | alterar | Comandos do Prisma do `apps/api` e a armadilha da tabela de migrações (`08` PE14 item 5) |
 
-> Os arquivos de `.github/`, `infra/`, `plataforma/`, `CLAUDE.md` e `.dependency-cruiser.cjs` estão **fora do módulo**. Eles foram listados aqui de propósito (nenhuma alteração fora desta lista sem perguntar, `AGENT.md` §7). O `09` §2 cita só `plataforma/config`, `.env.example`, `app.module.ts`, `openapi.json` e `package.json`: os demais são **lacuna do plano** (divergência DV-15 no [README](./README.md#7-divergências-e-lacunas-encontradas)).
+> Os arquivos de `.github/`, `infra/`, `plataforma/`, `CLAUDE.md` e `.dependency-cruiser.cjs` estão **fora do módulo**. Eles foram listados aqui de propósito (nenhuma alteração fora desta lista sem perguntar, `AGENT.md` §7). O `09` §2 cita só `plataforma/config`, `.env.example`, `app.module.ts`, `openapi.json` e `package.json`: os demais são **lacuna do plano** (divergência DV-15 no [README](../README.md#7-divergências-e-lacunas-encontradas)).
 
 ## 4. Contrato da API
 
@@ -167,7 +181,7 @@ No `/eu` o `404` da NotaBig **só pode** significar chave de teste faltando ou e
 
 ## 5. Dados e eventos
 
-- **Nenhuma tabela** nesta spec. O `schema.prisma` nasce com `schemas = ["fiscal"]` e **sem model**; a tabela `fiscal.nota` e a primeira migração são da [FIS-04](./SPEC-04-EMISSAO-CONSULTA-FISCAL.md) §5.
+- **Nenhuma tabela** nesta spec. O `schema.prisma` nasce com `schemas = ["fiscal"]` e **sem model**; a tabela `fiscal.nota` e a primeira migração são da [FIS-04](../SPEC-04-EMISSAO-CONSULTA-FISCAL.md) §5.
 - **Tabela de controle das migrações (`_prisma_migrations`)**: o legado já tem a dele em `public._prisma_migrations`. Se o Prisma do `apps/api` usasse a mesma `DATABASE_URL` sem cuidado, as duas cadeias de migração dividiriam a **mesma tabela** (DV-16). **Decisão D-7 (aceita em 2026-12-12):** a URL do Prisma do `apps/api` aponta o "schema padrão" para um schema só dele, **`api_migracoes`**, onde fica a tabela de controle. Conferir o comportamento com um teste descartável no scratchpad antes de escrever o arquivo (checklist da skill `spec`: comportamento de biblioteca).
 - **Eventos:** nenhum publicado nem escutado.
 
@@ -621,7 +635,7 @@ datasource db {
 
 - Classe `ClienteDoPrisma` (ou provider `PRISMA`) que cria o `PrismaClient` gerado com `new PrismaPg({ connectionString, max: 5 })` e desconecta no `onModuleDestroy`.
 - **Pool próprio, pequeno (`max: 5`)**: o `BancoDeDados` já tem um pool de 10 conexões e o banco é dividido com o legado. Compartilhar o pool do `BancoDeDados` exigiria expor o pool (hoje ele "não sai daqui") e fica para depois (decisão D-8).
-- **Limite conhecido:** a `UnidadeDeTrabalho` (transação do `pg`) e o Prisma **não** dividem transação. Nesta série nenhum caso de uso precisa gravar nas duas coisas juntas (a FIS-04 faz uma gravação atômica por vez). Quando a cota entrar (ponte do ERP), isso precisa de decisão (registrado no [ROTEIRO](./ROTEIRO-IMPLEMENTACAO.md) §2).
+- **Limite conhecido:** a `UnidadeDeTrabalho` (transação do `pg`) e o Prisma **não** dividem transação. Nesta série nenhum caso de uso precisa gravar nas duas coisas juntas (a FIS-04 faz uma gravação atômica por vez). Quando a cota entrar (ponte do ERP), isso precisa de decisão (registrado no [ROTEIRO](../ROTEIRO-IMPLEMENTACAO.md) §2).
 
 #### 6.10.4. Scripts, CI, deploy e testes
 
@@ -650,7 +664,7 @@ datasource db {
 
 - **Uma linha por chamada à NotaBig**, escrita pelo `cliente-http.ts`: `{ tipo: 'notabig', metodo, rota (padrão, ex.: '/certificados/{cnpj}'), status, desfecho, duracaoMs, requisicaoId, idNaNotabig, quem, ...extras }`.
 - **Nunca no log:** o token, a chave de teste, o cabeçalho `Authorization`, o corpo do pedido (certificado, senha, dados da nota e do destinatário), o XML, a URL completa com `cnpj`/`ref` (só o padrão da rota).
-- **CNPJ só mascarado** (`11**********81`): a regra [`backend-architecture`](../../rules/backend-architecture.md) §6 proíbe CNPJ inteiro no log. O `09` §3.2 passo 4 pede "CNPJ" no log: divergência DV-07, resolvida pela máscara.
+- **CNPJ só mascarado** (`11**********81`): a regra [`backend-architecture`](../../../rules/backend-architecture.md) §6 proíbe CNPJ inteiro no log. O `09` §3.2 passo 4 pede "CNPJ" no log: divergência DV-07, resolvida pela máscara.
 - **Nível:** `info` para 2xx; `warn` para 401, 403, 404 de chave e 429 (problema nosso ou limite); `error` para `INCERTO`.
 - O `09` §3.4 pede "redigir `certificado`, `senha` e `Authorization` nos logs (pino)". O logger da plataforma já apaga `authorization` e `cookie` e o middleware **não** registra corpo. **Decisão D-6:** não mexer em `plataforma/logs/logger.ts` nesta série; a garantia é o teste que varre o log capturado (critério 10). Mexer na plataforma seria alteração fora do módulo (DV-09).
 
@@ -672,46 +686,46 @@ datasource db {
 
 ## 8. Ajustes em outras specs
 
-- **Backup [SPEC-09](../backup/SPEC-09-SCHEMA-PROPRIO-BACKUP.md)** — nota de revisão a aplicar **quando esta spec for concluída** (não aplicada agora): "A base Prisma do `apps/api` foi criada pela fiscal FIS-01 (dependências, `prisma.config.ts`, `plataforma/banco/prisma.ts`, scripts, CI, `deploy.sh`, banco descartável). Esta spec só acrescenta `"backup"` em `schemas`, o model `Backup`, as migrações dela e o repositório Prisma. A tabela de controle das migrações fica no schema `api_migracoes`." Se a BKP-09 vier primeiro, a nota é invertida e aplicada nesta spec.
+- **Backup [SPEC-09](../../backup/SPEC-09-SCHEMA-PROPRIO-BACKUP.md)** — nota de revisão a aplicar **quando esta spec for concluída** (não aplicada agora): "A base Prisma do `apps/api` foi criada pela fiscal FIS-01 (dependências, `prisma.config.ts`, `plataforma/banco/prisma.ts`, scripts, CI, `deploy.sh`, banco descartável). Esta spec só acrescenta `"backup"` em `schemas`, o model `Backup`, as migrações dela e o repositório Prisma. A tabela de controle das migrações fica no schema `api_migracoes`." Se a BKP-09 vier primeiro, a nota é invertida e aplicada nesta spec.
 - **Plataforma PLAT-02** — a nota que a BKP-09 §8 previa ("o Prisma entra pela backup SPEC-09") passa a ser "o Prisma entra pela fiscal FIS-01 ou pela backup SPEC-09, a que for implementada primeiro".
-- **Regra [`api-contract`](../../rules/api-contract.md)** — nenhuma mudança: o fiscal segue a regra (Revisão 2).
+- **Regra [`api-contract`](../../../rules/api-contract.md)** — nenhuma mudança: o fiscal segue a regra (Revisão 2).
 
 ## 9. Critérios de aceite
 
 **Configuração e erros**
 
-- [ ] 1. Sem nenhuma variável `NOTABIG_*`, a API sobe e `GET /v2/fiscal/eu` responde **503 `NOTABIG_NAO_CONFIGURADA`** com `detalhes: null`, sem chamar a NotaBig.
-- [ ] 2. Só `NOTABIG_URL_BASE` (ou só `NOTABIG_TOKEN`) preenchida: `lerConfiguracao` falha e a mensagem cita os **nomes** das duas variáveis, nunca o valor.
-- [ ] 3. `FISCAL_AMBIENTES_LIBERADOS` aceita `2` e `1,2`; `3`, `0`, `abc` e texto vazio derrubam o boot. `NOTABIG_TIMEOUT_MS` e `FISCAL_AVISO_VENCIMENTO_DIAS` inválidos também.
-- [ ] 4. Os padrões são: timeout 30000, ambientes `[2]`, aviso 30 dias, anexar registro `false`.
+- [x] 1. Sem nenhuma variável `NOTABIG_*`, a API sobe e `GET /v2/fiscal/eu` responde **503 `NOTABIG_NAO_CONFIGURADA`** com `detalhes: null`, sem chamar a NotaBig. _(verificado: `rotas-v2.test.ts` (1) e `consultar-token.test.ts` (3))_
+- [x] 2. Só `NOTABIG_URL_BASE` (ou só `NOTABIG_TOKEN`) preenchida: `lerConfiguracao` falha e a mensagem cita os **nomes** das duas variáveis, nunca o valor. _(verificado: `configuracao.test.ts` fiscal (2))_
+- [x] 3. `FISCAL_AMBIENTES_LIBERADOS` aceita `2` e `1,2`; `3`, `0`, `abc` e texto vazio derrubam o boot. `NOTABIG_TIMEOUT_MS` e `FISCAL_AVISO_VENCIMENTO_DIAS` inválidos também. _(verificado: `configuracao.test.ts` fiscal (4, 5))_
+- [x] 4. Os padrões são: timeout 30000, ambientes `[2]`, aviso 30 dias, anexar registro `false`. _(verificado: `configuracao.test.ts` fiscal (1))_
 
 **Cliente HTTP (contra o servidor HTTP falso, §10.4)**
 
-- [ ] 5. Todo pedido leva `Authorization: Bearer <token>`, `X-Request-Id` (UUID), `Accept: application/json`; `X-Chave-Teste` só quando configurada; `Content-Type` só no `POST`.
-- [ ] 6. Tempo esgotado gera `NOTABIG_SEM_RESPOSTA` (503) e **uma única** chamada ao servidor falso (sem retentativa). Idem para 500 e conexão recusada.
-- [ ] 7. 429 com `Retry-After: 17` gera 429 `NOTABIG_LIMITE_DE_PEDIDOS` com a mensagem "Tente de novo em 17 segundos." e `detalhes: null`; sem o cabeçalho, "Tente de novo em instantes.".
-- [ ] 8. 200 com corpo que não é JSON, ou JSON sem `permissoes`, gera 503 `NOTABIG_RESPOSTA_INESPERADA`.
+- [x] 5. Todo pedido leva `Authorization: Bearer <token>`, `X-Request-Id` (UUID), `Accept: application/json`; `X-Chave-Teste` só quando configurada; `Content-Type` só no `POST`. _(verificado: `cliente-http.test.ts` (1, 2))_
+- [x] 6. Tempo esgotado gera `NOTABIG_SEM_RESPOSTA` (503) e **uma única** chamada ao servidor falso (sem retentativa). Idem para 500 e conexão recusada. _(verificado: `cliente-http.test.ts` (3, 4), `token-notabig.test.ts` (12), `erros.test.ts`)_
+- [x] 7. 429 com `Retry-After: 17` gera 429 `NOTABIG_LIMITE_DE_PEDIDOS` com a mensagem "Tente de novo em 17 segundos." e `detalhes: null`; sem o cabeçalho, "Tente de novo em instantes.". _(verificado: `erros.test.ts` (429) e `rotas-v2.test.ts` (12))_
+- [x] 8. 200 com corpo que não é JSON, ou JSON sem `permissoes`, gera 503 `NOTABIG_RESPOSTA_INESPERADA`. _(verificado: `cliente-http.test.ts` (5), `mapper-resposta.test.ts` (2) e `rotas-v2.test.ts` (8))_
 
 **F0 (`/eu`) — reaproveita e refina os critérios do `09` §5.3**
 
-- [ ] 9. A resposta traz **todas** as permissões, inclusive as que esta série não usa, **na ordem recebida**, com os campos `id`, `nome`, `permissoes`, `tokenVenceEm` e `aviso`; nenhum campo em `snake_case` e nenhum campo extra que a NotaBig mandar.
-- [ ] 10. Nenhum valor de token nem de chave de teste aparece na resposta nem no log capturado (teste que varre o texto inteiro do log).
-- [ ] 11. `tokenVenceEm` dentro do limite: `aviso` com o texto da §6.8; fora: `aviso: null`. Bordas: limite exato (30) com aviso; 31 com `null`.
-- [ ] 12. Contra o servidor falso: `401` → 503 `NOTABIG_CREDENCIAL_RECUSADA`; `404` → 503 `NOTABIG_CONFIGURACAO_INVALIDA`; `429` → 429; tempo esgotado → 503 `NOTABIG_SEM_RESPOSTA`; todos com `detalhes: null`.
-- [ ] 13. O `X-Request-Id` recebido pela NotaBig falsa é o mesmo `idNaNotabig` da linha de log da chamada; com `X-Request-Id` de 32 hexadecimais na entrada, é o mesmo id com hífens.
-- [ ] 14. Sem token de admin: 401; com token de não admin: 403 (guard da plataforma).
+- [x] 9. A resposta traz **todas** as permissões, inclusive as que esta série não usa, **na ordem recebida**, com os campos `id`, `nome`, `permissoes`, `tokenVenceEm` e `aviso`; nenhum campo em `snake_case` e nenhum campo extra que a NotaBig mandar. _(verificado: `rotas-v2.test.ts` (9, 10) e `consultar-token.test.ts` (1))_
+- [x] 10. Nenhum valor de token nem de chave de teste aparece na resposta nem no log capturado (teste que varre o texto inteiro do log). _(verificado: `rotas-v2.test.ts` (10) e `cliente-http.test.ts` (8): varredura do texto inteiro do log)_
+- [x] 11. `tokenVenceEm` dentro do limite: `aviso` com o texto da §6.8; fora: `aviso: null`. Bordas: limite exato (30) com aviso; 31 com `null`. _(verificado: `aviso-de-vencimento.test.ts` e `consultar-token.test.ts` (2))_
+- [x] 12. Contra o servidor falso: `401` → 503 `NOTABIG_CREDENCIAL_RECUSADA`; `404` → 503 `NOTABIG_CONFIGURACAO_INVALIDA`; `429` → 429; tempo esgotado → 503 `NOTABIG_SEM_RESPOSTA`; todos com `detalhes: null`. _(verificado: `token-notabig.test.ts` (12) e `rotas-v2.test.ts` (12))_
+- [x] 13. O `X-Request-Id` recebido pela NotaBig falsa é o mesmo `idNaNotabig` da linha de log da chamada; com `X-Request-Id` de 32 hexadecimais na entrada, é o mesmo id com hífens. _(verificado: `token-notabig.test.ts` (13) e `rotas-v2.test.ts` (13))_
+- [ ] 14. Sem token de admin: 401; com token de não admin: 403 (guard da plataforma). _(**em parte**: os 401 verificados em `rotas-v2.test.ts` (14); o 403 **não verificado**: o guard da plataforma não confere papel, DV-35, decisão do usuário)_
 
 **Base Prisma**
 
-- [ ] 15. `npx prisma validate` e `npm run prisma:gerar --workspace=apps/api` passam; o client sai em `src/plataforma/banco/gerado/`, que o git ignora.
-- [ ] 16. No banco descartável dos testes de integração, o client conecta (`SELECT 1`) e `prisma migrate deploy` do `apps/api` roda sem erro **depois** do schema do legado, sem criar nem alterar nada no `public` (conferido por consulta ao `information_schema`).
-- [ ] 17. A tabela `_prisma_migrations` do `apps/api` fica no schema `api_migracoes` e a do legado continua intacta no `public`.
-- [ ] 18. `npm run fronteiras --workspace=apps/api` passa, e um arquivo de teste em `aplicacao/` importando `plataforma/banco/prisma.ts` é recusado pela regra `prisma-so-na-infra` (conferido uma vez, sem commitar o arquivo).
-- [ ] 19. CI (`api.yml`) verde com o passo novo; `infra/deploy.sh` lido e conferido (sem rodar: deploy é do usuário).
+- [x] 15. `npx prisma validate` e `npm run prisma:gerar --workspace=apps/api` passam; o client sai em `src/plataforma/banco/gerado/`, que o git ignora. _(verificado: `npx prisma validate` e `npm run prisma:gerar` em `apps/api`; `git check-ignore` confirma a pasta `gerado/` ignorada)_
+- [x] 16. No banco descartável dos testes de integração, o client conecta (`SELECT 1`) e `prisma migrate deploy` do `apps/api` roda sem erro **depois** do schema do legado, sem criar nem alterar nada no `public` (conferido por consulta ao `information_schema`). _(verificado: `prisma.integracao.test.ts` (1 e 16/17), com o PostgreSQL 16 local e descartável)_
+- [x] 17. A tabela `_prisma_migrations` do `apps/api` fica no schema `api_migracoes` e a do legado continua intacta no `public`. _(verificado: `prisma.integracao.test.ts` (2 e 16/17))_
+- [x] 18. `npm run fronteiras --workspace=apps/api` passa, e um arquivo de teste em `aplicacao/` importando `plataforma/banco/prisma.ts` é recusado pela regra `prisma-so-na-infra` (conferido uma vez, sem commitar o arquivo). _(verificado: `npm run fronteiras` verde; arquivo temporário em `fiscal/aplicacao/` importando `plataforma/banco/prisma.ts` recusado por `prisma-so-na-infra` (e apagado))_
+- [x] 19. CI (`api.yml`) verde com o passo novo; `infra/deploy.sh` lido e conferido (sem rodar: deploy é do usuário). _(verificado: os passos do `api.yml` rodados localmente na mesma ordem, com o passo novo; `infra/deploy.sh` relido e conferido com `bash -n`, sem rodar; o resultado do CI no GitHub para o commit está no relatório da sessão)_
 
 **Gerais**
 
-- [ ] 20. `npm run typecheck`, `npm run fronteiras`, `npm run openapi:conferir` e `npm test` do `apps/api` verdes; `openapi.json` tem `GET /v2/fiscal/eu` com o schema de saída da §6.9.
+- [x] 20. `npm run typecheck`, `npm run fronteiras`, `npm run openapi:conferir` e `npm test` do `apps/api` verdes; `openapi.json` tem `GET /v2/fiscal/eu` com o schema de saída da §6.9. _(verificado: os quatro comandos verdes; `openapi.json` regerado com `GET /v2/fiscal/eu` e o schema `IdentidadeDoTokenDaNotabig`)_
 
 ## 10. Casos de teste
 

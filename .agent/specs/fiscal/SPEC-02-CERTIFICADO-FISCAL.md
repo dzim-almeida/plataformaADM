@@ -5,11 +5,11 @@
 | Status       | Backlog |
 | Lugar        | Sistema novo (`apps/api/src/modulos/fiscal/`) |
 | Fase         | 3 · Fiscal, construção antecipada ([ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12) |
-| Dependências | [FIS-01](./SPEC-01-BASE-FISCAL.md) (configuração, cliente HTTP, erros); para o **teste real**: token com `certificados:gerir` (N3) e um `.pfx` de teste que ainda não esteja no cofre (N10) |
+| Dependências | [FIS-01](./completed/SPEC-01-BASE-FISCAL.md) (configuração, cliente HTTP, erros); para o **teste real**: token com `certificados:gerir` (N3) e um `.pfx` de teste que ainda não esteja no cofre (N10) |
 | Bloqueia     | — (a [FIS-04](./SPEC-04-EMISSAO-CONSULTA-FISCAL.md) precisa de certificado no cofre para emitir, mas não depende do código desta spec) |
 | Referência   | Plano [`09`](../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.1 (F1), §1.4 (E3, D4), §3 inteira; [`10`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §4 (N1, N3, N9, N10) e §5 (U7); regra [`api-contract`](../../rules/api-contract.md) |
 
-> **Revisão 1 (2026-12-12) — formato da `api-contract` (usuário):** a resposta deixou de repassar os nomes da NotaBig (`valido_ate`...) e passou a usar `camelCase` (`validoAte`...), com `aviso: null` quando não há aviso. Os erros têm `detalhes` `null` ou a lista de campos do 422 (ver [FIS-01](./SPEC-01-BASE-FISCAL.md) D-11).
+> **Revisão 1 (2026-12-12) — formato da `api-contract` (usuário):** a resposta deixou de repassar os nomes da NotaBig (`valido_ate`...) e passou a usar `camelCase` (`validoAte`...), com `aviso: null` quando não há aviso. Os erros têm `detalhes` `null` ou a lista de campos do 422 (ver [FIS-01](./completed/SPEC-01-BASE-FISCAL.md) D-11).
 
 ## 1. Objetivo
 
@@ -116,7 +116,7 @@ O schema de saída é **fechado**: campo novo da NotaBig só aparece quando for 
 | Entrada | `cnpj` no caminho: 14 dígitos (mesma regra e mensagem do `POST`) |
 | Sucesso | **200**, mesmo formato do `POST` |
 
-### 4.3. Erros (acrescentam à [tabela comum da FIS-01 §4.2](./SPEC-01-BASE-FISCAL.md#42-tradução-comum-dos-erros-da-notabig-vale-para-todas-as-rotas-do-módulo))
+### 4.3. Erros (acrescentam à [tabela comum da FIS-01 §4.2](./completed/SPEC-01-BASE-FISCAL.md#42-tradução-comum-dos-erros-da-notabig-vale-para-todas-as-rotas-do-módulo))
 
 | Situação | Rota | Status | `codigo` | `mensagem` | `detalhes` |
 |----------|------|:------:|----------|------------|------------|

@@ -52,7 +52,7 @@ Por que esperar a ordem deixou de servir para o fiscal:
 - **Aceitas:**
   - Dois módulos em construção ao mesmo tempo (o backup ainda sem virada). Mitigação: a virada do backup e qualquer virada futura do fiscal **nunca** na mesma janela (regra §6).
   - O deploy do `api-nova` passa a levar o `FiscalModule` e, a partir da FIS-04, a **primeira migração do `apps/api`**, que cria o schema `fiscal` e uma tabela vazia **no banco de produção** compartilhado. É permitido pela regra §2.5 (o sistema novo cria tabelas só nos schemas dele) e exige o backup do banco antes do deploy (skill `migration` §4.5). Sem as variáveis da NotaBig no `.env` de produção, as rotas respondem 503 `NOTABIG_NAO_CONFIGURADA`: nada emite em produção.
-  - A base Prisma do `apps/api` nasce no fiscal (decisão E6), antes da backup SPEC-09. A coordenação está na [FIS-01](../../../specs/fiscal/SPEC-01-BASE-FISCAL.md) §6.10.1.
+  - A base Prisma do `apps/api` nasce no fiscal (decisão E6), antes da backup SPEC-09. A coordenação está na [FIS-01](../../../specs/fiscal/completed/SPEC-01-BASE-FISCAL.md) §6.10.1.
   - Se a fase 0, 1 ou 2 mudar alguma decisão da plataforma (formato de erro, guard, logs, Prisma), o fiscal precisa de revisão antes de ligar o ERP, como o backup.
 - **Efeitos em outros módulos, regras e docs** (aplicados em 2026-12-12, com a aceitação):
   - Regra [`strangler-migration`](../../../rules/strangler-migration.md) §1: acrescentar, abaixo da exceção da fase 1, "**Exceção aprovada (fase 3):** o código do `fiscal` pode ser construído antes das fases 1 e 2 prontas, só com rotas `/v2` de admin em homologação; ligar o ERP e virar rotas continua seguindo a ordem (ADR-001 do fiscal).", com o link `../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md`

@@ -5,11 +5,11 @@
 | Status       | Backlog |
 | Lugar        | Sistema novo (`apps/api/src/modulos/fiscal/`) |
 | Fase         | 3 · Fiscal, construção antecipada ([ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12) |
-| Dependências | [FIS-01](./SPEC-01-BASE-FISCAL.md) (configuração, cliente HTTP, erros, `chavesEmCamelCase`). **Não** depende da base Prisma |
+| Dependências | [FIS-01](./completed/SPEC-01-BASE-FISCAL.md) (configuração, cliente HTTP, erros, `chavesEmCamelCase`). **Não** depende da base Prisma |
 | Bloqueia     | [FIS-04](./SPEC-04-EMISSAO-CONSULTA-FISCAL.md) (reaproveita o formato do pedido, as regras de modelo e ambiente, a tradução da recusa e a porta `EmissorFiscal`) |
 | Referência   | Plano [`09`](../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.1 (F2), §1.4 (E1), §1.5 ("por que a conferência vem antes"), §4.1, §4.2, §4.4 e §5.1; [`10`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §4 (N1, N8) e §5 (U1); regra [`api-contract`](../../rules/api-contract.md) |
 
-> **Revisão 1 (2026-12-12) — formato da `api-contract` (usuário):** a resposta usa `camelCase` (inclusive dentro de `itens` e `totais`); a recusa da conferência deixou de ser um objeto em `detalhes` e virou **três códigos** (um por camada: conta, regras, sem camada) com a **lista de campos** em `detalhes`; `MODELO_NAO_LIBERADO` e `AMBIENTE_NAO_LIBERADO` passaram de 422 para **409** (regra de negócio, `api-contract` §5). Ver [FIS-01](./SPEC-01-BASE-FISCAL.md) D-11.
+> **Revisão 1 (2026-12-12) — formato da `api-contract` (usuário):** a resposta usa `camelCase` (inclusive dentro de `itens` e `totais`); a recusa da conferência deixou de ser um objeto em `detalhes` e virou **três códigos** (um por camada: conta, regras, sem camada) com a **lista de campos** em `detalhes`; `MODELO_NAO_LIBERADO` e `AMBIENTE_NAO_LIBERADO` passaram de 422 para **409** (regra de negócio, `api-contract` §5). Ver [FIS-01](./completed/SPEC-01-BASE-FISCAL.md) D-11.
 
 ## 1. Objetivo
 
@@ -125,7 +125,7 @@ Saída (formato da `api-contract` §4):
 
 Os nomes internos de `itens` e `totais` não estão fechados (o OpenAPI não está no repositório e a N8 pede a lista completa): a conversão mecânica garante o `camelCase` sem precisar conhecer cada campo.
 
-### 4.2. Erros (acrescentam à [tabela comum da FIS-01 §4.2](./SPEC-01-BASE-FISCAL.md#42-tradução-comum-dos-erros-da-notabig-vale-para-todas-as-rotas-do-módulo))
+### 4.2. Erros (acrescentam à [tabela comum da FIS-01 §4.2](./completed/SPEC-01-BASE-FISCAL.md#42-tradução-comum-dos-erros-da-notabig-vale-para-todas-as-rotas-do-módulo))
 
 | Situação | Status | `codigo` | `mensagem` | `detalhes` |
 |----------|:------:|----------|------------|------------|

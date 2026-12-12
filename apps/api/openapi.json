@@ -272,6 +272,27 @@
           "backup (painel)"
         ]
       }
+    },
+    "/v2/fiscal/eu": {
+      "get": {
+        "operationId": "EuController_eu",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentidadeDoTokenDaNotabig"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "fiscal (painel)"
+        ]
+      }
     }
   },
   "info": {
@@ -1420,6 +1441,50 @@
               "geradoEm",
               "expiraEm",
               "nomeArquivo"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "IdentidadeDoTokenDaNotabig": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "nome": {
+                "type": "string"
+              },
+              "permissoes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "TODAS as permissões do token, na ordem da NotaBig (ex.: nfe:emitir)"
+              },
+              "tokenVenceEm": {
+                "type": "string",
+                "description": "Vencimento do token, ISO 8601"
+              },
+              "aviso": {
+                "type": "string",
+                "description": "Texto quando o token vence em FISCAL_AVISO_VENCIMENTO_DIAS dias ou menos; senão null",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "nome",
+              "permissoes",
+              "tokenVenceEm",
+              "aviso"
             ]
           }
         },

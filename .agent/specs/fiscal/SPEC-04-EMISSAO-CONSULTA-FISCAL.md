@@ -5,7 +5,7 @@
 | Status       | Backlog |
 | Lugar        | Sistema novo (`apps/api/prisma/`, `apps/api/src/modulos/fiscal/`) |
 | Fase         | 3 · Fiscal, construção antecipada ([ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12) |
-| Dependências | [FIS-01](./SPEC-01-BASE-FISCAL.md) **com a base Prisma**; [FIS-03](./SPEC-03-CONFERENCIA-FISCAL.md) (formato do pedido, modelo, ambiente, `ref`, tradução da recusa, porta `EmissorFiscal`). Para o teste real: certificado ativo do CNPJ de teste no cofre (já está, segundo o `10` N10) |
+| Dependências | [FIS-01](./completed/SPEC-01-BASE-FISCAL.md) **com a base Prisma**; [FIS-03](./SPEC-03-CONFERENCIA-FISCAL.md) (formato do pedido, modelo, ambiente, `ref`, tradução da recusa, porta `EmissorFiscal`). Para o teste real: certificado ativo do CNPJ de teste no cofre (já está, segundo o `10` N10) |
 | Bloqueia     | — (próximos planos: cancelamento, carta, inutilização, arquivos, NFC-e, ponte `legado-erp`, tarefa `conferir-pendentes`) |
 | Referência   | Plano [`09`](../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.2, §1.4 (E1, E2, E4), §4 inteira e §5.2 (F4); [`08`](../../../docs/fiscal-v2/08-emissao-nfe.md) §3 (E2); [`10`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §3 (numeração), §4 (N1, N5, N6, N7) e §5 (U2, U5); regra [`api-contract`](../../rules/api-contract.md); skill [`migration`](../../skills/migration/SKILL.md) |
 
@@ -142,7 +142,7 @@ Saída (formato da `api-contract` §4):
 | Entrada | `ref` no caminho (1 a 60 caracteres); `cnpj` na query, **obrigatório** na nossa rota (14 dígitos), para evitar o 409 "a ref existe em mais de um CNPJ" (`09` §5.2) |
 | Sucesso | **200**, mesmo formato da §4.1, com `jaExistia: null`. `registro` é `null` quando `FISCAL_ANEXAR_REGISTRO=false` **ou** quando a nota não foi emitida por esta plataforma (não criamos registro na consulta) |
 
-### 4.3. Erros (acrescentam à [tabela comum da FIS-01 §4.2](./SPEC-01-BASE-FISCAL.md#42-tradução-comum-dos-erros-da-notabig-vale-para-todas-as-rotas-do-módulo))
+### 4.3. Erros (acrescentam à [tabela comum da FIS-01 §4.2](./completed/SPEC-01-BASE-FISCAL.md#42-tradução-comum-dos-erros-da-notabig-vale-para-todas-as-rotas-do-módulo))
 
 Desfechos da emissão (refina a tabela do `09` §4.3; a coluna "registro" diz como o nosso registro fica). Todos com `detalhes: null`, salvo onde a coluna diz outra coisa.
 
