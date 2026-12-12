@@ -2,6 +2,21 @@
 
 > Acumulado, mais recente no topo. Uma entrada por spec concluída (ou por mudança de comportamento na trilha leve). Skill `doc` §7.2.
 
+## 2026-12-12 — FIS-03 Conferência da nota (`POST /v2/fiscal/nfe/conferir`)
+
+**Módulos afetados:** fiscal
+**Onde:** apps/api
+
+### Adicionado
+- `POST /v2/fiscal/nfe/conferir` (só admin, 200): a NotaBig confere a NF-e **sem emitir** (não grava, não reserva número, não vai à Sefaz). Resposta em `camelCase`, inclusive as chaves de `itens` e `totais`.
+- Formato do pedido de nota (entrada no formato da NotaBig), com todos os problemas na mesma resposta 422 `ENTRADA_INVALIDA`: CNPJ, IE, CEP e número do endereço como **texto**, `ambiente` 1/2, `modelo` 55/65, `numero`/`serie` inteiros, presença dos campos obrigatórios, destinatário obrigatório na NF-e. Campos extras passam sem alteração.
+- Travas antes de chamar a NotaBig: 409 `MODELO_NAO_LIBERADO` (NFC-e ainda não) e 409 `AMBIENTE_NAO_LIBERADO` (fora de `FISCAL_AMBIENTES_LIBERADOS`).
+- Recusa da NotaBig em três códigos (422): `NOTA_RECUSADA_NA_CONTA`, `NOTA_RECUSADA_NAS_REGRAS` e `NOTA_RECUSADA_NA_CONFERENCIA`, com a lista de campos em `detalhes`.
+- Porta `EmissorFiscal` (`conferir`), adaptador `EmissorNotabig` e versão em memória.
+
+### Decisões
+- Revisão 2 da spec: mensagens não fixadas pela §6.5, schema como função para a FIS-04, sem linha extra de `error` no log da conferência. Premissas DV-14, 20, 32 e 34 seguem abertas até o teste real.
+
 ## 2026-12-12 — FIS-01 Base do módulo fiscal (NotaBig) e base Prisma do `apps/api`
 
 **Módulos afetados:** fiscal (nasce aqui), plataforma (config, banco), backup (divide a base Prisma)

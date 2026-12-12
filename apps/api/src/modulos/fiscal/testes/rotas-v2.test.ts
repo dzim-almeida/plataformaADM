@@ -54,15 +54,18 @@ async function subirApp(configFiscal: Record<string, unknown>) {
 let falsa: NotabigFalsa
 let comNotabig: Awaited<ReturnType<typeof subirApp>>
 let semNotabig: Awaited<ReturnType<typeof subirApp>>
+let comProducao: Awaited<ReturnType<typeof subirApp>> // FISCAL_AMBIENTES_LIBERADOS=1,2
 
 beforeAll(async () => {
   falsa = await subirNotabigFalsa()
   comNotabig = await subirApp({ NOTABIG_URL_BASE: falsa.url, NOTABIG_TOKEN: TOKEN_NOTABIG, NOTABIG_CHAVE_TESTE: CHAVE_TESTE })
   semNotabig = await subirApp({})
+  comProducao = await subirApp({ NOTABIG_URL_BASE: falsa.url, NOTABIG_TOKEN: TOKEN_NOTABIG, FISCAL_AMBIENTES_LIBERADOS: [1, 2] })
 })
 afterAll(async () => {
   await comNotabig.app.close()
   await semNotabig.app.close()
+  await comProducao.app.close()
   await falsa.fechar()
 })
 beforeEach(() => {
@@ -72,8 +75,12 @@ beforeEach(() => {
 
 const doAdmin = () => ({ Authorization: `Bearer ${tokenDoAdmin()}` })
 
-async function chamar(base: string, caminho: string, cabecalhos: Record<string, string> = {}) {
-  const resposta = await fetch(base + caminho, { headers: cabecalhos })
+async function chamar(base: string, caminho: string, cabecalhos: Record<string, string> = {}, corpo?: unknown) {
+  const resposta = await fetch(base + caminho, {
+    method: corpo === undefined ? 'GET' : 'POST',
+    headers: { 'Content-Type': 'application/json', ...cabecalhos },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  })
   return { status: resposta.status, corpo: await resposta.json() }
 }
 
@@ -148,5 +155,166 @@ describe('GET /v2/fiscal/eu', () => {
     }
     // Nenhum campo em snake_case nem o campo extra da NotaBig na resposta.
     expect(Object.keys(corpo.data).some(chave => chave.includes('_'))).toBe(false)
+  })
+})
+
+// ── POST /v2/fiscal/nfe/conferir (fiscal FIS-03 §10.5; critérios 1 a 9) ────────────
+
+// O corpo do exemplo da FIS-03 §4.1 (fictício), com campos extras em vários níveis.
+function umPedido(): Record<string, any> {
+  return {
+    ref: 'teste-0001', ambiente: 2, modelo: 55, numero: 1, serie: 1,
+    natureza_operacao: 'Venda de mercadoria', consumidor_final: 1, presenca_comprador: 1, modalidade_frete: 9,
+    campo_extra_no_topo: 'a',
+    emitente: {
+      cnpj: '11222333000181', razao_social: 'EMPRESA EXEMPLO LTDA', inscricao_estadual: '0012345678', codigo_regime_tributario: 1,
+      endereco: { logradouro: 'Rua Exemplo', numero: '100', bairro: 'Centro', codigo_municipio: '3550308', uf: 'SP', cep: '01001000' },
+      campo_extra_no_emitente: 'b',
+    },
+    destinatario: { cnpj: '99888777000166', nome: 'CLIENTE EXEMPLO LTDA' },
+    items: [{ descricao: 'Produto exemplo', valor_total: '10.00', campo_extra_no_item: 'c' }],
+    formas_pagamento: [{ meio: '01', valor: '10.00' }],
+  }
+}
+const XML = '<NFe>xml-de-exemplo-sem-assinatura</NFe>'
+const conferenciaDaNotabig = {
+  confere: true, modelo: 55, chave: '3'.repeat(44), xml: XML,
+  itens: [{ numero_item: 1, valor_total: '10.00' }], totais: { valor_produtos: '10.00', valor_nota: '10.00' },
+}
+const CONFERIR = '/v2/fiscal/nfe/conferir'
+
+describe('POST /v2/fiscal/nfe/conferir', () => {
+  beforeEach(() => { falsa.responder = () => ({ status: 200, corpo: conferenciaDaNotabig }) })
+
+  it('1. corpo do exemplo → 200 com os 6 campos em camelCase (também dentro de itens e totais)', async () => {
+    const { status, corpo } = await chamar(comNotabig.url, CONFERIR, doAdmin(), umPedido())
+    expect(status).toBe(200)
+    expect(corpo).toEqual({
+      data: {
+        confere: true, modelo: 55, chave: '3'.repeat(44), xml: XML,
+        itens: [{ numeroItem: 1, valorTotal: '10.00' }], totais: { valorProdutos: '10.00', valorNota: '10.00' },
+      },
+    })
+  })
+
+  it('5 (casos 10.5). campos extras no topo, no emitente e num item chegam à NotaBig sem alteração', async () => {
+    await chamar(comNotabig.url, CONFERIR, doAdmin(), umPedido())
+    expect(falsa.pedidos).toHaveLength(1)
+    expect(JSON.parse(falsa.pedidos[0]?.corpo ?? '')).toEqual(umPedido())
+  })
+
+  it('4 (casos 10.5). sem ref → passa (opcional na conferência)', async () => {
+    const pedido = umPedido()
+    delete pedido.ref
+    expect((await chamar(comNotabig.url, CONFERIR, doAdmin(), pedido)).status).toBe(200)
+  })
+
+  // Cada linha da tabela da §6.5 quebrada uma por vez → 422 com o campo e a mensagem certos.
+  const quebras: [string, (p: Record<string, any>) => void, string, string][] = [
+    ['ref vazia', p => { p.ref = '' }, 'ref', 'A ref deve ter de 1 a 60 caracteres.'],
+    ['ref com 61', p => { p.ref = 'x'.repeat(61) }, 'ref', 'A ref deve ter de 1 a 60 caracteres.'],
+    ['ambiente 3', p => { p.ambiente = 3 }, 'ambiente', 'O ambiente deve ser 1 (produção) ou 2 (homologação).'],
+    ['sem ambiente', p => { delete p.ambiente }, 'ambiente', 'Campo obrigatório.'],
+    ['modelo 99', p => { p.modelo = 99 }, 'modelo', 'O modelo deve ser 55 (NF-e) ou 65 (NFC-e).'],
+    ['numero 1.5', p => { p.numero = 1.5 }, 'numero', 'O número da nota deve ser um inteiro positivo.'],
+    ['serie 0', p => { p.serie = 0 }, 'serie', 'A série da nota deve ser um inteiro positivo.'],
+    ['natureza vazia', p => { p.natureza_operacao = ' ' }, 'natureza_operacao', 'Campo obrigatório.'],
+    ['sem consumidor_final', p => { delete p.consumidor_final }, 'consumidor_final', 'Campo obrigatório.'],
+    ['presenca_comprador null', p => { p.presenca_comprador = null }, 'presenca_comprador', 'Campo obrigatório.'],
+    ['sem modalidade_frete', p => { delete p.modalidade_frete }, 'modalidade_frete', 'Campo obrigatório.'],
+    ['sem emitente', p => { delete p.emitente }, 'emitente', 'Campo obrigatório.'],
+    ['CNPJ do emitente como número', p => { p.emitente.cnpj = 11222333000181 }, 'emitente.cnpj', 'O CNPJ deve ser enviado entre aspas.'],
+    ['CNPJ do emitente com 13 dígitos', p => { p.emitente.cnpj = '1122233300018' }, 'emitente.cnpj', 'O CNPJ deve ter 14 dígitos.'],
+    ['IE do emitente como número', p => { p.emitente.inscricao_estadual = 12345678 }, 'emitente.inscricao_estadual', 'A inscrição estadual deve ser enviada entre aspas.'],
+    ['CEP do emitente como número', p => { p.emitente.endereco.cep = 1001000 }, 'emitente.endereco.cep', 'O CEP deve ser enviado entre aspas.'],
+    ['número do endereço como número', p => { p.emitente.endereco.numero = 100 }, 'emitente.endereco.numero', 'O número do endereço deve ser enviado entre aspas.'],
+    ['sem codigo_regime_tributario', p => { delete p.emitente.codigo_regime_tributario }, 'emitente.codigo_regime_tributario', 'Campo obrigatório.'],
+    ['sem endereço do emitente', p => { delete p.emitente.endereco }, 'emitente.endereco', 'Campo obrigatório.'],
+    ['NF-e sem destinatário', p => { delete p.destinatario }, 'destinatario', 'Campo obrigatório.'],
+    ['CNPJ do destinatário como número', p => { p.destinatario.cnpj = 99888777000166 }, 'destinatario.cnpj', 'O CNPJ deve ser enviado entre aspas.'],
+    ['CPF do destinatário como número', p => { p.destinatario = { cpf: 12345678909 } }, 'destinatario.cpf', 'O CPF deve ser enviado entre aspas.'],
+    ['items vazio', p => { p.items = [] }, 'items', 'Informe ao menos um item.'],
+    ['formas_pagamento vazio', p => { p.formas_pagamento = [] }, 'formas_pagamento', 'Informe ao menos uma forma de pagamento.'],
+  ]
+  it.each(quebras)('2/4/6. %s → 422 ENTRADA_INVALIDA no campo certo, sem chamar a NotaBig', async (_caso, quebrar, campo, mensagem) => {
+    const pedido = umPedido()
+    quebrar(pedido)
+    const { status, corpo } = await chamar(comNotabig.url, CONFERIR, doAdmin(), pedido)
+    expect(status).toBe(422)
+    expect(corpo.erro.codigo).toBe('ENTRADA_INVALIDA')
+    expect(corpo.erro.detalhes).toEqual([{ campo, mensagem }])
+    expect(falsa.pedidos).toHaveLength(0)
+  })
+
+  it('3. sem emitente, sem items e com ambiente 3 → os TRÊS problemas na mesma resposta', async () => {
+    const pedido = umPedido()
+    delete pedido.emitente
+    delete pedido.items
+    pedido.ambiente = 3
+    const { status, corpo } = await chamar(comNotabig.url, CONFERIR, doAdmin(), pedido)
+    expect(status).toBe(422)
+    expect(corpo.erro.detalhes).toEqual(expect.arrayContaining([
+      { campo: 'emitente', mensagem: 'Campo obrigatório.' },
+      { campo: 'items', mensagem: 'Campo obrigatório.' },
+      { campo: 'ambiente', mensagem: 'O ambiente deve ser 1 (produção) ou 2 (homologação).' },
+    ]))
+    expect(corpo.erro.detalhes).toHaveLength(3)
+    expect(falsa.pedidos).toHaveLength(0)
+
+    // A regra do destinatário (NF-e) também aparece junto com os outros problemas.
+    delete pedido.destinatario
+    const comDestinatario = await chamar(comNotabig.url, CONFERIR, doAdmin(), pedido)
+    expect(comDestinatario.corpo.erro.detalhes).toContainEqual({ campo: 'destinatario', mensagem: 'Campo obrigatório.' })
+    expect(comDestinatario.corpo.erro.detalhes).toHaveLength(4)
+  })
+
+  it('5. modelo 65 → 409 MODELO_NAO_LIBERADO; ambiente 1 → 409 AMBIENTE_NAO_LIBERADO; sem chamar. Com 1,2 liberados, ambiente 1 chama', async () => {
+    const modelo65 = await chamar(comNotabig.url, CONFERIR, doAdmin(), { ...umPedido(), modelo: 65 })
+    expect([modelo65.status, modelo65.corpo.erro]).toEqual([409, { codigo: 'MODELO_NAO_LIBERADO', mensagem: 'Esta plataforma só emite NF-e (modelo 55) por enquanto.', detalhes: null }])
+    const producao = await chamar(comNotabig.url, CONFERIR, doAdmin(), { ...umPedido(), ambiente: 1 })
+    expect([producao.status, producao.corpo.erro]).toEqual([409, { codigo: 'AMBIENTE_NAO_LIBERADO', mensagem: 'Esta plataforma só emite em homologação (ambiente 2) por enquanto.', detalhes: null }])
+    expect(falsa.pedidos).toHaveLength(0)
+    expect((await chamar(comProducao.url, CONFERIR, doAdmin(), { ...umPedido(), ambiente: 1 })).status).toBe(200)
+    expect(falsa.pedidos).toHaveLength(1)
+  })
+
+  it('2. recusa da NotaBig: conta, regras e só errors → os três códigos com a lista de campos', async () => {
+    const casos: [Record<string, unknown>, string, unknown][] = [
+      [{ message: 'x', camada: 'conta', divergencias: [{ campo: 'items.0.valor_total', mensagem: 'Valor diverge', esperado: '10.00', informado: '9.99' }] },
+        'NOTA_RECUSADA_NA_CONTA', [{ campo: 'items.0.valor_total', mensagem: 'Valor diverge (esperado: 10.00; informado: 9.99)' }]],
+      [{ message: 'x', camada: 'regras', problemas: [{ campo: 'emitente.inscricao_estadual', mensagem: 'IE inválida' }] },
+        'NOTA_RECUSADA_NAS_REGRAS', [{ campo: 'emitente.inscricao_estadual', mensagem: 'IE inválida' }]],
+      [{ message: 'dados inválidos', errors: { serie: ['obrigatória'] } }, 'NOTA_RECUSADA_NA_CONFERENCIA', [{ campo: 'serie', mensagem: 'obrigatória' }]],
+    ]
+    for (const [corpoDaNotabig, codigo, detalhes] of casos) {
+      falsa.responder = () => ({ status: 422, corpo: corpoDaNotabig })
+      const { status, corpo } = await chamar(comNotabig.url, CONFERIR, doAdmin(), umPedido())
+      expect([status, corpo.erro.codigo, corpo.erro.detalhes], codigo).toEqual([422, codigo, detalhes])
+    }
+  })
+
+  it('8. 401, 403 (nfe:emitir), 404, 429 e tempo esgotado → tabela comum com detalhes null, uma chamada por pedido', async () => {
+    const casos: [number, number, string][] = [[401, 503, 'NOTABIG_CREDENCIAL_RECUSADA'], [403, 503, 'NOTABIG_SEM_PERMISSAO'], [404, 503, 'NOTABIG_CONFIGURACAO_INVALIDA'], [429, 429, 'NOTABIG_LIMITE_DE_PEDIDOS']]
+    for (const [daNotabig, nosso, codigo] of casos) {
+      falsa.responder = () => ({ status: daNotabig, corpo: { message: 'x' } })
+      const { status, corpo } = await chamar(comNotabig.url, CONFERIR, doAdmin(), umPedido())
+      expect([status, corpo.erro.codigo, corpo.erro.detalhes], String(daNotabig)).toEqual([nosso, codigo, null])
+      if (daNotabig === 403) expect(corpo.erro.mensagem).toContain('nfe:emitir')
+    }
+    expect(falsa.pedidos).toHaveLength(casos.length)
+  })
+
+  it('9. sem token → 401; NotaBig não configurada → 503 NOTABIG_NAO_CONFIGURADA', async () => {
+    expect((await chamar(comNotabig.url, CONFERIR, {}, umPedido())).status).toBe(401)
+    const { status, corpo } = await chamar(semNotabig.url, CONFERIR, doAdmin(), umPedido())
+    expect([status, corpo.erro.codigo, corpo.erro.detalhes]).toEqual([503, 'NOTABIG_NAO_CONFIGURADA', null])
+  })
+
+  it('7. o xml, o corpo da nota e o destinatário não aparecem no log; o CNPJ só mascarado', async () => {
+    await chamar(comNotabig.url, CONFERIR, doAdmin(), umPedido())
+    const texto = comNotabig.log.texto()
+    for (const proibido of ['xml-de-exemplo-sem-assinatura', 'Produto exemplo', 'CLIENTE EXEMPLO', '99888777000166', '11222333000181', 'Venda de mercadoria'])
+      expect(texto, proibido).not.toContain(proibido)
+    expect(comNotabig.log.linhas().filter(l => l.rota === '/nfe/conferir').at(-1)).toMatchObject({ cnpj: '11**********81' })
   })
 })

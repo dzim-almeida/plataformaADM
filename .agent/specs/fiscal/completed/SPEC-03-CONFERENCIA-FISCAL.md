@@ -2,14 +2,24 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-12) |
 | Lugar        | Sistema novo (`apps/api/src/modulos/fiscal/`) |
-| Fase         | 3 · Fiscal, construção antecipada ([ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12) |
-| Dependências | [FIS-01](./completed/SPEC-01-BASE-FISCAL.md) (configuração, cliente HTTP, erros, `chavesEmCamelCase`). **Não** depende da base Prisma |
-| Bloqueia     | [FIS-04](./SPEC-04-EMISSAO-CONSULTA-FISCAL.md) (reaproveita o formato do pedido, as regras de modelo e ambiente, a tradução da recusa e a porta `EmissorFiscal`) |
-| Referência   | Plano [`09`](../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.1 (F2), §1.4 (E1), §1.5 ("por que a conferência vem antes"), §4.1, §4.2, §4.4 e §5.1; [`10`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §4 (N1, N8) e §5 (U1); regra [`api-contract`](../../rules/api-contract.md) |
+| Fase         | 3 · Fiscal, construção antecipada ([ADR-001 do fiscal](../../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12) |
+| Dependências | [FIS-01](./SPEC-01-BASE-FISCAL.md) (configuração, cliente HTTP, erros, `chavesEmCamelCase`). **Não** depende da base Prisma |
+| Bloqueia     | [FIS-04](../SPEC-04-EMISSAO-CONSULTA-FISCAL.md) (reaproveita o formato do pedido, as regras de modelo e ambiente, a tradução da recusa e a porta `EmissorFiscal`) |
+| Referência   | Plano [`09`](../../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.1 (F2), §1.4 (E1), §1.5 ("por que a conferência vem antes"), §4.1, §4.2, §4.4 e §5.1; [`10`](../../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §4 (N1, N8) e §5 (U1); regra [`api-contract`](../../../rules/api-contract.md) |
 
-> **Revisão 1 (2026-12-12) — formato da `api-contract` (usuário):** a resposta usa `camelCase` (inclusive dentro de `itens` e `totais`); a recusa da conferência deixou de ser um objeto em `detalhes` e virou **três códigos** (um por camada: conta, regras, sem camada) com a **lista de campos** em `detalhes`; `MODELO_NAO_LIBERADO` e `AMBIENTE_NAO_LIBERADO` passaram de 422 para **409** (regra de negócio, `api-contract` §5). Ver [FIS-01](./completed/SPEC-01-BASE-FISCAL.md) D-11.
+> **Revisão 1 (2026-12-12) — formato da `api-contract` (usuário):** a resposta usa `camelCase` (inclusive dentro de `itens` e `totais`); a recusa da conferência deixou de ser um objeto em `detalhes` e virou **três códigos** (um por camada: conta, regras, sem camada) com a **lista de campos** em `detalhes`; `MODELO_NAO_LIBERADO` e `AMBIENTE_NAO_LIBERADO` passaram de 422 para **409** (regra de negócio, `api-contract` §5). Ver [FIS-01](./SPEC-01-BASE-FISCAL.md) D-11.
+
+> **Revisão 2 (2026-12-12) — ajustes da implementação (nenhum muda o escopo):**
+> - **OpenAPI da NotaBig não consultado:** ele não está no repositório e esta sessão não fala com a NotaBig. As premissas DV-14 (`numero`/`serie` inteiros), DV-20 (prefixo de `ref`), DV-32 (200 com `confere: false` repassado) e DV-34 (formato de `divergencias`/`problemas`) continuam premissas, a conferir no teste real (critério 11).
+> - **Mensagens que a §6.5 não fixou** (escritas no mesmo estilo): "O CNPJ deve ter 14 dígitos.", "O CPF deve ser enviado entre aspas.", "A razão social deve ser um texto.", "A natureza da operação deve ser um texto.", "O número da nota deve ser um inteiro positivo.", "A série da nota deve ser um inteiro positivo.", "O endereço deve ser um objeto.", "O emitente deve ser um objeto.", "O destinatário deve ser um objeto.", "Os itens devem ser uma lista.", "As formas de pagamento devem ser uma lista.". Campo ausente ou `null` sempre recebe "Campo obrigatório.". O schema é uma função, `esquemaDoPedidoDeNota(refObrigatoria)`, para a FIS-04 reaproveitar com a `ref` obrigatória.
+> - **"`error` no log" (§6.3 passo 5) para `RECUSADO_PELA_SEFAZ`/`EM_ANDAMENTO` na conferência:** não há linha extra. O caso de uso não tem logger (a porta `Diario` é da FIS-04); a linha da chamada, escrita pelo cliente HTTP, já registra o status (422 ou 409) e o desfecho `RECUSADO`. A resposta é 503 `NOTABIG_RESPOSTA_INESPERADA`, como pedido.
+> - **422 com `camada: "sefaz"`** já é classificado aqui como `RECUSADO_PELA_SEFAZ` (`extras: { camada: 'sefaz' }`); a FIS-04 acrescenta a `nota`.
+> - **`respostaInesperadaDaNotabig()`** saiu de dentro do `traduzirErroDoProvedor` (FIS-01) para `dominio/erros.ts`, para os dois usarem a mesma mensagem.
+> - **Caso 10.5.5 (campos extras):** conferido na NotaBig falsa (ponta a ponta: o corpo que chega lá é igual ao enviado), em vez de na porta em memória.
+> - **Critério 9 (não admin 403):** mesma situação da DV-35 (FIS-01 Revisão 3): o guard não confere papel; não verificado.
+> - **Fora da lista:** nenhum arquivo além dos da §3 (os de apoio de teste da FIS-01 foram reaproveitados).
 
 ## 1. Objetivo
 
@@ -125,7 +135,7 @@ Saída (formato da `api-contract` §4):
 
 Os nomes internos de `itens` e `totais` não estão fechados (o OpenAPI não está no repositório e a N8 pede a lista completa): a conversão mecânica garante o `camelCase` sem precisar conhecer cada campo.
 
-### 4.2. Erros (acrescentam à [tabela comum da FIS-01 §4.2](./completed/SPEC-01-BASE-FISCAL.md#42-tradução-comum-dos-erros-da-notabig-vale-para-todas-as-rotas-do-módulo))
+### 4.2. Erros (acrescentam à [tabela comum da FIS-01 §4.2](./SPEC-01-BASE-FISCAL.md#42-tradução-comum-dos-erros-da-notabig-vale-para-todas-as-rotas-do-módulo))
 
 | Situação | Status | `codigo` | `mensagem` | `detalhes` |
 |----------|:------:|----------|------------|------------|
@@ -384,17 +394,17 @@ Nenhum.
 
 Reaproveitam e refinam os do `09` §5.1.
 
-- [ ] 1. Corpo válido devolve **200** com `confere: true` e os 6 campos da §4.1 em `camelCase` (inclusive as chaves dentro de `itens` e `totais`), e **não cria registro** (a porta de registro nem existe nesta spec; na FIS-04, teste de regressão confere zero gravações).
-- [ ] 2. Divergência de conta vira **422 `NOTA_RECUSADA_NA_CONTA`** e problema de regra vira **422 `NOTA_RECUSADA_NAS_REGRAS`**, os dois com a lista de campos da §4.3; 422 só com `errors` vira `NOTA_RECUSADA_NA_CONFERENCIA` com a lista dos `errors`.
-- [ ] 3. Corpo sem `emitente` é barrado localmente com a **lista** de campos; corpo sem `emitente`, sem `items` e com `ambiente: 3` devolve **os três** problemas na mesma resposta; a NotaBig não é chamada.
-- [ ] 4. `emitente.cnpj`, `emitente.inscricao_estadual`, `emitente.endereco.cep` ou `emitente.endereco.numero` como número JSON: 422 com a mensagem "entre aspas" do campo.
-- [ ] 5. `modelo: 65` → **409 `MODELO_NAO_LIBERADO`**; `ambiente: 1` com o padrão → **409 `AMBIENTE_NAO_LIBERADO`**; os dois com `detalhes: null` e **sem chamar** a NotaBig. Com `FISCAL_AMBIENTES_LIBERADOS=1,2`, `ambiente: 1` chama.
-- [ ] 6. `modelo: 55` sem `destinatario` → 422 `ENTRADA_INVALIDA` (campo `destinatario`).
-- [ ] 7. O `xml`, o corpo da nota e os dados do destinatário **não** aparecem no log capturado; o CNPJ aparece só mascarado.
-- [ ] 8. Contra o servidor HTTP falso: 401, 403 (`nfe:emitir` na mensagem), 404 (configuração inválida), 429 e tempo esgotado → códigos da tabela comum com `detalhes: null`; **uma** chamada só por pedido (sem retentativa).
-- [ ] 9. Sem token 401; não admin 403; NotaBig não configurada 503 `NOTABIG_NAO_CONFIGURADA`.
-- [ ] 10. `openapi.json` com a rota; `typecheck`, `fronteiras` e testes verdes.
-- [ ] 11. **Teste real em homologação** (com o usuário, `ambiente: 2`, refs com o prefixo de teste): um corpo correto devolve `confere: true`; um corpo com total errado devolve `NOTA_RECUSADA_NA_CONTA`. Conferir aí o formato real de `divergencias` e `problemas` (DV-34). Marcado para a skill `verify`.
+- [x] 1. Corpo válido devolve **200** com `confere: true` e os 6 campos da §4.1 em `camelCase` (inclusive as chaves dentro de `itens` e `totais`), e **não cria registro** (a porta de registro nem existe nesta spec; na FIS-04, teste de regressão confere zero gravações). _(verificado: `rotas-v2.test.ts` (1) e `emissor-notabig.test.ts` (2); a conferência não tem porta de registro (nada é gravado))_
+- [x] 2. Divergência de conta vira **422 `NOTA_RECUSADA_NA_CONTA`** e problema de regra vira **422 `NOTA_RECUSADA_NAS_REGRAS`**, os dois com a lista de campos da §4.3; 422 só com `errors` vira `NOTA_RECUSADA_NA_CONFERENCIA` com a lista dos `errors`. _(verificado: `rotas-v2.test.ts` (2), `conferir-nota.test.ts` (4) e `mapper-erros.test.ts` (422 pela camada))_
+- [x] 3. Corpo sem `emitente` é barrado localmente com a **lista** de campos; corpo sem `emitente`, sem `items` e com `ambiente: 3` devolve **os três** problemas na mesma resposta; a NotaBig não é chamada. _(verificado: `rotas-v2.test.ts` (3), com zero pedidos na NotaBig falsa)_
+- [x] 4. `emitente.cnpj`, `emitente.inscricao_estadual`, `emitente.endereco.cep` ou `emitente.endereco.numero` como número JSON: 422 com a mensagem "entre aspas" do campo. _(verificado: `rotas-v2.test.ts` (tabela de quebras: CNPJ, IE, CEP e número do endereço))_
+- [x] 5. `modelo: 65` → **409 `MODELO_NAO_LIBERADO`**; `ambiente: 1` com o padrão → **409 `AMBIENTE_NAO_LIBERADO`**; os dois com `detalhes: null` e **sem chamar** a NotaBig. Com `FISCAL_AMBIENTES_LIBERADOS=1,2`, `ambiente: 1` chama. _(verificado: `rotas-v2.test.ts` (5, inclusive o app com `1,2` liberados) e `conferir-nota.test.ts` (2))_
+- [x] 6. `modelo: 55` sem `destinatario` → 422 `ENTRADA_INVALIDA` (campo `destinatario`). _(verificado: `rotas-v2.test.ts` ("NF-e sem destinatário"))_
+- [x] 7. O `xml`, o corpo da nota e os dados do destinatário **não** aparecem no log capturado; o CNPJ aparece só mascarado. _(verificado: `rotas-v2.test.ts` (7) e `emissor-notabig.test.ts` (6): varredura do log capturado)_
+- [x] 8. Contra o servidor HTTP falso: 401, 403 (`nfe:emitir` na mensagem), 404 (configuração inválida), 429 e tempo esgotado → códigos da tabela comum com `detalhes: null`; **uma** chamada só por pedido (sem retentativa). _(verificado: `rotas-v2.test.ts` (8), `emissor-notabig.test.ts` (5) e `conferir-nota.test.ts` (6))_
+- [ ] 9. Sem token 401; não admin 403; NotaBig não configurada 503 `NOTABIG_NAO_CONFIGURADA`. _(**em parte**: 401 e 503 verificados em `rotas-v2.test.ts` (9); o 403 **não verificado**, DV-35)_
+- [x] 10. `openapi.json` com a rota; `typecheck`, `fronteiras` e testes verdes. _(verificado: `openapi.json` regerado com `POST /v2/fiscal/nfe/conferir`; `typecheck`, `fronteiras`, `openapi:conferir` e os 443 testes verdes)_
+- [ ] 11. **Teste real em homologação** (com o usuário, `ambiente: 2`, refs com o prefixo de teste): um corpo correto devolve `confere: true`; um corpo com total errado devolve `NOTA_RECUSADA_NA_CONTA`. Conferir aí o formato real de `divergencias` e `problemas` (DV-34). Marcado para a skill `verify`. _(**não verificado**: teste real em homologação é do usuário, depende do `.env`, da janela até 2026-12-19 e da confirmação na hora; fica para a skill `verify`)_
 
 ## 10. Casos de teste
 

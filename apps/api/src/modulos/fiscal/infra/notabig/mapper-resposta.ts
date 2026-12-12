@@ -10,6 +10,7 @@
 import { z } from 'zod'
 import { ErroDoProvedor } from '../../dominio/erros'
 import type { IdentidadeDoToken } from '../../aplicacao/portas/consulta-do-token'
+import type { Conferencia } from '../../aplicacao/portas/emissor-fiscal'
 
 // O formato mínimo que esperamos do GET /eu, nos nomes DA NOTABIG.
 // "looseObject" aceita campos novos da NotaBig sem falhar; eles só não chegam à nossa resposta.
@@ -48,4 +49,29 @@ export function chavesEmCamelCase(valor: unknown): unknown {
   if (typeof valor === 'object' && valor !== null)
     return Object.fromEntries(Object.entries(valor).map(([chave, dentro]) => [paraCamelCase(chave), chavesEmCamelCase(dentro)]))
   return valor
+}
+
+// ── Conferência (fiscal FIS-03 §6.4) ─────────────────────────────────────────────
+
+// O mínimo que esperamos da conferência, nos nomes da NotaBig.
+const respostaDaConferencia = z.looseObject({
+  confere: z.boolean(),
+  modelo: z.number().int(),
+  chave: z.string(),
+  xml: z.string(),
+  itens: z.array(z.unknown()).default([]), //                 ausente vira lista vazia
+  totais: z.record(z.string(), z.unknown()).default({}), //  ausente vira objeto vazio
+})
+
+// POST /nfe/conferir: lê a resposta e devolve no NOSSO formato.
+export function lerConferencia(status: number, corpo: unknown, id: string): Conferencia {
+  const lido = respostaDaConferencia.safeParse(corpo)
+  if (!lido.success) throw respostaForaDoFormato(lido.error, status, id)
+  const c = lido.data
+  // "itens" e "totais" não têm formato fechado: só as CHAVES viram camelCase (FIS-01 §6.6).
+  return {
+    confere: c.confere, modelo: c.modelo, chave: c.chave, xml: c.xml,
+    itens: chavesEmCamelCase(c.itens) as unknown[],
+    totais: chavesEmCamelCase(c.totais) as Record<string, unknown>,
+  }
 }

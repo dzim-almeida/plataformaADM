@@ -5,7 +5,7 @@
 | Status       | Backlog |
 | Lugar        | Sistema novo (`apps/api/prisma/`, `apps/api/src/modulos/fiscal/`) |
 | Fase         | 3 · Fiscal, construção antecipada ([ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12) |
-| Dependências | [FIS-01](./completed/SPEC-01-BASE-FISCAL.md) **com a base Prisma**; [FIS-03](./SPEC-03-CONFERENCIA-FISCAL.md) (formato do pedido, modelo, ambiente, `ref`, tradução da recusa, porta `EmissorFiscal`). Para o teste real: certificado ativo do CNPJ de teste no cofre (já está, segundo o `10` N10) |
+| Dependências | [FIS-01](./completed/SPEC-01-BASE-FISCAL.md) **com a base Prisma**; [FIS-03](./completed/SPEC-03-CONFERENCIA-FISCAL.md) (formato do pedido, modelo, ambiente, `ref`, tradução da recusa, porta `EmissorFiscal`). Para o teste real: certificado ativo do CNPJ de teste no cofre (já está, segundo o `10` N10) |
 | Bloqueia     | — (próximos planos: cancelamento, carta, inutilização, arquivos, NFC-e, ponte `legado-erp`, tarefa `conferir-pendentes`) |
 | Referência   | Plano [`09`](../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.2, §1.4 (E1, E2, E4), §4 inteira e §5.2 (F4); [`08`](../../../docs/fiscal-v2/08-emissao-nfe.md) §3 (E2); [`10`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §3 (numeração), §4 (N1, N5, N6, N7) e §5 (U2, U5); regra [`api-contract`](../../rules/api-contract.md); skill [`migration`](../../skills/migration/SKILL.md) |
 
@@ -79,7 +79,7 @@ Emitir a NF-e (modelo 55) pela NotaBig e consultá-la, guardando **o nosso regis
 |------|-------|
 | Quem chama | Painel administrativo (ou teste) · `@RotaDoAdmin()` (U1) |
 | NotaBig | `POST /nfe` (`nfe:emitir`). Limites: 60 pedidos/min em teste; em produção, 30/min por CNPJ neste método |
-| Corpo | O `PedidoDeNota` da [FIS-03 §6.5](./SPEC-03-CONFERENCIA-FISCAL.md#65-formato-do-pedido-httpesquemasts) (formato da NotaBig), **repassado**, com a `ref` **obrigatória** (1 a 60 caracteres) |
+| Corpo | O `PedidoDeNota` da [FIS-03 §6.5](./completed/SPEC-03-CONFERENCIA-FISCAL.md#65-formato-do-pedido-httpesquemasts) (formato da NotaBig), **repassado**, com a `ref` **obrigatória** (1 a 60 caracteres) |
 | Sucesso | **201** quando esta chamada **criou** o registro da nota; **200** quando o registro já existia (repetição ou reenvio da mesma `ref`). Vale para qualquer `situacao` devolvida (`AUTORIZADA`, `PROCESSANDO`...) |
 
 Validações locais **antes** de qualquer gravação ou chamada (`09` §4.2):
@@ -553,7 +553,7 @@ export const respostaDaNota = z.object({
 
 ## 8. Ajustes em outras specs
 
-- **[FIS-03](./SPEC-03-CONFERENCIA-FISCAL.md)** — nenhuma mudança de comportamento: o `nfe.controller.ts` e o `emissor-fiscal.ts` criados lá ganham métodos aqui.
+- **[FIS-03](./completed/SPEC-03-CONFERENCIA-FISCAL.md)** — nenhuma mudança de comportamento: o `nfe.controller.ts` e o `emissor-fiscal.ts` criados lá ganham métodos aqui.
 - **Backup [SPEC-09](../backup/SPEC-09-SCHEMA-PROPRIO-BACKUP.md)** — a primeira migração do `apps/api` passa a ser a desta spec; a da BKP-09 entra depois dela na mesma pasta (a nota de revisão da FIS-01 §8 já cobre).
 
 ## 9. Critérios de aceite

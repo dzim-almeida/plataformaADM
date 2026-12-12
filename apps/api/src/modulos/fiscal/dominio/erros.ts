@@ -72,10 +72,40 @@ export function traduzirErroDoProvedor(erro: ErroDoProvedor, como: ComoTraduzir)
     case 'INCERTO':
       // "Resposta estranha" (veio 2xx, mas fora do formato) tem código próprio; o resto é "sem resposta".
       return erro.statusHttp !== null && erro.statusHttp < 300
-        ? new ErroDeNegocio('NOTABIG_RESPOSTA_INESPERADA', 'A NotaBig respondeu num formato inesperado. Avise o suporte técnico.', 'INDISPONIVEL')
+        ? respostaInesperadaDaNotabig()
         : new ErroDeNegocio('NOTABIG_SEM_RESPOSTA', como.mensagemSemResposta ?? 'Sem resposta da NotaBig. Tente de novo em instantes.', 'INDISPONIVEL')
     default:
       // Um desfecho de recusa chegou aqui: a spec da rota esqueceu de tratar. É bug: vira 500 no filtro.
       throw new Error(`desfecho ${erro.desfecho} sem tradução nesta rota`)
   }
+}
+
+// 503: a NotaBig respondeu algo que esta rota não espera (formato estranho, ou um desfecho
+// que não deveria acontecer aqui). Problema para o suporte técnico olhar.
+export function respostaInesperadaDaNotabig(): ErroDeNegocio {
+  return new ErroDeNegocio('NOTABIG_RESPOSTA_INESPERADA', 'A NotaBig respondeu num formato inesperado. Avise o suporte técnico.', 'INDISPONIVEL')
+}
+
+// ── Conferência e emissão (fiscal FIS-03 §4.2) ─────────────────────────────────
+
+// 409: o valor é válido, só não está liberado nesta fase (regra de negócio, api-contract §5).
+export function modeloNaoLiberado(): ErroDeNegocio {
+  return new ErroDeNegocio('MODELO_NAO_LIBERADO', 'Esta plataforma só emite NF-e (modelo 55) por enquanto.', 'CONFLITO')
+}
+
+export function ambienteNaoLiberado(): ErroDeNegocio {
+  return new ErroDeNegocio('AMBIENTE_NAO_LIBERADO', 'Esta plataforma só emite em homologação (ambiente 2) por enquanto.', 'CONFLITO')
+}
+
+// A NotaBig recusou a nota ANTES da Sefaz (422). A "camada" (que a infra guardou nos extras)
+// escolhe o código; a lista de campos vai em "detalhes" (null quando a NotaBig não apontou nenhum).
+export function notaRecusadaNaConferencia(erro: ErroDoProvedor): ErroDeNegocio {
+  const detalhes = erro.camposRecusados.length > 0 ? erro.camposRecusados : null
+  const camada = erro.extras.camada
+  if (camada === 'conta')
+    return new ErroDeNegocio('NOTA_RECUSADA_NA_CONTA', 'A conta da nota não confere com a da NotaBig.', 'ENTRADA_INVALIDA', detalhes)
+  if (camada === 'regras')
+    return new ErroDeNegocio('NOTA_RECUSADA_NAS_REGRAS', 'A nota não passou nas regras da Sefaz conferidas pela NotaBig.', 'ENTRADA_INVALIDA', detalhes)
+  // Sem camada: a mensagem leva o texto da NotaBig (ex.: "dados inválidos").
+  return new ErroDeNegocio('NOTA_RECUSADA_NA_CONFERENCIA', `A NotaBig recusou a nota: ${erro.message}`, 'ENTRADA_INVALIDA', detalhes)
 }

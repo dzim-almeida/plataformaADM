@@ -54,7 +54,7 @@ Criar o esqueleto do módulo `fiscal` no sistema novo e tudo o que as specs segu
 | Item | Onde |
 |------|------|
 | Enviar e conferir certificado | [FIS-02](../SPEC-02-CERTIFICADO-FISCAL.md) |
-| Conferência da nota | [FIS-03](../SPEC-03-CONFERENCIA-FISCAL.md) |
+| Conferência da nota | [FIS-03](./SPEC-03-CONFERENCIA-FISCAL.md) |
 | Tabela `fiscal.nota`, emissão e consulta | [FIS-04](../SPEC-04-EMISSAO-CONSULTA-FISCAL.md) |
 | Tela do painel para estas rotas | Fora da série (sem spec do painel nesta entrega; o admin chama pela API ou por teste) |
 | Rotação automática do token de 90 dias | Pendência N2 do [`10`](../../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §4 (não há rota no OpenAPI) |
@@ -721,7 +721,7 @@ datasource db {
 - [x] 16. No banco descartável dos testes de integração, o client conecta (`SELECT 1`) e `prisma migrate deploy` do `apps/api` roda sem erro **depois** do schema do legado, sem criar nem alterar nada no `public` (conferido por consulta ao `information_schema`). _(verificado: `prisma.integracao.test.ts` (1 e 16/17), com o PostgreSQL 16 local e descartável)_
 - [x] 17. A tabela `_prisma_migrations` do `apps/api` fica no schema `api_migracoes` e a do legado continua intacta no `public`. _(verificado: `prisma.integracao.test.ts` (2 e 16/17))_
 - [x] 18. `npm run fronteiras --workspace=apps/api` passa, e um arquivo de teste em `aplicacao/` importando `plataforma/banco/prisma.ts` é recusado pela regra `prisma-so-na-infra` (conferido uma vez, sem commitar o arquivo). _(verificado: `npm run fronteiras` verde; arquivo temporário em `fiscal/aplicacao/` importando `plataforma/banco/prisma.ts` recusado por `prisma-so-na-infra` (e apagado))_
-- [x] 19. CI (`api.yml`) verde com o passo novo; `infra/deploy.sh` lido e conferido (sem rodar: deploy é do usuário). _(verificado: os passos do `api.yml` rodados localmente na mesma ordem, com o passo novo; `infra/deploy.sh` relido e conferido com `bash -n`, sem rodar; o resultado do CI no GitHub para o commit está no relatório da sessão)_
+- [x] 19. CI (`api.yml`) verde com o passo novo; `infra/deploy.sh` lido e conferido (sem rodar: deploy é do usuário). _(verificado: os passos do `api.yml` rodados localmente na mesma ordem, com o passo novo; `infra/deploy.sh` relido e conferido com `bash -n`, sem rodar; CI do GitHub **verde** no commit `3450087` (job `api`, conferido depois do push))_
 
 **Gerais**
 

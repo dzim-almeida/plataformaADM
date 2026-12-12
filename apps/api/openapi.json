@@ -293,6 +293,37 @@
           "fiscal (painel)"
         ]
       }
+    },
+    "/v2/fiscal/nfe/conferir": {
+      "post": {
+        "operationId": "NfeController_conferir",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeConferenciaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConferenciaDaNota"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "fiscal (painel)"
+        ]
+      }
     }
   },
   "info": {
@@ -1485,6 +1516,182 @@
               "permissoes",
               "tokenVenceEm",
               "aviso"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PedidoDeConferenciaDto": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "ambiente": {
+            "type": "number",
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "modelo": {
+            "type": "number",
+            "enum": [
+              55,
+              65
+            ]
+          },
+          "numero": {
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0
+          },
+          "serie": {
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0
+          },
+          "natureza_operacao": {
+            "type": "string"
+          },
+          "consumidor_final": {},
+          "presenca_comprador": {},
+          "modalidade_frete": {},
+          "emitente": {
+            "type": "object",
+            "properties": {
+              "cnpj": {
+                "type": "string",
+                "pattern": "^\\d{14}$"
+              },
+              "razao_social": {
+                "type": "string"
+              },
+              "inscricao_estadual": {
+                "type": "string"
+              },
+              "codigo_regime_tributario": {},
+              "endereco": {
+                "type": "object",
+                "properties": {
+                  "cep": {
+                    "type": "string"
+                  },
+                  "numero": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "cnpj",
+              "razao_social",
+              "inscricao_estadual",
+              "codigo_regime_tributario",
+              "endereco"
+            ],
+            "additionalProperties": {}
+          },
+          "destinatario": {
+            "type": "object",
+            "properties": {
+              "cnpj": {
+                "type": "string",
+                "pattern": "^\\d{14}$"
+              },
+              "cpf": {
+                "type": "string"
+              },
+              "inscricao_estadual": {
+                "type": "string"
+              },
+              "endereco": {
+                "type": "object",
+                "properties": {
+                  "cep": {
+                    "type": "string"
+                  },
+                  "numero": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": {}
+              }
+            },
+            "additionalProperties": {}
+          },
+          "items": {
+            "minItems": 1,
+            "type": "array",
+            "items": {}
+          },
+          "formas_pagamento": {
+            "minItems": 1,
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "ambiente",
+          "modelo",
+          "numero",
+          "serie",
+          "natureza_operacao",
+          "consumidor_final",
+          "presenca_comprador",
+          "modalidade_frete",
+          "emitente",
+          "items",
+          "formas_pagamento"
+        ]
+      },
+      "ConferenciaDaNota": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "confere": {
+                "type": "boolean"
+              },
+              "modelo": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "chave": {
+                "type": "string",
+                "description": "Chave de acesso de 44 dígitos (muda a cada conferência)"
+              },
+              "xml": {
+                "type": "string",
+                "description": "A nota montada, SEM assinatura"
+              },
+              "itens": {
+                "type": "array",
+                "items": {},
+                "description": "Itens calculados pela NotaBig, com as chaves em camelCase"
+              },
+              "totais": {
+                "type": "object",
+                "additionalProperties": {},
+                "description": "Totais calculados pela NotaBig, com as chaves em camelCase"
+              }
+            },
+            "required": [
+              "confere",
+              "modelo",
+              "chave",
+              "xml",
+              "itens",
+              "totais"
             ]
           }
         },

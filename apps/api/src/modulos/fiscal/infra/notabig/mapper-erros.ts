@@ -46,14 +46,61 @@ export function camposDeErrors(corpo: unknown): CampoRecusado[] {
   return campos
 }
 
-// Monta o ErroDoProvedor de uma resposta 4xx (parte comum: pelo status).
+// O primeiro valor que for texto entre as chaves dadas (ex.: campo, caminho ou path).
+function primeiroTexto(item: Record<string, unknown>, chaves: string[]): string | null {
+  for (const chave of chaves) if (typeof item[chave] === 'string' && item[chave] !== '') return item[chave] as string
+  return null
+}
+
+// Um item de "divergencias" (camada conta) ou "problemas" (camada regras) → { campo, mensagem }
+// (fiscal FIS-03 §4.3). O formato interno desses itens NÃO está no plano 09: esta regra é
+// premissa (DV-34), a conferir no OpenAPI da NotaBig e no teste real. Se mudar, muda só aqui.
+function campoDoItem(item: unknown, mensagemPadrao: string): CampoRecusado {
+  const objeto = ehObjeto(item) ? item : {}
+  const campo = primeiroTexto(objeto, ['campo', 'caminho', 'path']) ?? 'nota'
+  let mensagem = primeiroTexto(objeto, ['mensagem', 'message', 'descricao', 'motivo']) ?? mensagemPadrao
+  // Valor que a NotaBig calculou × o que veio na nota, quando ela manda os dois.
+  const esperado = objeto.esperado ?? objeto.calculado
+  if (esperado !== undefined && objeto.informado !== undefined)
+    mensagem += ` (esperado: ${String(esperado)}; informado: ${String(objeto.informado)})`
+  return { campo, mensagem }
+}
+
+// Os itens de uma lista do corpo (divergencias ou problemas), cada um pela regra acima.
+function camposDaLista(corpo: Record<string, unknown>, chave: string, mensagemPadrao: string): CampoRecusado[] {
+  const lista = corpo[chave]
+  return Array.isArray(lista) ? lista.map(item => campoDoItem(item, mensagemPadrao)) : []
+}
+
+// O 422 da NotaBig, classificado pela "camada" (fiscal FIS-03 §6.4):
+// - conta: a conta da nota não fecha (refeita centavo a centavo);
+// - regras: o XML não passou nas regras da Sefaz conferidas antes;
+// - sefaz: a Sefaz rejeitou ou denegou (a FIS-04 trata);
+// - sem camada: campo faltando ou inválido ("errors").
+function erroDo422(resposta: RespostaDaNotabig, idDaRequisicao: string): ErroDoProvedor {
+  const corpo = ehObjeto(resposta.corpo) ? resposta.corpo : {}
+  const mensagem = mensagemDoCorpo(corpo)
+  const errors = camposDeErrors(corpo)
+  const novo = (desfecho: DesfechoDoErro, campos: CampoRecusado[], extras: Record<string, unknown>) =>
+    new ErroDoProvedor(desfecho, mensagem, resposta.status, campos, extras, idDaRequisicao, resposta.segundosParaEsperar)
+
+  if (corpo.camada === 'conta')
+    return novo('RECUSADO_ANTES_DA_SEFAZ', [...errors, ...camposDaLista(corpo, 'divergencias', 'Divergência na conta da nota.')], { camada: 'conta' })
+  if (corpo.camada === 'regras')
+    return novo('RECUSADO_ANTES_DA_SEFAZ', [...errors, ...camposDaLista(corpo, 'problemas', 'Problema nas regras da Sefaz.')], { camada: 'regras' })
+  if (corpo.camada === 'sefaz') return novo('RECUSADO_PELA_SEFAZ', [], { camada: 'sefaz' })
+  return novo('RECUSADO_ANTES_DA_SEFAZ', errors, { camada: null })
+}
+
+// Monta o ErroDoProvedor de uma resposta 4xx. O 422 é lido pela camada; o resto, pelo status.
 export function erroDaNotabig(resposta: RespostaDaNotabig, idDaRequisicao: string): ErroDoProvedor {
+  if (resposta.status === 422) return erroDo422(resposta, idDaRequisicao)
   return new ErroDoProvedor(
     desfechoPeloStatus(resposta.status),
     mensagemDoCorpo(resposta.corpo),
     resposta.status,
     camposDeErrors(resposta.corpo),
-    {}, // a parte comum não precisa de extras; FIS-03 e FIS-04 acrescentam os deles
+    {}, // fora do 422 não há extras
     idDaRequisicao,
     resposta.segundosParaEsperar,
   )

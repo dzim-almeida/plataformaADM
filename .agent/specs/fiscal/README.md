@@ -16,7 +16,7 @@ Primeira entrega fiscal no sistema novo, pela **NotaBig**: certificado A1, confe
 |------|---------|-------|----------|---------------|
 | FIS-01 | [`SPEC-01-BASE-FISCAL.md`](./completed/SPEC-01-BASE-FISCAL.md) | Sistema novo (+ plataforma, CI, deploy) | Concluída (2026-12-12) | Configuração e cliente da NotaBig, tradução de erros, `GET /v2/fiscal/eu` e a base Prisma do `apps/api` (Spec A do `09`) |
 | FIS-02 | [`SPEC-02-CERTIFICADO-FISCAL.md`](./SPEC-02-CERTIFICADO-FISCAL.md) | Sistema novo | Backlog | Enviar e conferir o certificado A1 (Spec B) |
-| FIS-03 | [`SPEC-03-CONFERENCIA-FISCAL.md`](./SPEC-03-CONFERENCIA-FISCAL.md) | Sistema novo | Backlog | Conferir a nota sem emitir; formato do pedido; porta `EmissorFiscal` (Spec C) |
+| FIS-03 | [`SPEC-03-CONFERENCIA-FISCAL.md`](./completed/SPEC-03-CONFERENCIA-FISCAL.md) | Sistema novo | Concluída (2026-12-12) | Conferir a nota sem emitir; formato do pedido; porta `EmissorFiscal` (Spec C) |
 | FIS-04 | [`SPEC-04-EMISSAO-CONSULTA-FISCAL.md`](./SPEC-04-EMISSAO-CONSULTA-FISCAL.md) | Sistema novo (+ migração) | Backlog | Emitir e consultar NF-e; tabela `fiscal.nota`; situações e `confirmar-nota` (Spec D) |
 
 > Spec ativa: o link passa a ser `../active/SPEC-NN-....md`. Spec concluída: o link passa a ser `./completed/SPEC-NN-....md` e a situação, `Concluída (AAAA-MM-DD)`.
