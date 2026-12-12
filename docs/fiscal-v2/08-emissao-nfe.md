@@ -5,6 +5,7 @@
 | Tipo | Desenho aprovado e registro de pendências. **Nenhum código foi criado** |
 | Data | 2026-12-11 |
 | Base | [`06-estrutura-consolidada.md`](./06-estrutura-consolidada.md) (árvore vigente). Os arquivos `NOVO` abaixo foram **aprovados pelo usuário** em 2026-12-11 |
+| Atualização | **2026-12-12:** o OpenAPI novo da NotaBig mudou partes deste desenho (sem ficha de empresa, sem token da loja, situações e corpo repassados como a NotaBig). O plano vigente da primeira entrega é o [`09`](./09-plano-primeira-entrega-notabig.md); este documento segue válido para E1 a E6, fluxo da E2 e tarefa de pendentes |
 | Complementa | [`02-planejamento-nfe-mvp.md`](./02-planejamento-nfe-mvp.md) (etapas M0 a M7) e [`07-pendencias-empresa.md`](./07-pendencias-empresa.md) (cadastro, em standby) |
 | Escopo | NF-e primeiro. O núcleo é reaproveitável por NFC-e e NFS-e (decisão E1) |
 

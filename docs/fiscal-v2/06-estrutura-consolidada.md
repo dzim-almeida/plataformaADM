@@ -131,6 +131,8 @@ Esta revisão encontrou problemas na árvore anterior. Os três primeiros são c
 | 6 | **`ativar-emissao.ts` sobrepõe o cadastro.** Ele faz cadastro, certificado e ativação, que já estão nos casos de `empresa/` | Vira só orquestrador: chama `cadastrar-empresa`, `enviar-certificado` e `verificar-habilitacao`, nessa ordem | Lógica em um lugar só. A rota `/erp/fiscal/ativacao` continua igual para o ERP |
 | 7 | **Tarefa de verificação remota ausente** | `tarefas/verificar-empresas.ts` (decisão 4 do doc 04, pendente) | Sem tarefa, o resultado da verificação envelhece |
 
+> **Atualização de 2026-12-12:** o OpenAPI novo da NotaBig não tem cadastro de empresa. A sub-área `empresa/`, `provedor-de-empresa.ts`, `mapper-empresa.ts`, `empresa-notabig.ts`, `empresa.controller.ts`, `empresa-fiscal-prisma.ts`, `verificar-empresas.ts` e `ativar-emissao.ts` saem da árvore da §1; entram a porta `cofre-de-certificados.ts` e o caso `certificado/`. A árvore enxuta da primeira entrega está em [`09-plano-primeira-entrega-notabig.md`](./09-plano-primeira-entrega-notabig.md) §2.
+
 ### 3.1 Ajustes pendentes (após ler o OpenAPI de empresa, 2026-12-11)
 
 Registrados em [`07-pendencias-empresa.md`](./07-pendencias-empresa.md). A árvore da §1 **ainda não** reflete estes itens. Eles só entram nela depois de resolvidos:

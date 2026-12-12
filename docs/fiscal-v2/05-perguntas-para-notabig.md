@@ -1,5 +1,7 @@
 # Fiscal v2 · 05. Perguntas para a equipe da NotaBig
 
+> **Parcialmente superado em 2026-12-12.** O OpenAPI atualizado respondeu ou tornou obsoletas a maioria destas perguntas (cadastro de empresa, token da loja, CSC, protocolo, carta, inutilização...). A lista vigente é o Anexo B do [`09-plano-primeira-entrega-notabig.md`](./09-plano-primeira-entrega-notabig.md) (N1 a N10); o mapa de respostas está no Anexo A. **Não envie esta mensagem como está.**
+
 | Campo | Valor |
 |-------|-------|
 | Tipo | Texto pronto para enviar. **Não foi enviado**: não há canal de envio disponível daqui |

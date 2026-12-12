@@ -1,5 +1,7 @@
 # Fiscal v2 · 07. Pendências do cadastro de empresa (NotaBig)
 
+> **SUPERADO em 2026-12-12.** O OpenAPI atualizado da NotaBig **não tem rota de empresa** (nem token da loja, nem CSC): os dados do emitente vão em cada nota e o certificado é enviado por CNPJ (`POST /certificados`). Este documento fica como histórico. O plano vigente é o [`09-plano-primeira-entrega-notabig.md`](./09-plano-primeira-entrega-notabig.md) (Anexo A).
+
 | Campo | Valor |
 |-------|-------|
 | Tipo | Registro de pendências. **Nenhum código foi criado** |
