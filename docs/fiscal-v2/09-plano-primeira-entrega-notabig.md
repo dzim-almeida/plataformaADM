@@ -5,21 +5,14 @@
 | Tipo | Plano de implementação. **Nenhum código foi criado** |
 | Data | 2026-12-12 |
 | Fonte | OpenAPI da NotaBig recebido em 2026-12-12 (`notabig-openapi.yml`, "mescla oficial de 11/12/2026" com os dados de homologação). Substitui o exemplo antigo (`docs/notabig-openapi.exemplo.yaml`) |
-| Escopo analisado | Cabeçalhos, rota de empresa (**não existe**, ver abaixo), certificados e NF-e |
-| Fora do escopo | Cancelamento, carta de correção, inutilização, arquivos (XML e PDF), NFC-e, NFS-e (seção 6) |
+| Escopo analisado | Cabeçalhos, rota de empresa (**não existe**), certificados, NF-e e a rota `/eu` |
+| Fora do escopo | Cancelamento, carta de correção, inutilização, arquivos (XML e PDF), NFC-e, NFS-e (seção 6) e **todas as pendências** (ver [`10`](./10-pendencias-e-divergencias-notabig.md)) |
 | Complementa | [`06`](./06-estrutura-consolidada.md) (árvore) e [`08`](./08-emissao-nfe.md) (desenho da emissão). Substitui o [`07`](./07-pendencias-empresa.md) (cadastro de empresa) |
 | Decisões herdadas | E1 a E6 do [`08`](./08-emissao-nfe.md) e D4 do `07` (a plataforma **não** lê o `.pfx`). Ver §1.4 |
 
-> ## Leia primeiro: o OpenAPI novo muda o plano
+> **Escopo deste documento: somente as rotas** e como elas se organizam. As pendências, divergências e perguntas à NotaBig foram **separadas** no [`10`](./10-pendencias-e-divergencias-notabig.md) e serão resolvidas em outra ocasião. Onde o plano precisa de um valor ainda não decidido, ele usa o **padrão recomendado** (`10` §5) e diz isso.
 >
-> 1. **Não existe cadastro de empresa na NotaBig.** O OpenAPI diz: "não existe cadastro de empresa (`/empresas`) nem token por loja". Os dados do emitente vão **em cada nota**. Por isso o cadastro de empresa (documento `07`, standby) **deixa de existir**: as pendências V21 a V30 e R1 a R6 ficam superadas (Anexo A).
-> 2. **Só há um token, o da plataforma**, com permissões por rota, que **vence em até 90 dias**. A rotação precisa ser planejada (seção 1.3).
-> 3. **O certificado A1 é enviado uma vez por CNPJ** (`POST /certificados`) e fica no cofre da NotaBig. É a substituição direta do "token da loja".
-> 4. **A numeração passa a ser nossa:** `numero` e `serie` são obrigatórios em toda nota. No legado, a numeração parece ficar com a Focus (**a confirmar** no corpo que o ERP envia hoje). Isso é novo e grande (seção 4.6).
-> 5. **A produção só responde de dentro da VPS da NotaBig** (`127.0.0.1:8081`). Fora dela, 404.
-> 6. **O acesso de teste vale só até 19/12/2026.** Hoje é dia 12: restam 7 dias para exercitar tudo em homologação, ou pedimos renovação.
-> 7. **NFS-e não existe neste contrato** (só modelos 55 e 65). O plano antigo da fase 4 fica sem provedor (Anexo B, U6).
-> 8. O PDF enviado ao time da NotaBig sobre **cadastro de empresa está obsoleto**. Não envie (se já enviou, avise que foi superado). Ver Anexo B.
+> **Constatação que molda o plano:** o OpenAPI novo **não tem rota de empresa** (nem token por loja, nem CSC). O certificado é enviado por CNPJ e a emissão usa um único token da plataforma. O cadastro de empresa do `07` deixa de existir.
 
 ---
 
@@ -27,15 +20,15 @@
 
 ### 1.1 O que vamos criar
 
-Quatro features do módulo fiscal, todas na API nova (`apps/api`, rotas `/v2/fiscal/...`). Nesta fase elas são chamadas **pelo painel administrativo e por testes**, sempre em **homologação**:
+Seis rotas, em cinco features do módulo fiscal, todas na API nova (`apps/api`, rotas `/v2/fiscal/...`). Nesta fase elas são chamadas **pelo painel administrativo e por testes**, sempre em **homologação**:
 
 | # | Feature | O que faz | Rota da plataforma | Rota da NotaBig |
 |---|---------|-----------|--------------------|-----------------|
-| F1 | **Certificado ativo** | Envia o A1 de um CNPJ e consulta o certificado ativo daquele CNPJ | `POST /v2/fiscal/certificados` e `GET /v2/fiscal/certificados/{cnpj}` | `POST /certificados` e `GET /certificados/{cnpj}` |
+| F1 | **Certificado ativo** | **Enviar** o A1 de um CNPJ e **conferir** o certificado ativo daquele CNPJ (validade, titular, impressão digital) | `POST /v2/fiscal/certificados` e `GET /v2/fiscal/certificados/{cnpj}` | `POST /certificados` e `GET /certificados/{cnpj}` |
 | F2 | **Conferência da nota** | Confere a nota sem emitir (não grava, não reserva número, não fala com a Sefaz) | `POST /v2/fiscal/nfe/conferir` | `POST /nfe/conferir` |
 | F3 | **Emissão de NF-e** | Emite a NF-e (modelo 55), grava o registro no nosso banco e devolve o resultado | `POST /v2/fiscal/nfe` | `POST /nfe` |
 | F4 | **Consulta da nota** | Lê a nota como está na NotaBig e atualiza o nosso registro (fecha o caso "202 processando") | `GET /v2/fiscal/nfe/{ref}?cnpj=` | `GET /nfe/{ref}` |
-| F0 | **Diagnóstico** (recomendado, a aprovar) | Confere se o token, a chave de teste e as permissões estão certos, e quando o token vence | `GET /v2/fiscal/diagnostico` | `GET /saude` e `GET /eu` |
+| F0 | **Identidade do token (`/eu`)** | Mostra de quem é o token, **todas as permissões** que ele tem e quando vence | `GET /v2/fiscal/eu` | `GET /eu` |
 
 **Regra de ouro da fase (decisão proposta):** a plataforma **repassa a NotaBig de forma transparente**. Dentro de `data`, os nomes de campo são **os da NotaBig** (`valido_ate`, `situacao`, `codigo_sefaz`...). Quem conhece o OpenAPI entende a nossa resposta. A tradução para o formato antigo do ERP fica para a ponte `legado-erp` (seção 6).
 
@@ -56,15 +49,15 @@ Painel / teste  ─▶  /v2/fiscal/...  ─▶  caso de uso  ─▶  PORTA  ─�
 
 | Item | Regra da NotaBig | Como tratamos |
 |------|------------------|---------------|
-| `Authorization: Bearer <id>\|nbk_<aleatório>` | Token **da plataforma**. Gerado no servidor da NotaBig, **mostrado uma única vez**, vence em **até 90 dias** (na troca, o antigo vale mais 24 h). Sem token, vencido ou revogado: 401 | Guardado só em variável de ambiente (`NOTABIG_TOKEN`). Nunca em log, erro, resposta ou git. O diagnóstico (F0) mostra `token_vence_em` para renovar **antes** |
-| Permissões | `certificados:gerir`, `nfe:emitir`, `nfe:consultar` (e depois `nfe:cancelar`, `nfe:corrigir`, `nfe:inutilizar`). Sem a permissão: 403 | Esta fase precisa das **três primeiras**. O exemplo de `GET /eu` lista só duas (`nfe:emitir` e `nfe:consultar`): **pedir `certificados:gerir`** (N3) |
-| `X-Chave-Teste` | **Obrigatório só em homologação**. Ausente ou errado: **404** (não 401) | Variável `NOTABIG_CHAVE_TESTE`. Como o 404 engana, o diagnóstico (F0) separa "chave errada" de "recurso não existe" |
+| `Authorization: Bearer <id>\|nbk_<aleatório>` | Token **da plataforma**. Gerado no servidor da NotaBig, **mostrado uma única vez**, vence em **até 90 dias** (na troca, o antigo vale mais 24 h). Sem token, vencido ou revogado: 401 | Guardado só em variável de ambiente (`NOTABIG_TOKEN`). Nunca em log, erro, resposta ou git. A rota `/eu` (F0) mostra `token_vence_em` para renovar **antes** |
+| Permissões | `certificados:gerir`, `nfe:emitir`, `nfe:consultar` (e depois `nfe:cancelar`, `nfe:corrigir`, `nfe:inutilizar`). Sem a permissão: 403 | Esta fase precisa das **três primeiras**. O exemplo de `GET /eu` lista só duas (`nfe:emitir` e `nfe:consultar`): a rota `/eu` (F0) mostra o que o token **realmente** tem |
+| `X-Chave-Teste` | **Obrigatório só em homologação**. Ausente ou errado: **404** (não 401) | Variável `NOTABIG_CHAVE_TESTE`. Como o 404 engana, traduzimos para `NOTABIG_CONFIGURACAO_INVALIDA` (seção 3.3). No `/eu` o 404 só pode significar chave errada (seção 5.3) |
 | `X-Request-Id` | UUID recomendado em todo pedido. Volta igual na resposta e fica nos logs e na auditoria da NotaBig | **Sempre enviamos**, reaproveitando o id da requisição da plataforma. Um único id liga o nosso log ao da NotaBig |
 | `Accept` e `Content-Type` | `application/json` (XML e PDF só nas rotas de arquivo) | Fixos no cliente HTTP |
 | Limites | Teste: **60 pedidos/min**. Produção: 300/min por cliente e **30/min por CNPJ em `POST /nfe`**. Excedeu: 429 com `Retry-After` | Repassamos o 429 com os segundos de espera. **Sem retentativa automática** (principalmente em `POST`) |
-| Erros | Sempre `{"message": "..."}`. Validação de campo: 422 com `errors` por campo. Recusa da conferência: 422 com `camada` (`conta` ou `regras`). Recusa da Sefaz: 422 com `camada: "sefaz"`, `codigo_sefaz` e `motivo` | Traduzido para o nosso formato `{ erro: { codigo, mensagem, detalhes } }` (seção 4.4). **Não há código de erro estável da NotaBig**: só `message` (N1) |
+| Erros | Sempre `{"message": "..."}`. Validação de campo: 422 com `errors` por campo. Recusa da conferência: 422 com `camada` (`conta` ou `regras`). Recusa da Sefaz: 422 com `camada: "sefaz"`, `codigo_sefaz` e `motivo` | Traduzido para o nosso formato `{ erro: { codigo, mensagem, detalhes } }` (seção 4.4). **Não há código de erro estável da NotaBig**: só `message` |
 | Versão | Quebras vão para `/api/v2`. Na `v1` só entram campos opcionais | Nosso Zod aceita campos extras (a resposta pode ganhar campos) |
-| URL | Teste: `https://notabig-teste.bigtec.vps-kinghost.net/api/v1`. Produção: `http://127.0.0.1:8081/api/v1` (**só de dentro da VPS**) | `NOTABIG_URL_BASE`. Nesta fase só a URL de teste (N4) |
+| URL | Teste: `https://notabig-teste.bigtec.vps-kinghost.net/api/v1`. Produção: `http://127.0.0.1:8081/api/v1` (**só de dentro da VPS**) | `NOTABIG_URL_BASE`. Nesta fase só a URL de teste |
 
 Variáveis novas de ambiente (nomes propostos, só os **nomes** vão para o `.env.example`):
 
@@ -73,8 +66,9 @@ Variáveis novas de ambiente (nomes propostos, só os **nomes** vão para o `.en
 | `NOTABIG_URL_BASE` | URL base da NotaBig |
 | `NOTABIG_TOKEN` | Token `nbk_...` (segredo) |
 | `NOTABIG_CHAVE_TESTE` | Chave do ambiente de teste (segredo; vazia em produção) |
-| `NOTABIG_TIMEOUT_MS` | Tempo máximo de espera por chamada (valor depende de N6) |
+| `NOTABIG_TIMEOUT_MS` | Tempo máximo de espera por chamada (valor padrão definido na spec) |
 | `FISCAL_AMBIENTES_LIBERADOS` | Ambientes aceitos pela plataforma. **Padrão `2`** (homologação): enquanto estiver assim, `ambiente: 1` é recusado por nós, antes de chamar a NotaBig |
+| `FISCAL_AVISO_VENCIMENTO_DIAS` | Quantos dias antes do vencimento do certificado e do token a plataforma acrescenta o `aviso`. Padrão `30` |
 | `FISCAL_ANEXAR_REGISTRO` | `true` anexa o registro do banco na resposta (modo teste, seção 4.5). Padrão `false` |
 
 ### 1.4 Decisões anteriores que continuam valendo
@@ -83,9 +77,9 @@ Variáveis novas de ambiente (nomes propostos, só os **nomes** vão para o `.en
 |---------|--------------------|
 | E1 núcleo reaproveitável | Conferir, emitir e consultar usam o campo `modelo` (55 ou 65). A NFC-e entra depois **sem refazer o núcleo** (e ficou mais simples: sem CSC, QR Code v3) |
 | E2 registrar antes, confirmar depois | Grava `enviando` **antes** de chamar a NotaBig e atualiza depois (seção 4.3). A cota (`cotaContada`) e a tarefa `conferir-pendentes` ficam para a próxima fase |
-| E3 a NotaBig decide sobre certificado | A plataforma não bloqueia por certificado. Só monta a mensagem de aviso (seção 3.4) |
+| E3 a NotaBig decide sobre certificado | A plataforma não bloqueia por certificado. Só monta a mensagem de aviso (seção 3.1) |
 | E4 protocolo vem da NotaBig | **Resolvido pelo OpenAPI:** `Nota.protocolo` existe (nulo enquanto `processando`) |
-| E5 ADRs de ordem de fases e troca de provedor | Continuam a escrever (PE9 do `08`) |
+| E5 ADRs de ordem de fases e troca de provedor | Continuam a escrever (ver `10`) |
 | E6 base Prisma na primeira spec do fiscal | A Spec A (seção 1.5) cria a base |
 | D4 sem leitor local de `.pfx` | Mantida. Validamos só o **formato** (CNPJ de 14 dígitos, base64, tamanho, senha preenchida). Quem abre o arquivo é a NotaBig |
 
@@ -95,8 +89,8 @@ Os números das specs saem da skill de spec quando forem criadas. Nomes provisó
 
 | Spec | Conteúdo | Depende de |
 |------|----------|------------|
-| **A. Base** | Base Prisma (schema `fiscal`), configuração e cliente HTTP da NotaBig, tradução de erros, diagnóstico (F0) | Aprovação da dependência Prisma (PE14 do `08`) |
-| **B. Certificado** | F1 (`POST` e `GET`) | A, permissão `certificados:gerir` |
+| **A. Base** | Base Prisma (schema `fiscal`), configuração e cliente HTTP da NotaBig, tradução de erros, rota `/eu` (F0, o primeiro teste real contra a NotaBig) | Aprovação da dependência Prisma |
+| **B. Certificado** | F1: enviar (`POST`) e conferir (`GET`) | A, e o token precisa ter `certificados:gerir` (a rota `/eu` mostra) |
 | **C. Conferência** | F2 | A |
 | **D. Emissão e consulta** | F3 e F4, tabela de notas, estados | A e C (a conferência valida o corpo antes de gastar número) |
 
@@ -106,7 +100,7 @@ Os números das specs saem da skill de spec quando forem criadas. Nomes provisó
 
 ## 2. Organização de pastas da `/v2` fiscal
 
-Base: a árvore do [`06`](./06-estrutura-consolidada.md) e os acréscimos do [`08`](./08-emissao-nfe.md) §2, **enxugados** pelo OpenAPI novo. Estimativa: **31 arquivos de código, 15 de teste e 3 versões falsas**. Rotas seguem a convenção do backup (`v2/...`, `RotaDoAdmin`, resposta em `{ data }` e erro em `{ erro }`).
+Base: a árvore do [`06`](./06-estrutura-consolidada.md) e os acréscimos do [`08`](./08-emissao-nfe.md) §2, **enxugados** pelo OpenAPI novo. Estimativa: **31 arquivos de código, 16 de teste e 3 versões falsas**. Rotas seguem a convenção do backup (`v2/...`, `RotaDoAdmin`, resposta em `{ data }` e erro em `{ erro }`).
 
 ```
 apps/api/
@@ -131,17 +125,17 @@ apps/api/
     │   │   ├── cofre-de-certificados.ts      NOVO: cadastrar e buscar o certificado ativo por CNPJ (substitui provedor-de-empresa)
     │   │   ├── emissor-fiscal.ts             conferir, emitir e consultar (os outros 3 métodos entram depois)
     │   │   ├── registro-de-notas.ts          o NOSSO registro (E2)
-    │   │   ├── diagnostico-da-notabig.ts     NOVO (F0): saúde e dados do token
+    │   │   ├── consulta-do-token.ts          NOVO (F0): quem é o token e quais permissões tem (`/eu`)
     │   │   └── relogio.ts                    que horas são (para o teste)
     │   │
     │   ├── certificado/
-    │   │   ├── cadastrar-certificado.ts      F1
-    │   │   └── consultar-certificado.ts      F1
+    │   │   ├── cadastrar-certificado.ts      F1 (enviar)
+    │   │   └── conferir-certificado.ts       F1 (conferir)
     │   ├── conferir-nota.ts                  F2 (núcleo: serve NF-e e NFC-e)
     │   ├── emitir-nota.ts                    F3 (núcleo)
     │   ├── consultar-nota.ts                 F4 (núcleo)
     │   ├── confirmar-nota.ts                 o coração da E2: aplica o resultado da NotaBig ao registro
-    │   └── diagnosticar-notabig.ts           NOVO (F0)
+    │   └── consultar-token.ts                NOVO (F0)
     │
     ├── infra/
     │   ├── notabig/                          ÚNICO lugar que conhece a NotaBig (URL, cabeçalhos, JSON)
@@ -150,14 +144,14 @@ apps/api/
     │   │   ├── mapper-resposta.ts            confere (Zod) a resposta e devolve NotaDoProvedor
     │   │   ├── cofre-notabig.ts              implementa a porta de certificados
     │   │   ├── emissor-notabig.ts            implementa a porta de emissão
-    │   │   └── diagnostico-notabig.ts        implementa a porta de diagnóstico
+    │   │   └── token-notabig.ts              implementa a porta do `/eu`
     │   └── prisma/
     │       └── registro-de-notas-prisma.ts   implementa o registro (schema fiscal)
     │
     ├── http/                                 portas de entrada novas (/v2/fiscal/...)
     │   ├── certificados.controller.ts        F1
     │   ├── nfe.controller.ts                 F2, F3, F4
-    │   ├── diagnostico.controller.ts         F0
+    │   ├── eu.controller.ts                  F0
     │   └── esquemas.ts                       formatos de entrada e saída (Zod)
     │
     └── testes/                               sem banco e sem rede (exceto a integração do Prisma)
@@ -165,7 +159,7 @@ apps/api/
         ├── referencia.test.ts
         ├── cnpj.test.ts
         ├── cadastrar-certificado.test.ts
-        ├── consultar-certificado.test.ts
+        ├── conferir-certificado.test.ts
         ├── conferir-nota.test.ts
         ├── emitir-nota.test.ts               todos os desfechos da seção 4.3
         ├── confirmar-nota.test.ts
@@ -175,6 +169,7 @@ apps/api/
         ├── cliente-http.test.ts              cabeçalhos, timeout, 429
         ├── emissor-notabig.test.ts           contra um servidor HTTP falso (200, 202, 409, 422, 401, 429, timeout)
         ├── cofre-notabig.test.ts
+        ├── consultar-token.test.ts
         ├── registro-de-notas-prisma.test.ts  integração (precisa de TESTE_DATABASE_URL)
         └── em-memoria/                       versões falsas das portas
             ├── emissor-em-memoria.ts
@@ -184,21 +179,10 @@ apps/api/
 
 **Fora da pasta do módulo (também entram no plano):** `plataforma/config` (variáveis da seção 1.3), `.env.example` (só os nomes), `app.module.ts` (registrar o `FiscalModule`), `apps/api/openapi.json` (regerado: o CI confere a divergência), `package.json` (dependência do Prisma, **com a sua aprovação**, versão fixa publicada há 2 semanas ou mais e instalação com o npm 11).
 
-### 2.1 O que saiu da árvore do `06` e do `08`
-
-| Arquivo ou ideia | Situação | Motivo |
-|------------------|----------|--------|
-| `empresa/*` (cadastrar, consultar, atualizar, verificar habilitação, CSC, rota NFS-e), `provedor-de-empresa.ts`, `empresa-notabig.ts`, `mapper-empresa.ts`, `empresa.controller.ts`, `empresa-fiscal-prisma.ts`, `empresa-em-memoria.ts`, `verificar-empresas.ts`, `ativar-emissao.ts` | **Removidos** | Não existe `/empresas` na NotaBig. A "ficha" de empresa deixa de ser necessária (o emitente vai em cada nota) |
-| `cifra-de-tokens.ts` e o token da loja cifrado | **Removidos** | Só há o token da plataforma, em variável de ambiente |
-| `mapper-nfe.ts` e `mapper-status.ts` | **Removidos desta fase** | O corpo e as situações da NotaBig são repassados como estão. A tradução para o ERP nasce na ponte `legado-erp` |
-| `habilitacao.ts` | **Adiado** | Depende de decisão sobre o que "habilitar" significa sem cadastro (seção 6) |
-| `controle-de-consumo`, `historico-de-emissoes`, `idempotencia-fiscal`, `direitos-da-licenca`, `diario` (portas) e os adaptadores de `infra/legado/` | **Adiados** | Cota, franquia, `emissao_log` e licença entram com a ponte do ERP (seção 6). Em teste administrativo não há licença |
-| `inutilizacao.ts`, `duplicidade.ts`, `emitente.ts` (domínio) | **Adiados** | Inutilização é da seção 6. A duplicidade por hash de venda e o CNPJ da ficha dependem da ponte |
-| `tarefas/conferir-pendentes.ts` e `agendador/` | **Adiados** | Nesta fase quem fecha `processando` é a consulta (F4) |
 
 ---
 
-## 3. F1: criação de certificado ativo
+## 3. F1: certificado ativo (enviar e conferir)
 
 **Objetivo:** enviar o A1 de um CNPJ para o cofre da NotaBig e conferir qual certificado está ativo para o CNPJ, usando a arquitetura do módulo: **rota → caso de uso → porta (`CofreDeCertificados`) → adaptador da NotaBig**. A resposta sai da plataforma com **os mesmos campos da NotaBig**.
 
@@ -208,6 +192,8 @@ apps/api/
 |------|--------------|---------|---------|
 | `POST /v2/fiscal/certificados` | Admin (`RotaDoAdmin`) | `POST /certificados` (`certificados:gerir`) | **201** com o certificado |
 | `GET /v2/fiscal/certificados/{cnpj}` | Admin | `GET /certificados/{cnpj}` (`certificados:gerir`) | **200** com o certificado |
+
+**Enviar** é o `POST` (a NotaBig valida o arquivo, a senha, a validade e o CNPJ, e guarda no cofre). **Conferir** é o `GET` (devolve o certificado ativo do CNPJ: titular, impressão digital, `valido_de`, `valido_ate` e `vence_em_dias`). Os dois usam a mesma porta (`CofreDeCertificados`) e devolvem o mesmo formato.
 
 **Entrada do `POST`** (mesmos nomes do `CadastroCertificado` da NotaBig):
 
@@ -232,7 +218,7 @@ apps/api/
 }
 ```
 
-`aviso` é o **único campo nosso** (E3): aparece só quando `vence_em_dias` é menor ou igual ao limite (proposta: 30 dias, decisão U7). A NotaBig decide se o certificado vale; nós só montamos o texto.
+`aviso` é o **único campo nosso** (E3): aparece só quando `vence_em_dias` é menor ou igual ao limite (padrão: 30 dias, `FISCAL_AVISO_VENCIMENTO_DIAS`). A NotaBig decide se o certificado vale; nós só montamos o texto.
 
 ### 3.2 Porta e caso de uso
 
@@ -277,15 +263,15 @@ Formato do erro da plataforma: `{ "erro": { "codigo", "mensagem", "detalhes" } }
 | Situação (NotaBig) | Status | `codigo` | Mensagem para quem usa |
 |--------------------|:------:|----------|------------------------|
 | Falha **nossa**, antes de chamar: base64 inválido, CNPJ sem 14 dígitos, arquivo maior que 50 KB, senha vazia | 422 | `ENTRADA_INVALIDA` | Diz o campo: "O arquivo do certificado passa de 50 KB." |
-| `422`: senha errada, arquivo que não é `.pfx`, CNPJ do certificado diferente, vencido, ainda não vale, já cadastrado antes, ou acima de 50 KB | 422 | `CERTIFICADO_RECUSADO` | O **texto da NotaBig** em `mensagem` (sem tradução, pois não há código estável: N1) |
+| `422`: senha errada, arquivo que não é `.pfx`, CNPJ do certificado diferente, vencido, ainda não vale, já cadastrado antes, ou acima de 50 KB | 422 | `CERTIFICADO_RECUSADO` | O **texto da NotaBig** em `mensagem` (sem tradução, pois a NotaBig não manda código estável) |
 | `401` (token inválido ou vencido) | 503 | `NOTABIG_CREDENCIAL_RECUSADA` | "A plataforma não conseguiu se autenticar na NotaBig. Avise o suporte técnico." (**problema nosso**, nunca culpa a loja) e alerta no log |
 | `403` (token sem `certificados:gerir`) | 503 | `NOTABIG_SEM_PERMISSAO` | Idem. O detalhe diz qual permissão falta |
 | `404` no `POST` (chave de teste faltando ou errada) | 503 | `NOTABIG_CONFIGURACAO_INVALIDA` | "A plataforma está sem acesso ao ambiente de teste da NotaBig." |
-| `404` no `GET` | 404 | `CERTIFICADO_NAO_ENCONTRADO` | "Não há certificado ativo para este CNPJ." (se for falha de chave, o diagnóstico F0 mostra) |
+| `404` no `GET` | 404 | `CERTIFICADO_NAO_ENCONTRADO` | "Não há certificado ativo para este CNPJ." (se `GET /v2/fiscal/eu` também der 404, o problema é a chave de teste) |
 | `429` | 429 | `NOTABIG_LIMITE_DE_PEDIDOS` | "Muitos pedidos. Tente de novo em N segundos." (`detalhes.segundos` = `Retry-After`) |
 | Timeout, rede ou 5xx | 503 | `NOTABIG_SEM_RESPOSTA` | "Sem resposta da NotaBig. **Antes de reenviar, consulte o certificado**: ele pode ter sido cadastrado." |
 
-> **Armadilha:** a NotaBig recusa o mesmo `.pfx` pela segunda vez ("já cadastrado antes", mesmo revogado). Se o `POST` der timeout e a NotaBig tiver gravado, o reenvio volta como 422 **sem distinguir** de "senha errada". Por isso a mensagem do timeout manda consultar antes. A diferença exata é a pergunta N1.
+> **Armadilha:** a NotaBig recusa o mesmo `.pfx` pela segunda vez ("já cadastrado antes", mesmo revogado). Se o `POST` der timeout e a NotaBig tiver gravado, o reenvio volta como 422 **sem distinguir** de "senha errada". Por isso a mensagem do timeout manda consultar antes. O ideal é a NotaBig mandar um código por causa (ver `10`).
 
 ### 3.4 Segurança do envio
 
@@ -354,7 +340,7 @@ Situações do nosso registro, **iguais às da NotaBig**, mais duas locais:
 | **202** (`processando`) | `processando` | **202** com a nota e a orientação "consulte `GET /v2/fiscal/nfe/{ref}`" |
 | **422** `camada: "sefaz"` (rejeitada ou denegada; o corpo traz a nota) | `rejeitada` ou `denegada` (pelo `situacao` do corpo) | **422** `NOTA_REJEITADA_PELA_SEFAZ` ou `NOTA_DENEGADA_PELA_SEFAZ`, com `codigo_sefaz` e `motivo` |
 | **422** `camada: "conta"` ou `"regras"`, ou só `message`/`errors` | `recusada` | **422** `NOTA_RECUSADA_NA_CONFERENCIA` com `divergencias`, `problemas` ou `campos` |
-| **422** número já usado, CNPJ sem certificado ativo, produção não liberada | `recusada` | **422** `NUMERO_JA_USADO`, `CERTIFICADO_NAO_ENCONTRADO` ou `AMBIENTE_NAO_LIBERADO` (texto da NotaBig em `mensagem`; ver N1) |
+| **422** número já usado, CNPJ sem certificado ativo, produção não liberada | `recusada` | **422** `NUMERO_JA_USADO`, `CERTIFICADO_NAO_ENCONTRADO` ou `AMBIENTE_NAO_LIBERADO` (texto da NotaBig em `mensagem`) |
 | **409** (a mesma `ref` está sendo emitida agora) | continua `enviando` | **409** `REF_EM_PROCESSAMENTO`: "repita em alguns segundos" |
 | **401** / **403** / **404 de chave** | `recusada` (`motivo`: `NOTABIG_CREDENCIAL_RECUSADA`...) | **503**, sem culpar a loja |
 | **429** | `recusada` (`motivo`: limite) | **429** com `detalhes.segundos` |
@@ -419,7 +405,7 @@ export class ErroDoProvedor extends Error {
 }
 ```
 
-`mapper-erros.ts` é o **único** lugar que lê `message`, `errors`, `camada`, `codigo_sefaz`, `motivo` e `numeros_usados` e decide o desfecho (pelo status HTTP e pela `camada`). Como a NotaBig **não manda código estável**, a classificação de 422 sem `camada` é por status e por texto, e fica isolada para ser trocada quando N1 for respondida.
+`mapper-erros.ts` é o **único** lugar que lê `message`, `errors`, `camada`, `codigo_sefaz`, `motivo` e `numeros_usados` e decide o desfecho (pelo status HTTP e pela `camada`). Como a NotaBig **não manda código estável**, a classificação de 422 sem `camada` é por status e por texto, e fica isolada para ser trocada se a NotaBig passar a mandar códigos.
 
 ### 4.5 O que vai para o banco e o que vai na resposta de teste
 
@@ -498,12 +484,9 @@ model Nota {
 }
 ```
 
-### 4.6 O problema novo da numeração (não resolvido neste plano)
+### 4.6 Numeração nesta fase
 
-`numero` e `serie` são **obrigatórios** e a NotaBig **recusa número repetido**. No legado, a numeração parece ficar com a Focus (a confirmar). Agora alguém precisa de um contador por (`cnpj`, `ambiente`, `modelo`, `serie`), atômico, e de uma regra para buracos (número reservado e nota não emitida pede **inutilização**).
-
-- **Nesta fase:** quem chama informa `numero` e `serie` (como no OpenAPI). É suficiente para os testes.
-- **Antes de ligar o ERP:** decidir **quem aloca**: o ERP ou a plataforma (tabela de numeração no schema `fiscal`, com bloqueio de linha). Recomendação provisória: a plataforma, porque o ERP pode estar offline ou duplicado. Decisão U2 (Anexo B).
+`numero` e `serie` são obrigatórios na NotaBig. **Nesta fase quem chama informa os dois** (como no OpenAPI) e a plataforma **não aloca número**. A regra de quem aloca fica nas pendências ([`10`](./10-pendencias-e-divergencias-notabig.md) §3).
 
 ### 4.7 Critérios de aceite da F3
 
@@ -520,7 +503,7 @@ model Nota {
 
 ---
 
-## 5. F2 e F4: conferência da nota na NotaBig
+## 5. Conferência da nota na NotaBig e rotas de apoio
 
 > **Interpretação:** "conferência da nota na NotaBig" foi entendida como a rota **`POST /nfe/conferir`** (a NotaBig chama assim a checagem sem emissão). Incluí também a **consulta por `ref`** (`GET /nfe/{ref}`), porque sem ela o caso "202 processando" fica sem saída. Se você quis só uma delas, corte a outra.
 
@@ -566,9 +549,69 @@ model Nota {
 
 **Critérios de aceite da F4:** (1) `processando` que virou `autorizada` atualiza o registro; (2) consulta sem `cnpj` é 422; (3) `ref` inexistente é 404 `NOTA_NAO_ENCONTRADA`; (4) consultar duas vezes a mesma nota autorizada não altera nada além de `atualizadaEm`.
 
-### 5.3 F0: diagnóstico (recomendado)
+### 5.3 F0: `/eu`, identidade e permissões do token
 
-`GET /v2/fiscal/diagnostico` (admin) chama `GET /saude` e `GET /eu` e devolve: serviço e banco da NotaBig, **nome e permissões do token** e `token_vence_em`, mais uma lista de problemas já traduzidos ("falta a permissão `certificados:gerir`", "o token vence em 12 dias", "chave de teste ausente ou errada"). **Resolve o 404 enganoso e o vencimento de 90 dias** com pouco código. Aprovação em U4.
+`GET /v2/fiscal/eu` (admin) → `GET /eu` da NotaBig. A NotaBig só exige um token válido (nenhuma permissão específica).
+
+**Devolve, sem alterar**, o que a NotaBig devolve, incluindo **todas as permissões** que o token tem, mesmo as que esta fase não usa:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "nome": "plataforma-startbig",
+    "permissoes": [
+      "nfe:emitir", "nfe:consultar", "nfe:cancelar",
+      "nfe:corrigir", "nfe:inutilizar", "certificados:gerir"
+    ],
+    "token_vence_em": "2027-03-11T12:00:00+00:00",
+    "aviso": "O token da NotaBig vence em 12 dias. Providencie a troca."
+  }
+}
+```
+
+- `aviso` é o único campo nosso: aparece só quando o token vence em até `FISCAL_AVISO_VENCIMENTO_DIAS` dias (padrão 30). O **valor do token nunca** aparece (a NotaBig também não o devolve).
+- A lista é repassada **inteira e na ordem da NotaBig**, sem filtrar.
+
+**Catálogo de permissões da NotaBig** (o que cada uma libera):
+
+| Permissão | Rotas da NotaBig que libera | Usada neste plano? |
+|-----------|-----------------------------|:------------------:|
+| `certificados:gerir` | `POST`, `GET` e `DELETE /certificados...` | Sim (F1; o `DELETE` não entra) |
+| `nfe:emitir` | `POST /nfe/conferir` e `POST /nfe` | Sim (F2 e F3) |
+| `nfe:consultar` | `GET /nfe/{ref}` e as rotas de arquivo (XML e PDF) | Sim (F4; arquivos não) |
+| `nfe:cancelar` | `POST /nfe/{ref}/cancelamento` | Não (seção 6) |
+| `nfe:corrigir` | `POST /nfe/{ref}/carta-correcao` | Não (seção 6) |
+| `nfe:inutilizar` | `POST /nfe/inutilizacao` | Não (seção 6) |
+
+**Para que serve:** é o **primeiro teste real** contra a NotaBig (confere o token e a chave de teste), mostra de uma vez **quais rotas deste plano o token já consegue usar** e quando ele vence. Quando outra rota devolver `NOTABIG_SEM_PERMISSAO`, esta lista mostra o que falta.
+
+```ts
+// aplicacao/portas/consulta-do-token.ts
+// Contrato para perguntar "quem é este token?" à NotaBig (GET /eu).
+export type IdentidadeDoToken = {
+  id: number
+  nome: string
+  permissoes: string[]       // TODAS as permissões do token, como a NotaBig devolveu
+  token_vence_em: string     // data e hora (ISO 8601)
+}
+
+export interface ConsultaDoToken {
+  buscar(p: { idDaRequisicao: string }): Promise<IdentidadeDoToken>
+}
+```
+
+O caso de uso `consultar-token.ts` chama a porta, calcula os dias até `token_vence_em` com a porta `Relogio` e acrescenta o `aviso` quando for o caso.
+
+**Erros:** `401` vira 503 `NOTABIG_CREDENCIAL_RECUSADA`; `429` e timeout seguem a seção 3.3. Aqui o `404` **só pode significar** chave de teste faltando ou errada (a rota não procura nenhum recurso), então vira 503 `NOTABIG_CONFIGURACAO_INVALIDA` com certeza.
+
+**Critérios de aceite da F0:**
+
+1. Com a porta em memória, a resposta traz **todas** as permissões, inclusive as não usadas neste plano, na ordem recebida.
+2. Nenhum valor de token aparece na resposta nem no log.
+3. `token_vence_em` dentro do limite: `aviso` presente. Fora dele: ausente.
+4. `401`, `404`, `429` e timeout geram os `codigo` e status da seção 3.3 (contra o servidor HTTP falso).
+5. O cabeçalho `X-Request-Id` da chamada é o mesmo do log.
 
 ---
 
@@ -588,74 +631,6 @@ Todas existem no OpenAPI e entram como novos métodos das mesmas portas, em plan
 | NFC-e (`modelo: 65`) | `nfe:emitir` | Mesmas rotas de conferir, emitir e consultar | Sem CSC (QR Code v3). `Nota` ganha `qrcode` e `url_consulta`. `presenca_comprador` só 1 ou 4; cartão e PIX exigem `tipo_integracao`. Quase só abrir o `modelo` |
 | Ponte `legado-erp` (`/erp/fiscal/*`) | token do ERP | Rotas antigas do ERP (contrato sagrado) | Tradução da nota da NotaBig para o `ResultadoNota`, trava de custo, licença, cota e franquia, `emissao_log`, idempotência por `X-Idempotency-Key`, duplicidade por hash. Reavaliar `/erp/fiscal/ativacao` sem cadastro de empresa |
 | Tarefa `conferir-pendentes` | (interna) | Resolve `enviando` e `processando` antigos | Cron do pg-boss pela porta `Agendador`, como decidido no `08` §4 |
-| Numeração | (interna) | Contador por (CNPJ, ambiente, modelo, série) | Seção 4.6 |
-| Produção | (interna) | `ambiente: 1` | Depende de N4 (rota até a VPS) e de liberação do CNPJ pela NotaBig. Nunca emitir em produção sem a sua confirmação |
-| NFS-e | — | — | **Não existe neste contrato.** Ver U6 |
-
----
-
-## Anexo A. O que o OpenAPI novo responde ou torna obsoleto
-
-| Item anterior | Situação agora |
-|---------------|----------------|
-| V21 a V30, R1 a R6, P3, P4, P5, P6, P17, P22 a P29 (cadastro de empresa, token da loja, habilitação, CSC, ambiente por empresa) | **Obsoletos.** Não há `/empresas`, nem token da loja, nem CSC. O certificado é por CNPJ e o ambiente vai em cada pedido |
-| R1 validade do certificado | **Respondida:** `valido_ate` e `vence_em_dias` em `GET /certificados/{cnpj}` e na resposta do `POST` |
-| R2 NotaBig valida o certificado | **Respondida em parte:** valida no `POST` (422), mas **só com texto**, sem código estável (N1) |
-| R5 certificado guardado e emissão só com token | **Respondida:** cofre por CNPJ; a emissão usa o token da plataforma |
-| R6 consultar ou rotacionar token | **Mudou:** token único da plataforma, 90 dias, troca com 24 h de sobreposição. **Não há rota** de rotação no OpenAPI (N2) |
-| D1, D2, D3, D5, D6, D7 do `07` | **Obsoletas** (eram do cadastro de empresa). D4 continua: sem leitor local de `.pfx` |
-| P1 contrato oficial | **Em grande parte respondida.** O corpo aceita campos extras: pedir a lista completa de campos de item e totais (N8) |
-| P2 e V11 protocolo | **Respondidas:** `protocolo` na `Nota` (nulo enquanto `processando`) |
-| P7, P8, P9 e V8, V13 (inutilização) | **Respondidas:** sem `Idempotency-Key`, `ano` opcional (padrão: o atual), `cnpj` no corpo |
-| P10 carta de correção | **Respondida:** síncrona (200) |
-| P11 emissão 200 e 202 | **Respondida:** 200 autorizada (inclui `ja_existia`), 202 `processando` |
-| P12 URLs de XML e PDF | **Mudou:** não há URLs. Há rotas de download (seção 6) |
-| P13 e V5 `denegado` | **Respondida:** `denegada` existe |
-| P14 autenticação | **Respondida:** Bearer único da plataforma |
-| P15 e P21 (NFS-e) | **Sem objeto:** NFS-e fora do contrato |
-| P16 QR Code | **Respondida:** `qrcode` e `url_consulta` na NFC-e (v3, sem CSC) |
-| P18 tempos | **Em parte:** 202 quando a Sefaz não responde a tempo, consulta a cada minuto, 217 vira `rejeitada` em 5 min. **Falta** o tempo máximo da chamada síncrona (N6) |
-| P19 códigos de erro | **Respondida de forma diferente:** não há códigos próprios. Há `message`, `errors`, `camada`, `codigo_sefaz` (N1) |
-| P20 homologação | **Respondida:** URL, chave, token e prefixo de `ref`, **até 19/12/2026** |
-| P30 `ref` depois de 422 | **Respondida:** rejeitada pode ser reenviada com a mesma `ref` e o mesmo número |
-| P31 `ref` em processamento | **Quase:** devolve a mesma nota com `ja_existia`; concorrente recebe 409. Falta o status HTTP ao repetir em `processando` (N5) |
-| V1, V2 (ADRs de fase e de troca de provedor) | Continuam a escrever |
-
----
-
-## Anexo B. Pendências e perguntas novas
-
-### Para a NotaBig
-
-| # | Pergunta | Por que importa | Bloqueia |
-|---|----------|-----------------|:--------:|
-| N1 | **Códigos de erro estáveis.** O `POST /certificados` junta 7 causas de 422 sob uma frase (senha errada, não é `.pfx`, outro CNPJ, vencido, ainda não vale, já cadastrado, arquivo grande). Podem acrescentar um campo `codigo`? Idem para "número já usado", "sem certificado" e "produção não liberada" | Sem código, mostramos o texto cru e não distinguimos "já cadastrado" de "senha errada" depois de um timeout | Não |
-| N2 | **Rotação do token de 90 dias.** Como gerar o novo token (rota, painel ou pedido ao suporte)? Há aviso antes de vencer? | Token vencido derruba **toda** a emissão | Antes de produção |
-| N3 | **Permissões do token.** O exemplo de `GET /eu` mostra só `nfe:emitir` e `nfe:consultar`. Podem liberar `certificados:gerir` (e, depois, `nfe:cancelar`, `nfe:corrigir`, `nfe:inutilizar`) para o token de teste? | A F1 não funciona sem ela | **Sim (F1)** |
-| N4 | **Produção só de dentro da VPS.** A plataforma (`api-nova`) roda na mesma VPS? Se não, qual o caminho oficial até a produção? | Define como ligar a produção | Antes de produção |
-| N5 | Repetir a mesma `ref` com a nota em `processando`: responde 200 ou 202? | Define o status que repassamos | Não |
-| N6 | Tempo máximo de uma chamada síncrona de `POST /nfe` (até virar 202) e timeout recomendado ao cliente | Define `NOTABIG_TIMEOUT_MS` | Não |
-| N7 | Há como **reservar** o próximo número por (CNPJ, série), ou a numeração é toda nossa? | Seção 4.6 | Antes do ERP |
-| N8 | Lista completa dos campos aceitos em `items`, `destinatario`, `transportador`, `totais` e `notas_referenciadas` (hoje `additionalProperties: true`) | Testes de contrato com o corpo real do ERP | Não |
-| N9 | `GET /certificados/{cnpj}` com certificado vencido: 200 (com `vence_em_dias` negativo) ou 404? Os "50 KB" valem para o arquivo ou para o base64? | Mensagens e limite de corpo | Não |
-| N10 | Renovar o acesso de teste (vale até **19/12/2026**) e informar o `.pfx` e o CNPJ de teste para **exercitar o `POST /certificados`** (o certificado do CNPJ de teste já está no cofre e o mesmo arquivo não entra de novo) | Sem isso só dá para testar o `GET` | **Sim (F1)** |
-
-### Para você decidir
-
-| # | Decisão | Recomendação |
-|---|---------|--------------|
-| U1 | Quem chama nesta fase? | Só o painel admin (`RotaDoAdmin`), com `ambiente 2` forçado. As rotas do ERP (`/v2/erp/fiscal/...`, com licença e CNPJ) vêm no plano da ponte |
-| U2 | Quem aloca `numero` e `serie`? | A plataforma (contador atômico no schema `fiscal`). Decidir antes de ligar o ERP |
-| U3 | Em que VPS roda a plataforma em relação à NotaBig? (N4) | Confirmar. Define o plano de produção |
-| U4 | Incluir o diagnóstico F0? | Sim. É pouco código e resolve o 404 enganoso e o vencimento de 90 dias |
-| U5 | `registro` na resposta controlado por `FISCAL_ANEXAR_REGISTRO`? | Sim (some sem mudar código) |
-| U6 | **NFS-e:** o contrato da NotaBig só cobre 55 e 65. A NFS-e continua na Focus? Há previsão na NotaBig? | Decisão de negócio. Afeta o ADR de troca de provedor (V2) e a regra do MEI (que hoje emite NFS-e) |
-| U7 | Limite do `aviso` de vencimento do certificado | 30 dias |
-| U8 | Guardar o OpenAPI novo em `docs/`? | **Não copiei o arquivo.** Ele traz a razão social e o CNPJ de uma pessoa (emitente de teste). Se quiser versioná-lo, troque por dados fictícios antes |
-| U9 | O PDF de cadastro de empresa (`notabig-cadastro-de-empresa-pendencias.pdf`) | Substituir por um novo, com as perguntas N1 a N10 (posso gerar). Não enviar o antigo |
-
-### Prazos
-
-| Data | O quê |
-|------|-------|
-| **2026-12-19** | Fim do acesso de teste da NotaBig. Specs A a D e os testes reais contra homologação só cabem se aprovadas logo, ou se N10 renovar o prazo |
+| Numeração | (interna) | Contador por (CNPJ, ambiente, modelo, série) | Seção 4.6 e [`10`](./10-pendencias-e-divergencias-notabig.md) §3 |
+| Produção | (interna) | `ambiente: 1` | Depende do caminho de rede até a VPS da NotaBig e da liberação do CNPJ por ela (ver `10`). Nunca emitir em produção sem a sua confirmação |
+| NFS-e | — | — | **Não existe neste contrato.** Ver `10` |
