@@ -45,15 +45,16 @@ Ambiente local: PostgreSQL descartável, `apps/api` com as variáveis da NotaBig
 
 | Fluxo | Resultado esperado |
 |-------|--------------------|
-| `GET /v2/fiscal/eu` | 200 com **todas** as permissões e `token_vence_em`; `aviso` se faltar 30 dias ou menos |
-| `GET /v2/fiscal/certificados/{CNPJ de teste}` | 200 com `valido_ate` e `vence_em_dias` |
+| `GET /v2/fiscal/eu` | 200 com **todas** as permissões e `tokenVenceEm`; `aviso` preenchido se faltar 30 dias ou menos (senão `null`) |
+| `GET /v2/fiscal/certificados/{CNPJ de teste}` | 200 com `validoAte` e `venceEmDias` |
 | `POST /v2/fiscal/certificados` com o `.pfx` novo de teste (só depois de N3 e N10) | 201 sem `certificado` nem `senha` na resposta |
-| `POST /v2/fiscal/nfe/conferir` com um corpo correto | 200 `confere: true`, nenhuma linha em `fiscal.nota` |
-| O mesmo corpo com o total errado | 422 `NOTA_RECUSADA_NA_CONFERENCIA`, `camada: "conta"` |
-| `POST /v2/fiscal/nfe` com o corpo correto | 200 (ou 202) e uma linha em `fiscal.nota` com a situação certa |
-| `GET /v2/fiscal/nfe/{ref}?cnpj=` até `autorizada` | 200; o registro acompanha |
-| Repetir o `POST` da mesma nota | `ja_existia: true`, a **mesma** linha em `fiscal.nota` |
-| Mesmo `POST` com `ambiente: 1` | 422 `AMBIENTE_NAO_LIBERADO`, nenhuma chamada nem linha nova |
+| `POST /v2/fiscal/nfe/conferir` com um corpo correto | 200 `confere: true` com os campos em `camelCase`, nenhuma linha em `fiscal.nota` |
+| O mesmo corpo com o total errado | 422 `NOTA_RECUSADA_NA_CONTA` com a lista de campos em `detalhes` (conferir aqui o formato real das divergências, DV-34) |
+| `POST /v2/fiscal/nfe` com o corpo correto | 201, `situacao` `AUTORIZADA` ou `PROCESSANDO`, e uma linha em `fiscal.nota` com a mesma situação |
+| `GET /v2/fiscal/nfe/{ref}?cnpj=` até `AUTORIZADA` | 200; o registro acompanha |
+| Repetir o `POST` da mesma nota | 200, `jaExistia: true`, a **mesma** linha em `fiscal.nota` |
+| Mesmo `POST` com `ambiente: 1` | 409 `AMBIENTE_NAO_LIBERADO`, nenhuma chamada nem linha nova |
+| Respostas da sessão inteira | Nenhum campo em `snake_case`; erros com `detalhes` `null` ou lista de campos |
 | Log da sessão inteira | Nenhum token, chave de teste, base64, senha, XML, dado de destinatário ou CNPJ inteiro |
 
 ## 4. Virada e volta
@@ -63,19 +64,21 @@ Ambiente local: PostgreSQL descartável, `apps/api` com as variáveis da NotaBig
 - **Banco:** a tabela `fiscal.nota` não é lida por ninguém fora do módulo. Não apagar (histórico); se for preciso desfazer, nova migração, nunca editar a commitada.
 - **Produção (`ambiente: 1`)** está fora desta série: depende do caminho de rede até a NotaBig (U3, N4) e da confirmação do usuário.
 
-## 5. Decisões que ficam com o usuário
+## 5. Decisões do usuário
+
+Todas as decisões desta tabela foram tomadas em 2026-12-12. Continuam abertas só as perguntas à NotaBig (portão 0.4) e as premissas a conferir no OpenAPI (DV-14, 20, 23, 26, 30, 32 e 34 do [README](./README.md#7-divergências-e-lacunas-encontradas)).
 
 | # | Decisão | Recomendação | Antes de |
 |---|---------|--------------|----------|
 | 1 | ~~Aprovar a [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) (DV-01)~~ | **Aceita em 2026-12-12** | — |
 | 2 | ~~Aprovar o Prisma 7.8.0 no `apps/api` (P-2)~~ | **Aprovado em 2026-12-12** | — |
-| 3 | Dividir a FIS-01 (DV-02) | Com o Prisma aprovado, **manter as 4 specs** do `09` | Ativar a FIS-01 |
-| 4 | Regra de ouro (`snake_case` em `data`), `detalhes` em objeto e 200/202 (DV-03, 04, 05) | Aceitar e registrar nota de revisão na `api-contract` | Ativar a FIS-01 |
-| 5 | Onde fica a `_prisma_migrations` do `apps/api` (DV-16) | Schema `api_migracoes` | Passo 4 |
-| 6 | Unicidade do número da nota no banco (DV-11) | Sem unicidade agora; decidir com a U2 | Passo 5 |
-| 7 | `NOTABIG_TIMEOUT_MS` (DV-19) | 30000 ms até a resposta da N6 | Passo 1 |
-| 8 | Arquivos novos fora da árvore do `09` (DV-33) | Aprovar | Ativar cada spec |
-| 9 | Criar `docs/fiscal/` completo (SUMMARY, CHANGELOG, learn) e o `ACORDO.md` (DV-28) | Criar o SUMMARY e o CHANGELOG ao ativar a FIS-01; o `09` vale como acordo | Ativar a FIS-01 |
+| 3 | ~~Dividir a FIS-01 (DV-02)~~ | **Decidido: manter as 4 specs** (2026-12-12) | — |
+| 4 | ~~Formato das respostas (DV-03, 04, 05)~~ | **Decidido: seguir a `api-contract`** (2026-12-12); specs traduzidas | — |
+| 5 | ~~Tabela de migrações do `apps/api` (DV-16)~~ | **Aceito: schema `api_migracoes`** | — |
+| 6 | ~~Unicidade do número da nota (DV-11)~~ | **Aceito: sem unicidade agora**; rever com a U2 (quem aloca o número) | Antes de ligar o ERP |
+| 7 | ~~`NOTABIG_TIMEOUT_MS` (DV-19)~~ | **Aceito: 30000 ms** até a resposta da N6 | — |
+| 8 | ~~Arquivos novos fora da árvore do `09` (DV-33)~~ | **Aprovados** | — |
+| 9 | ~~`docs/fiscal/` e `ACORDO.md` (DV-28)~~ | **Aceito:** o `09` vale como acordo; `SUMMARY.md` e `CHANGELOG.md` criados ao ativar a FIS-01 | Ativar a FIS-01 |
 
 ## 6. Branches e entrega
 

@@ -4,16 +4,18 @@
 |--------------|-------|
 | Status       | Backlog |
 | Lugar        | Sistema novo (`apps/api/src/modulos/fiscal/`) |
-| Fase         | 3 · Fiscal, construção antecipada (pré-requisito P-1 da [FIS-01](./SPEC-01-BASE-FISCAL.md) §2.1) |
-| Dependências | [FIS-01](./SPEC-01-BASE-FISCAL.md) (configuração, cliente HTTP, erros). **Não** depende da base Prisma |
-| Bloqueia     | [FIS-04](./SPEC-04-EMISSAO-CONSULTA-FISCAL.md) (reaproveita o formato do pedido, as regras de modelo e ambiente e a porta `EmissorFiscal`) |
-| Referência   | Plano [`09`](../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.1 (F2), §1.4 (E1), §1.5 ("por que a conferência vem antes"), §4.1, §4.2, §4.4 e §5.1; [`10`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §4 (N1, N8) e §5 (U1) |
+| Fase         | 3 · Fiscal, construção antecipada ([ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12) |
+| Dependências | [FIS-01](./SPEC-01-BASE-FISCAL.md) (configuração, cliente HTTP, erros, `chavesEmCamelCase`). **Não** depende da base Prisma |
+| Bloqueia     | [FIS-04](./SPEC-04-EMISSAO-CONSULTA-FISCAL.md) (reaproveita o formato do pedido, as regras de modelo e ambiente, a tradução da recusa e a porta `EmissorFiscal`) |
+| Referência   | Plano [`09`](../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.1 (F2), §1.4 (E1), §1.5 ("por que a conferência vem antes"), §4.1, §4.2, §4.4 e §5.1; [`10`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §4 (N1, N8) e §5 (U1); regra [`api-contract`](../../rules/api-contract.md) |
+
+> **Revisão 1 (2026-12-12) — formato da `api-contract` (usuário):** a resposta usa `camelCase` (inclusive dentro de `itens` e `totais`); a recusa da conferência deixou de ser um objeto em `detalhes` e virou **três códigos** (um por camada: conta, regras, sem camada) com a **lista de campos** em `detalhes`; `MODELO_NAO_LIBERADO` e `AMBIENTE_NAO_LIBERADO` passaram de 422 para **409** (regra de negócio, `api-contract` §5). Ver [FIS-01](./SPEC-01-BASE-FISCAL.md) D-11.
 
 ## 1. Objetivo
 
 Conferir uma NF-e na NotaBig **sem emitir**: a NotaBig refaz a conta centavo a centavo (camada **conta**) e monta o XML e confere as regras da Sefaz que dá para checar antes (camada **regras**). Não grava nada, não reserva número e não fala com a Sefaz. É o jeito mais seguro de testar o corpo da nota e a conexão antes da emissão (`09` §1.5).
 
-Esta spec também define as peças que a emissão (FIS-04) reaproveita: o **formato do pedido de nota**, as regras de **modelo** e **ambiente** liberados, a regra da **`ref`** e a porta **`EmissorFiscal`** (com o método `conferir`).
+Esta spec também define as peças que a emissão (FIS-04) reaproveita: o **formato do pedido de nota**, as regras de **modelo** e **ambiente** liberados, a regra da **`ref`**, a **tradução da recusa** e a porta **`EmissorFiscal`** (com o método `conferir`).
 
 ## 2. Escopo
 
@@ -23,7 +25,7 @@ Esta spec também define as peças que a emissão (FIS-04) reaproveita: o **form
 - Schema Zod do pedido de nota (`PedidoDeNota`), com os campos obrigatórios do OpenAPI e as regras "texto, não número".
 - `dominio/tipo-documento.ts`, `dominio/ambiente.ts`, `dominio/referencia.ts`.
 - Porta `EmissorFiscal` só com `conferir`; adaptador `EmissorNotabig.conferir`; versão em memória.
-- Classificação do 422 da conferência (camada `conta` ou `regras`) no `mapper-erros.ts`.
+- Classificação e tradução do 422 da conferência (camada `conta` ou `regras`) no `mapper-erros.ts`.
 
 **Fora do escopo**
 
@@ -33,6 +35,7 @@ Esta spec também define as peças que a emissão (FIS-04) reaproveita: o **form
 | Chamar a conferência dentro da emissão | Descartado no `09` §4.2: a NotaBig já confere no `POST /nfe` e o pedido extra gastaria o limite de 30/min por CNPJ |
 | NFC-e (`modelo: 65`) | Fase 2 do fiscal (E1: o núcleo já recebe `modelo`; aqui ele é recusado) |
 | Refazer a conta ou validar o XML localmente | A fiscalização pesada é da NotaBig (`09` §4.2) |
+| Traduzir o corpo de **entrada** da nota para `camelCase` | Fora: a entrada segue o formato da NotaBig (§6.5); a `api-contract` §4 trata da resposta |
 
 ## 3. Arquivos afetados
 
@@ -41,12 +44,12 @@ Esta spec também define as peças que a emissão (FIS-04) reaproveita: o **form
 | `modulos/fiscal/dominio/tipo-documento.ts` | criar | NFE (55) e NFCE (65); "liberado nesta fase" = só 55 (§6.1) |
 | `modulos/fiscal/dominio/ambiente.ts` | criar | 1 produção, 2 homologação; confere contra os liberados (§6.1) |
 | `modulos/fiscal/dominio/referencia.ts` | criar | Regra da `ref` (§6.1) |
-| `modulos/fiscal/dominio/erros.ts` | alterar | `modeloNaoLiberado`, `ambienteNaoLiberado`, `notaRecusadaNaConferencia` |
+| `modulos/fiscal/dominio/erros.ts` | alterar | `modeloNaoLiberado`, `ambienteNaoLiberado`, `notaRecusadaNaConferencia` (§4.2, §6.3) |
 | `modulos/fiscal/aplicacao/portas/emissor-fiscal.ts` | criar | `PedidoDeNota`, `Conferencia`, `EmissorFiscal.conferir` (§6.2) |
 | `modulos/fiscal/aplicacao/conferir-nota.ts` | criar | Caso de uso (§6.3) |
 | `modulos/fiscal/infra/notabig/emissor-notabig.ts` | criar | `conferir` (§6.4) |
-| `modulos/fiscal/infra/notabig/mapper-erros.ts` | alterar | 422 com `camada` `conta` ou `regras` (§6.4) |
-| `modulos/fiscal/infra/notabig/mapper-resposta.ts` | alterar | Formato da `Conferencia` |
+| `modulos/fiscal/infra/notabig/mapper-erros.ts` | alterar | 422 com `camada` `conta` ou `regras` → `camposRecusados` (§6.4) |
+| `modulos/fiscal/infra/notabig/mapper-resposta.ts` | alterar | Leitura e tradução da `Conferencia` (§6.4) |
 | `modulos/fiscal/http/nfe.controller.ts` | criar | Só a rota de conferir (a FIS-04 acrescenta emitir e consultar) |
 | `modulos/fiscal/http/esquemas.ts` | alterar | `pedidoDeNota` (§6.5) e saída da conferência |
 | `modulos/fiscal/fiscal.module.ts` | alterar | Porta, caso de uso, controller |
@@ -64,8 +67,8 @@ Esta spec também define as peças que a emissão (FIS-04) reaproveita: o **form
 |------|-------|
 | Quem chama | Painel administrativo (ou teste) · `@RotaDoAdmin()` (U1) |
 | NotaBig | `POST /nfe/conferir` (permissão `nfe:emitir`) |
-| Corpo | O mesmo da emissão (§6.5), **repassado** à NotaBig; aqui a `ref` é **opcional** |
-| Sucesso | **200** (não cria nada; ver DV-05 sobre o 201) |
+| Corpo | O pedido de nota no **formato da NotaBig** (§6.5), **repassado** como veio; aqui a `ref` é **opcional** |
+| Sucesso | **200** (ação que não cria nada, `api-contract` §3) |
 | Efeitos | Nenhum: não grava, não reserva número, não vai à Sefaz. Pode repetir à vontade (respeitando 60 pedidos/min em teste) |
 
 Exemplo de corpo (fictício e resumido; campos extras passam):
@@ -94,63 +97,97 @@ Exemplo de corpo (fictício e resumido; campos extras passam):
 }
 ```
 
-Saída (`data` = a resposta da NotaBig, nomes dela, sem alteração):
+> **Por que a entrada continua com os nomes da NotaBig:** o corpo da NF-e tem dezenas de campos, com a lista completa ainda pedida à NotaBig (N8). Traduzir a entrada exigiria um mapper de todos eles (o `mapper-nfe.ts`, que o `10` §2 tirou desta fase). A `api-contract` §4 trata do corpo de **resposta**; a entrada segue o formato que a NotaBig documenta.
+
+Saída (formato da `api-contract` §4):
 
 ```json
-{ "data": { "confere": true, "modelo": 55, "itens": [ "..." ], "totais": { "...": "..." }, "chave": "<44 dígitos>", "xml": "<NFe>...sem assinatura...</NFe>" } }
+{
+  "data": {
+    "confere": true,
+    "modelo": 55,
+    "chave": "<44 dígitos>",
+    "xml": "<NFe>...sem assinatura...</NFe>",
+    "itens": [ { "numeroItem": 1, "valorTotal": "10.00", "...": "..." } ],
+    "totais": { "valorProdutos": "10.00", "valorNota": "10.00", "...": "..." }
+  }
+}
 ```
 
-- O `xml` é a nota **sem assinatura**; a `chave` muda a cada chamada (`09` §5.1).
-- O `xml` vai na resposta ao admin (ele pediu), mas **nunca** no log.
+| Campo nosso | Campo da NotaBig | Observação |
+|-------------|------------------|------------|
+| `confere` | `confere` | |
+| `modelo` | `modelo` | |
+| `chave` | `chave` | Muda a cada chamada (`09` §5.1) |
+| `xml` | `xml` | Nota **sem assinatura**; vai na resposta ao admin, **nunca** no log |
+| `itens` | `itens` | Estrutura da NotaBig com as chaves convertidas para `camelCase` por `chavesEmCamelCase` (FIS-01 §6.6); os valores não mudam |
+| `totais` | `totais` | Idem |
+
+Os nomes internos de `itens` e `totais` não estão fechados (o OpenAPI não está no repositório e a N8 pede a lista completa): a conversão mecânica garante o `camelCase` sem precisar conhecer cada campo.
 
 ### 4.2. Erros (acrescentam à [tabela comum da FIS-01 §4.2](./SPEC-01-BASE-FISCAL.md#42-tradução-comum-dos-erros-da-notabig-vale-para-todas-as-rotas-do-módulo))
 
 | Situação | Status | `codigo` | `mensagem` | `detalhes` |
 |----------|:------:|----------|------------|------------|
 | Campo obrigatório faltando, tipo errado, CNPJ/IE/CEP/número do endereço como número, `ref` fora de 1 a 60 caracteres (**sem chamar a NotaBig**) | 422 | `ENTRADA_INVALIDA` | "Alguns campos estão inválidos." | Lista com **todos** os campos de uma vez: `[{ "campo": "emitente.cnpj", "mensagem": "O CNPJ deve ser enviado entre aspas." }, ...]` |
-| `modelo` = 65 (**sem chamar**) | 422 | `MODELO_NAO_LIBERADO` | "Esta plataforma só emite NF-e (modelo 55) por enquanto." | `{ "modelo": 65 }` |
-| `ambiente` fora de `FISCAL_AMBIENTES_LIBERADOS` (**sem chamar**) | 422 | `AMBIENTE_NAO_LIBERADO` | "Esta plataforma só emite em homologação por enquanto." | `{ "ambiente": 1, "liberados": [2] }` |
-| NotaBig `422` com `camada: "conta"` ou `"regras"`, ou só `message`/`errors` | 422 | `NOTA_RECUSADA_NA_CONFERENCIA` | "A nota não passou na conferência da NotaBig." | §4.3 |
-| NotaBig `404` | 503 | `NOTABIG_CONFIGURACAO_INVALIDA` | tabela comum (`POST` não procura recurso) | |
-| NotaBig `403` | 503 | `NOTABIG_SEM_PERMISSAO` | tabela comum | `{ "permissao": "nfe:emitir", ... }` |
-| 401, 429, tempo esgotado, resposta inesperada | tabela comum | | | |
+| `modelo` = 65 (**sem chamar**) | 409 | `MODELO_NAO_LIBERADO` | "Esta plataforma só emite NF-e (modelo 55) por enquanto." | `null` |
+| `ambiente` fora de `FISCAL_AMBIENTES_LIBERADOS` (**sem chamar**) | 409 | `AMBIENTE_NAO_LIBERADO` | "Esta plataforma só emite em homologação (ambiente 2) por enquanto." (com `1,2` liberado, esta linha não acontece) | `null` |
+| NotaBig `422` com `camada: "conta"` | 422 | `NOTA_RECUSADA_NA_CONTA` | "A conta da nota não confere com a da NotaBig." | Lista de campos (§4.3) |
+| NotaBig `422` com `camada: "regras"` | 422 | `NOTA_RECUSADA_NAS_REGRAS` | "A nota não passou nas regras da Sefaz conferidas pela NotaBig." | Lista de campos (§4.3) |
+| NotaBig `422` sem `camada` (só `message` e `errors`) | 422 | `NOTA_RECUSADA_NA_CONFERENCIA` | "A NotaBig recusou a nota: <message da NotaBig>" | Lista de campos (§4.3), ou `null` se a NotaBig não apontar nenhum |
+| NotaBig `404` | 503 | `NOTABIG_CONFIGURACAO_INVALIDA` | tabela comum (`POST` não procura recurso) | `null` |
+| NotaBig `403` | 503 | `NOTABIG_SEM_PERMISSAO` | "O token da plataforma não tem a permissão nfe:emitir na NotaBig. Avise o suporte técnico." | `null` |
+| 401, 429, tempo esgotado, resposta inesperada | tabela comum | | | `null` |
 
-### 4.3. `detalhes` da recusa na conferência
+Os três códigos de recusa substituem o `detalhes.camada` do `09` §5.1: quem chama decide pelo **código** (`api-contract` §9), e a lista mostra **onde** mexer.
 
-Nomes da NotaBig (regra de ouro, DV-03); só o conjunto da camada que falhou vem preenchido, os outros vêm vazios (`[]` ou `null`):
+### 4.3. Como a lista de `detalhes` da recusa é montada
+
+O `mapper-erros.ts` junta, nesta ordem, num único `[{ campo, mensagem }]`:
+
+| Origem no corpo da NotaBig | Item gerado |
+|----------------------------|-------------|
+| `errors: { "<caminho>": ["<texto>", ...] }` | Um item por texto: `{ campo: "<caminho>", mensagem: "<texto>" }` |
+| Cada item de `divergencias` (camada `conta`) | `{ campo, mensagem }` pela regra abaixo |
+| Cada item de `problemas` (camada `regras`) | `{ campo, mensagem }` pela regra abaixo |
+
+Regra para um item de `divergencias` ou `problemas` (o formato interno deles **não está no `09`**: premissa DV-34, conferir no OpenAPI e ajustar só esta regra):
+
+- `campo` = o primeiro texto encontrado em `campo`, `caminho` ou `path`; sem nenhum → `"nota"`;
+- `mensagem` = o primeiro texto encontrado em `mensagem`, `message`, `descricao` ou `motivo`; se o item trouxer `esperado` e `informado` (ou `calculado` e `informado`), acrescenta " (esperado: X; informado: Y)"; sem nenhum texto → "Divergência na conta da nota." (`conta`) ou "Problema nas regras da Sefaz." (`regras`).
+
+Exemplo:
 
 ```json
 {
   "erro": {
-    "codigo": "NOTA_RECUSADA_NA_CONFERENCIA",
-    "mensagem": "A nota não passou na conferência da NotaBig.",
-    "detalhes": {
-      "camada": "conta",
-      "message": "<texto da NotaBig>",
-      "campos": { "items.0.ncm": ["<texto>"] },
-      "divergencias": [ { "...": "..." } ],
-      "problemas": [],
-      "totais": { "...": "..." },
-      "id_da_requisicao": "<uuid>"
-    }
+    "codigo": "NOTA_RECUSADA_NA_CONTA",
+    "mensagem": "A conta da nota não confere com a da NotaBig.",
+    "detalhes": [
+      { "campo": "items.0.valor_total", "mensagem": "Valor total do item diverge (esperado: 10.00; informado: 9.99)" },
+      { "campo": "items.0.ncm", "mensagem": "<texto da NotaBig>" }
+    ]
   }
 }
 ```
 
-- `campos` é o `errors` da NotaBig com outro nome (como no `09` §5.1). 422 só com `errors` e sem `camada` → `camada: null`.
-- `detalhes` é **objeto**, não a lista de campos que a regra [`api-contract`](../../rules/api-contract.md) §5 prevê para o 422: divergência DV-04, decisão pendente do usuário.
+- O `campo` fica com o caminho **da entrada** (formato da NotaBig, ex.: `items.0.ncm`), porque é o caminho que o admin enviou e precisa corrigir.
+- Os `totais` que a NotaBig calculou na recusa **não** vão para a resposta (não cabem na lista de campos); as divergências já dizem o valor esperado.
 
 ### 4.4. Tabela de status
 
 | Status | Quando |
 |:------:|--------|
-| 200 | `confere: true` |
+| 200 | A NotaBig conferiu (`confere: true`, ou `false` se ela responder assim, §4.5) |
 | 401 / 403 | Guard da plataforma |
-| 422 | `ENTRADA_INVALIDA`, `MODELO_NAO_LIBERADO`, `AMBIENTE_NAO_LIBERADO`, `NOTA_RECUSADA_NA_CONFERENCIA` |
+| 409 | `MODELO_NAO_LIBERADO`, `AMBIENTE_NAO_LIBERADO` |
+| 422 | `ENTRADA_INVALIDA`, `NOTA_RECUSADA_NA_CONTA`, `NOTA_RECUSADA_NAS_REGRAS`, `NOTA_RECUSADA_NA_CONFERENCIA` |
 | 429 | `NOTABIG_LIMITE_DE_PEDIDOS` |
 | 503 | `NOTABIG_*` da tabela comum |
 
-> **E se a NotaBig responder 200 com `confere: false`?** O `09` só descreve `confere` verdadeiro no 200 e a recusa no 422. **Premissa:** repassar o 200 como veio (o admin vê `confere: false`). Conferir no OpenAPI na implementação (lacuna DV-32).
+### 4.5. E se a NotaBig responder 200 com `confere: false`?
+
+O `09` só descreve `confere` verdadeiro no 200 e a recusa no 422. **Premissa:** repassar o 200 como veio (o admin vê `confere: false`). Conferir no OpenAPI na implementação (lacuna DV-32).
 
 ## 5. Dados e eventos
 
@@ -170,7 +207,7 @@ export type Modelo = (typeof MODELO)[keyof typeof MODELO] // 55 | 65
 export const MODELOS_LIBERADOS: readonly Modelo[] = [MODELO.NFE]
 
 export function exigirModeloLiberado(modelo: Modelo): void {
-  if (!MODELOS_LIBERADOS.includes(modelo)) throw modeloNaoLiberado(modelo) // 422 MODELO_NAO_LIBERADO
+  if (!MODELOS_LIBERADOS.includes(modelo)) throw modeloNaoLiberado() // 409 MODELO_NAO_LIBERADO (tipo CONFLITO)
 }
 ```
 
@@ -182,7 +219,7 @@ export type Ambiente = 1 | 2
 // Os liberados vêm da configuração (FISCAL_AMBIENTES_LIBERADOS, padrão só 2).
 // Segurança dupla: o servidor de teste da NotaBig já trava a produção; nós travamos antes de chamar.
 export function exigirAmbienteLiberado(ambiente: Ambiente, liberados: readonly Ambiente[]): void {
-  if (!liberados.includes(ambiente)) throw ambienteNaoLiberado(ambiente, liberados) // 422 AMBIENTE_NAO_LIBERADO
+  if (!liberados.includes(ambiente)) throw ambienteNaoLiberado() // 409 AMBIENTE_NAO_LIBERADO (tipo CONFLITO)
 }
 ```
 
@@ -208,8 +245,8 @@ export function ehReferenciaValida(ref: unknown): ref is string {
 // a FIS-04 acrescenta emitir e consultar; cancelar, inutilizar e carta de correção vêm depois (09 §6).
 import type { Contexto } from './consulta-do-token'
 
-// O pedido de nota como a NotaBig recebe. Só tipamos o que a plataforma confere;
-// o resto passa adiante sem mexer (o OpenAPI diz que nada é descartado).
+// O pedido de nota como a NotaBig recebe (entrada no formato DELA, ver §4.1).
+// Só tipamos o que a plataforma confere; o resto passa adiante sem mexer.
 export type PedidoDeNota = {
   ref?: string               // obrigatória na emissão, opcional na conferência
   ambiente: 1 | 2
@@ -220,13 +257,14 @@ export type PedidoDeNota = {
   [campo: string]: unknown
 }
 
-// O resultado da conferência, nomes da NotaBig.
+// O resultado da conferência, já nos NOSSOS nomes (a infra traduz).
 export type Conferencia = {
   confere: boolean
   modelo: number
   chave: string
-  xml: string                // nota SEM assinatura; nunca vai para o log
-  [campo: string]: unknown   // itens, totais e o que mais vier
+  xml: string                       // nota SEM assinatura; nunca vai para o log
+  itens: unknown[]                  // estrutura da NotaBig com chaves em camelCase
+  totais: Record<string, unknown>   // idem
 }
 
 export interface EmissorFiscal {
@@ -240,42 +278,53 @@ export interface EmissorFiscal {
 Nesta ordem:
 
 1. `exigirNotabigConfigurada(opcoes)`.
-2. `exigirModeloLiberado(pedido.modelo)` → 422 sem chamar.
-3. `exigirAmbienteLiberado(pedido.ambiente, opcoes.ambientesLiberados)` → 422 sem chamar (decisão D-1: o `09` não diz se a conferência confere o ambiente).
+2. `exigirModeloLiberado(pedido.modelo)` → 409 sem chamar.
+3. `exigirAmbienteLiberado(pedido.ambiente, opcoes.ambientesLiberados)` → 409 sem chamar (decisão D-1: o `09` não diz se a conferência confere o ambiente).
 4. `emissor.conferir({ ...contexto, pedido })`.
 5. Erro `ErroDoProvedor`:
-   - `RECUSADO_ANTES_DA_SEFAZ` → `notaRecusadaNaConferencia(erro)` (§4.3);
+   - `RECUSADO_ANTES_DA_SEFAZ` → `notaRecusadaNaConferencia(erro)`: escolhe o código pela `erro.extras.camada` (`'conta'` → `NOTA_RECUSADA_NA_CONTA`; `'regras'` → `NOTA_RECUSADA_NAS_REGRAS`; sem camada → `NOTA_RECUSADA_NA_CONFERENCIA`), tipo `ENTRADA_INVALIDA` (422), `detalhes` = `erro.camposRecusados` (ou `null` se vazio);
    - `RECUSADO_PELA_SEFAZ` ou `EM_ANDAMENTO` (não deveriam vir na conferência) → `NOTABIG_RESPOSTA_INESPERADA` (503) e `error` no log;
    - demais → `traduzirErroDoProvedor(erro, { quando404: 'CONFIGURACAO_INVALIDA', permissao: 'nfe:emitir' })`.
-6. Devolve a `Conferencia` como veio.
+6. Devolve a `Conferencia`.
 
 ### 6.4. Adaptador e mappers
 
 - `EmissorNotabig.conferir`: `POST /nfe/conferir` com o pedido **inteiro** (campos extras incluídos); `rotaParaOLog: '/nfe/conferir'`; `extrasDoLog: { cnpj: pedido.emitente.cnpj, ref, modelo, ambiente }` (CNPJ mascarado pelo cliente). Nunca o corpo nem o `xml`.
 - `mapper-erros.ts`, acréscimo para o 422:
 
-| Corpo do 422 | Desfecho | `detalhes` do `ErroDoProvedor` |
-|--------------|----------|--------------------------------|
-| `camada: "conta"` | `RECUSADO_ANTES_DA_SEFAZ` | `{ camada, message, errors, divergencias, totais }` |
-| `camada: "regras"` | `RECUSADO_ANTES_DA_SEFAZ` | `{ camada, message, errors, problemas }` |
-| sem `camada`, com `errors` | `RECUSADO_ANTES_DA_SEFAZ` | `{ camada: null, message, errors }` |
-| `camada: "sefaz"` | `RECUSADO_PELA_SEFAZ` (tratado na FIS-04) | `{ camada, codigo_sefaz, motivo, nota }` |
+| Corpo do 422 | Desfecho | `extras` | `camposRecusados` |
+|--------------|----------|----------|-------------------|
+| `camada: "conta"` | `RECUSADO_ANTES_DA_SEFAZ` | `{ camada: 'conta' }` | `errors` + `divergencias` (§4.3) |
+| `camada: "regras"` | `RECUSADO_ANTES_DA_SEFAZ` | `{ camada: 'regras' }` | `errors` + `problemas` (§4.3) |
+| sem `camada`, com ou sem `errors` | `RECUSADO_ANTES_DA_SEFAZ` | `{ camada: null }` | `errors` (§4.3) |
+| `camada: "sefaz"` | `RECUSADO_PELA_SEFAZ` (tratado na FIS-04) | `{ camada: 'sefaz', nota }` | — |
 
-- `mapper-resposta.ts`, formato da conferência:
+- `mapper-resposta.ts`, leitura e tradução da conferência:
 
 ```ts
-// Mínimo que esperamos da conferência; o resto (itens, totais...) passa como veio.
+// Mínimo que esperamos da conferência, nos nomes da NotaBig.
 const respostaDaConferencia = z.looseObject({
   confere: z.boolean(),
   modelo: z.number().int(),
   chave: z.string(),
   xml: z.string(),
+  itens: z.array(z.unknown()).default([]),
+  totais: z.record(z.string(), z.unknown()).default({}),
 })
+
+export function lerConferencia(status: number, corpo: unknown, id: string): Conferencia {
+  const lido = respostaDaConferencia.safeParse(corpo)
+  if (!lido.success) throw new ErroDoProvedor('INCERTO', 'resposta fora do formato', status, [], {}, id)
+  const c = lido.data
+  // itens e totais não têm formato fechado: só as CHAVES viram camelCase (FIS-01 §6.6).
+  return { confere: c.confere, modelo: c.modelo, chave: c.chave, xml: c.xml,
+           itens: chavesEmCamelCase(c.itens) as unknown[], totais: chavesEmCamelCase(c.totais) as Record<string, unknown> }
+}
 ```
 
 ### 6.5. Formato do pedido (`http/esquemas.ts`)
 
-Objetivo: barrar localmente o que **com certeza** está errado, com **todos** os campos de uma vez, e deixar o resto para a NotaBig.
+Objetivo: barrar localmente o que **com certeza** está errado, com **todos** os campos de uma vez, e deixar o resto para a NotaBig. Os nomes são os da NotaBig (§4.1).
 
 | Campo | Regra local |
 |-------|-------------|
@@ -312,7 +361,7 @@ const textoNaoNumero = (mensagem: string) =>
 const presente = z.unknown().refine(valor => valor !== undefined && valor !== null, 'Campo obrigatório.')
 ```
 
-O formato exato de cada esquema (aninhamento, `superRefine` para o `destinatario` condicional) segue esta tabela; os casos da §10.5 são a referência do comportamento.
+O aninhamento dos esquemas e o `superRefine` do `destinatario` condicional seguem esta tabela; os casos da §10.5 são a referência do comportamento.
 
 ## 7. Decisões desta spec
 
@@ -322,7 +371,10 @@ O formato exato de cada esquema (aninhamento, `superRefine` para o `destinatario
 | D-2 | `consumidor_final`, `presenca_comprador`, `modalidade_frete` e `codigo_regime_tributario` só têm presença conferida | O tipo não está no `09` e o OpenAPI não está no repositório (N8). Inventar o tipo poderia barrar nota válida | Exigir número inteiro |
 | D-3 | `numero` e `serie` do topo são inteiros; "`numero` é texto" do `09` §4.2 vale para o **número do endereço** | A `Nota` da NotaBig devolve `numero: number` e a FIS-04 grava `Int` (DV-14). **Confirmar no OpenAPI** | Ler o `09` ao pé da letra (o número da nota viraria texto) |
 | D-4 | 200 com `confere: false` é repassado | Premissa até conferir o OpenAPI (DV-32) | Transformar em 422 |
-| D-5 | `detalhes` em objeto (§4.3) | Proposta do `09`; contraria a `api-contract` §5 (DV-04, pendente) | Achatar em lista de campos (perde `divergencias` e `totais`) |
+| D-5 | Recusa em **três códigos** (conta, regras, sem camada) com a lista de campos em `detalhes` | Formato da `api-contract` §5 (pedido do usuário, FIS-01 D-11); a camada vira código, que é o que o cliente usa para decidir | Um código só com `detalhes.camada` (como no `09`) |
+| D-6 | `MODELO_NAO_LIBERADO` e `AMBIENTE_NAO_LIBERADO` em **409** | `api-contract` §5: 422 é formato inválido; isto é regra de negócio (o valor é válido, só não está liberado) | 422 (como no `09`) |
+| D-7 | Entrada no formato da NotaBig; saída traduzida | A tradução da entrada pede a lista completa de campos (N8) e um mapper inteiro | Traduzir a entrada agora |
+| D-8 | Regra de montagem dos itens de `divergencias`/`problemas` (§4.3) como premissa | O formato interno deles não está no `09` (DV-34) | Mostrar o objeto cru (fora da `api-contract`) |
 
 ## 8. Ajustes em outras specs
 
@@ -332,17 +384,17 @@ Nenhum.
 
 Reaproveitam e refinam os do `09` §5.1.
 
-- [ ] 1. Corpo válido devolve **200** com `confere: true`, os campos da NotaBig (inclusive os extras) e **não cria registro** (a porta de registro nem existe nesta spec; na FIS-04, teste de regressão confere zero gravações).
-- [ ] 2. Divergência de conta e problema de regra viram **422 `NOTA_RECUSADA_NA_CONFERENCIA`** com `camada` e o conjunto certo preenchido (§4.3); 422 só com `errors` vira `camada: null`.
+- [ ] 1. Corpo válido devolve **200** com `confere: true` e os 6 campos da §4.1 em `camelCase` (inclusive as chaves dentro de `itens` e `totais`), e **não cria registro** (a porta de registro nem existe nesta spec; na FIS-04, teste de regressão confere zero gravações).
+- [ ] 2. Divergência de conta vira **422 `NOTA_RECUSADA_NA_CONTA`** e problema de regra vira **422 `NOTA_RECUSADA_NAS_REGRAS`**, os dois com a lista de campos da §4.3; 422 só com `errors` vira `NOTA_RECUSADA_NA_CONFERENCIA` com a lista dos `errors`.
 - [ ] 3. Corpo sem `emitente` é barrado localmente com a **lista** de campos; corpo sem `emitente`, sem `items` e com `ambiente: 3` devolve **os três** problemas na mesma resposta; a NotaBig não é chamada.
 - [ ] 4. `emitente.cnpj`, `emitente.inscricao_estadual`, `emitente.endereco.cep` ou `emitente.endereco.numero` como número JSON: 422 com a mensagem "entre aspas" do campo.
-- [ ] 5. `modelo: 65` → 422 `MODELO_NAO_LIBERADO`; `ambiente: 1` com o padrão → 422 `AMBIENTE_NAO_LIBERADO`; os dois **sem chamar** a NotaBig. Com `FISCAL_AMBIENTES_LIBERADOS=1,2`, `ambiente: 1` chama.
+- [ ] 5. `modelo: 65` → **409 `MODELO_NAO_LIBERADO`**; `ambiente: 1` com o padrão → **409 `AMBIENTE_NAO_LIBERADO`**; os dois com `detalhes: null` e **sem chamar** a NotaBig. Com `FISCAL_AMBIENTES_LIBERADOS=1,2`, `ambiente: 1` chama.
 - [ ] 6. `modelo: 55` sem `destinatario` → 422 `ENTRADA_INVALIDA` (campo `destinatario`).
 - [ ] 7. O `xml`, o corpo da nota e os dados do destinatário **não** aparecem no log capturado; o CNPJ aparece só mascarado.
-- [ ] 8. Contra o servidor HTTP falso: 401, 403 (`nfe:emitir`), 404 (configuração inválida), 429 e tempo esgotado → códigos da tabela comum; **uma** chamada só por pedido (sem retentativa).
+- [ ] 8. Contra o servidor HTTP falso: 401, 403 (`nfe:emitir` na mensagem), 404 (configuração inválida), 429 e tempo esgotado → códigos da tabela comum com `detalhes: null`; **uma** chamada só por pedido (sem retentativa).
 - [ ] 9. Sem token 401; não admin 403; NotaBig não configurada 503 `NOTABIG_NAO_CONFIGURADA`.
 - [ ] 10. `openapi.json` com a rota; `typecheck`, `fronteiras` e testes verdes.
-- [ ] 11. **Teste real em homologação** (com o usuário, `ambiente: 2`, refs com o prefixo de teste): um corpo correto devolve `confere: true`; um corpo com total errado devolve `camada: "conta"`. Marcado para a skill `verify`.
+- [ ] 11. **Teste real em homologação** (com o usuário, `ambiente: 2`, refs com o prefixo de teste): um corpo correto devolve `confere: true`; um corpo com total errado devolve `NOTA_RECUSADA_NA_CONTA`. Conferir aí o formato real de `divergencias` e `problemas` (DV-34). Marcado para a skill `verify`.
 
 ## 10. Casos de teste
 
@@ -354,29 +406,30 @@ Sem banco e sem rede (servidor HTTP falso em `127.0.0.1`).
 
 ### 10.2. `testes/tipo-documento.test.ts` e `testes/ambiente.test.ts`
 
-1. 55 liberado; 65 → `MODELO_NAO_LIBERADO` com `detalhes.modelo`.
-2. Liberados `[2]`: 2 passa, 1 → `AMBIENTE_NAO_LIBERADO` com `liberados`; liberados `[1, 2]`: os dois passam.
+1. 55 liberado; 65 → `MODELO_NAO_LIBERADO`, tipo `CONFLITO`.
+2. Liberados `[2]`: 2 passa, 1 → `AMBIENTE_NAO_LIBERADO`, tipo `CONFLITO`; liberados `[1, 2]`: os dois passam.
 
 ### 10.3. `testes/conferir-nota.test.ts` (emissor em memória)
 
 1. Sucesso → a `Conferencia` como a porta devolveu.
-2. Modelo 65 e ambiente 1 → erro e **zero** chamadas à porta.
+2. Modelo 65 e ambiente 1 → erro 409 e **zero** chamadas à porta.
 3. NotaBig não configurada → `NOTABIG_NAO_CONFIGURADA`, zero chamadas.
-4. `ErroDoProvedor` `RECUSADO_ANTES_DA_SEFAZ` camada `conta` e `regras` → `NOTA_RECUSADA_NA_CONFERENCIA` com os `detalhes` da §4.3 e o `id_da_requisicao`.
+4. `ErroDoProvedor` `RECUSADO_ANTES_DA_SEFAZ` com camada `conta`, `regras` e sem camada → os três códigos, com `detalhes` = os `camposRecusados`; sem campos → `detalhes: null`.
 5. `RECUSADO_PELA_SEFAZ` → `NOTABIG_RESPOSTA_INESPERADA`.
 6. 401, 403 (`nfe:emitir`), 404, 429, `INCERTO` → tabela comum.
 
 ### 10.4. `testes/emissor-notabig.test.ts` (parte `conferir`; servidor HTTP falso)
 
 1. O servidor recebe o pedido **inteiro**, com um campo extra inventado (`campo_futuro`) preservado.
-2. 200 → `Conferencia`; 200 sem `xml` → `INCERTO` (resposta inesperada).
-3. 422 `conta`, 422 `regras`, 422 só `errors` → desfechos e `detalhes` da tabela §6.4.
-4. 401, 403, 404, 429, 500, tempo esgotado.
-5. Log: `rota: '/nfe/conferir'`, CNPJ mascarado, sem `xml`, sem `items`, sem `destinatario`.
+2. 200 → `Conferencia` com `itens[0].valorTotal` (a partir de `valor_total`); 200 sem `xml` → `INCERTO` (resposta inesperada).
+3. 422 `conta` com `errors` e duas `divergencias` (uma com `esperado`/`informado`, outra sem texto) → `camposRecusados` na ordem da §4.3 e mensagens da regra.
+4. 422 `regras` com `problemas`; 422 só com `errors`.
+5. 401, 403, 404, 429, 500, tempo esgotado.
+6. Log: `rota: '/nfe/conferir'`, CNPJ mascarado, sem `xml`, sem `items`, sem `destinatario`.
 
 ### 10.5. `testes/rotas-v2.test.ts` (acréscimos; formato do pedido)
 
-1. Corpo do exemplo §4.1 → 200.
+1. Corpo do exemplo §4.1 → 200 com os campos em `camelCase`.
 2. Cada linha da tabela §6.5 quebrada uma por vez → 422 com o `campo` e a mensagem certos.
 3. Três erros ao mesmo tempo → três itens em `detalhes`.
 4. `ref` ausente → passa (opcional na conferência).

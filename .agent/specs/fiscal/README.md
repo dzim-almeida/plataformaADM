@@ -4,9 +4,11 @@ Primeira entrega fiscal no sistema novo, pela **NotaBig**: certificado A1, confe
 
 > **Revisão 1 (2026-12-12) — série escrita de uma vez (pedido do usuário):** as 4 specs foram escritas juntas, para revisão no fim, em vez de uma aprovada por vez (skill `spec` §2.5), como no backup. Todas em **Backlog**. Nenhuma foi ativada.
 >
-> **Proposta não aplicada (aguarda o usuário):** separar a base Prisma da FIS-01 (ver a nota no topo da [FIS-01](./SPEC-01-BASE-FISCAL.md) e a DV-02). A divisão em 4 specs do `09` §1.5 foi mantida.
+> **Proposta de divisão (DV-02):** separar a base Prisma da FIS-01. **Decidido em 2026-12-12: manter as 4 specs** do `09` §1.5.
 >
 > **Revisão 2 (2026-12-12) — pré-requisitos cumpridos (usuário):** ADR-001 do fiscal aceita e dependência Prisma 7.8.0 aprovada. A DV-02 perde o motivo principal (a espera pela aprovação).
+>
+> **Revisão 3 (2026-12-12) — formato da `api-contract` e recomendações aceitas (usuário):** as respostas das 6 rotas passaram a seguir a regra [`api-contract`](../../rules/api-contract.md) (`camelCase` em PT-BR, opcional como `null`, `detalhes` `null` ou lista de campos, 201 ao criar, 409 para regra de negócio), em vez de repassar os nomes da NotaBig. Situações da nota em maiúsculas. Aceitas as recomendações das DV-02, 11, 16, 19, 28 e 33. Cada spec tem a sua nota de revisão.
 
 ## 1. Mapa das specs
 
@@ -50,12 +52,13 @@ Dependência **entre módulos**: só a base Prisma, dividida com a [backup SPEC-
 | Entender o `X-Request-Id` que vai à NotaBig | 01 | §6.4.2 |
 | Ver as permissões e o vencimento do token | 01 | §4.1 e §6.8 |
 | Mexer no Prisma do `apps/api` (config, scripts, CI, deploy) | 01 | §6.10 |
+| Traduzir um campo da NotaBig para o nosso nome (`camelCase`) | 01 §6.6, 02 §6.5, 03 §6.4, 04 §6.7 (`mapper-resposta.ts`) | |
 | Mudar a validação do certificado (CNPJ, base64, 50 KB, senha) | 02 | §4.1 e §6.6 |
 | Mudar o texto do aviso de vencimento | 01 §6.8 (token), 02 §6.4 (certificado) | |
 | Esconder um segredo dos logs | 02 | §6.2 (`Segredo`) |
 | Mudar o que a plataforma confere no corpo da nota | 03 | §6.5 |
 | Liberar a NFC-e ou a produção | 03 | §6.1 (`MODELOS_LIBERADOS`; `FISCAL_AMBIENTES_LIBERADOS`) |
-| Entender a recusa da conferência (`camada`) | 03 | §4.3 |
+| Entender a recusa da conferência (códigos por camada e lista de `detalhes`) | 03 | §4.2 e §4.3 |
 | Entender o que acontece com o registro em cada resposta da emissão | 04 | §4.3 e §6.5 |
 | Mudar as situações ou as transições da nota | 04 | §6.1 |
 | Mexer na tabela `fiscal.nota` | 04 | §5 |
@@ -120,43 +123,44 @@ Nenhuma nesta série. O admin usa as rotas pela API ou por teste.
 
 ## 7. Divergências e lacunas encontradas
 
-Encontradas ao escrever as specs, em 2026-12-12. **Nenhuma foi corrigida em silêncio** no planejamento: cada uma ficou registrada aqui e tratada na spec indicada, como premissa ou como decisão pendente do usuário.
+Encontradas ao escrever as specs, em 2026-12-12. **Nenhuma foi corrigida em silêncio** no planejamento: cada uma ficou registrada aqui e tratada na spec indicada, como premissa ou como decisão do usuário. Situação atualizada em 2026-12-12, depois das decisões do usuário (ADR, Prisma, formato da `api-contract` e recomendações).
 
 | # | O quê | Fonte | Como as specs tratam | Situação |
 |---|-------|-------|----------------------|----------|
 | DV-01 | O fiscal é a fase 3; a fase 1 está em construção e a fase 2 nem começou. A regra `strangler-migration` §1 exige **ADR** para pular fase (a V1, "a escrever" no `08` PE9) | Regra × `09` | Pré-requisito P-1 da FIS-01; nenhuma spec pode ser ativada sem a ADR. Escrita em 2026-12-12: [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) (**aceita em 2026-12-12**) | Resolvido |
-| DV-02 | A base Prisma na FIS-01 faz a FIS-02 e a FIS-03 esperarem a aprovação da dependência sem precisar de banco, com a janela de teste fechando em 2026-12-19 | `09` §1.5 | Proposta de divisão registrada (não aplicada); ordem interna da FIS-01 §6.0. Com o Prisma aprovado em 2026-12-12, a divisão deixa de ser necessária | **Decisão do usuário** (recomendação agora: manter as 4 specs do `09`) |
-| DV-03 | "Regra de ouro": campos da NotaBig (`snake_case`) dentro de `data`; a regra `api-contract` §4 pede `camelCase` em PT-BR | `09` §1.1 × regra | Specs seguem o `09`; nota de revisão na regra se aprovado (FIS-01 §8) | **Decisão do usuário** |
-| DV-04 | `detalhes` como **objeto** nos 422 da conferência e da Sefaz; a `api-contract` §5 prevê lista de campos | `09` §4.5 e §5.1 × regra | Specs seguem o `09` (FIS-03 §4.3, FIS-04 §4.3) | **Decisão do usuário** |
-| DV-05 | `POST /v2/fiscal/nfe` responde 200/202 (repasse); a `api-contract` §3 pede 201 ao criar | `09` §4.3 × regra | FIS-04 D-7 | **Decisão do usuário** |
+| DV-02 | A base Prisma na FIS-01 faria a FIS-02 e a FIS-03 esperarem a aprovação da dependência | `09` §1.5 | Proposta de divisão registrada; com o Prisma aprovado, **decidido manter as 4 specs** do `09` (2026-12-12) | Resolvido (usuário) |
+| DV-03 | "Regra de ouro": campos da NotaBig (`snake_case`) dentro de `data`; a regra `api-contract` §4 pede `camelCase` em PT-BR | `09` §1.1 × regra | **Traduzido para a `api-contract`** (2026-12-12): respostas em `camelCase` com schema fechado; a tradução fica só em `infra/notabig/` (FIS-01 D-11). A entrada da NF-e segue o formato da NotaBig (FIS-03 D-7) | Resolvido (usuário) |
+| DV-04 | `detalhes` como **objeto** nos 422 da conferência e da Sefaz; a `api-contract` §5 prevê `null` ou lista de campos | `09` §4.5 e §5.1 × regra | **Traduzido:** recusa da conferência em três códigos com lista de campos (FIS-03 D-5); Sefaz com código e motivo na mensagem; demais erros com `detalhes: null` | Resolvido (usuário) |
+| DV-05 | `POST /v2/fiscal/nfe` respondia 200/202 (repasse); a `api-contract` §3 pede 201 ao criar | `09` §4.3 × regra | **Traduzido:** 201 quando cria o registro, 200 quando já existia, no padrão do backup (FIS-04 D-7) | Resolvido (usuário) |
 | DV-06 | `/v2/fiscal/nfe` e `/v2/fiscal/eu` não seguem o "recurso no plural" da `api-contract` §2 | `09` × regra | Mantidos como no `09` (siglas e espelho da NotaBig) | Observação |
 | DV-07 | O `09` §3.2 pede o CNPJ no log; a `backend-architecture` §6 proíbe CNPJ inteiro | `09` × regra | CNPJ **mascarado** (`11**********81`) | Resolvido na spec |
 | DV-08 | O `Segredo` do `09` §3.2 vazaria no `console.log` (o Node usa `util.inspect`) | `09` | Campo privado `#` + `inspect` personalizado (FIS-02 §6.2) | Resolvido na spec |
 | DV-09 | "Redigir certificado e senha no pino" exigiria mexer em `plataforma/logs` | `09` §3.4 | Não mexer; o módulo nunca loga corpo; teste varre o log (FIS-01 D-6) | Resolvido na spec |
 | DV-10 | `idDaRequisicao @db.Uuid`, mas o `$request_id` do nginx tem 32 hexadecimais sem hífen e o cliente pode mandar qualquer texto | `09` §4.5 × `infra/nginx` | Normalização para UUID (FIS-01 §6.4.2) | Resolvido na spec |
-| DV-11 | A segunda unicidade `(cnpj, ambiente, modelo, serie, numero)` bloquearia o número de uma nota `recusada` que nunca chegou à NotaBig | `09` §4.5 | Não criada nesta fase (FIS-04 D-1) | **Decisão do usuário** (junto da U2) |
+| DV-11 | A segunda unicidade `(cnpj, ambiente, modelo, serie, numero)` bloquearia o número de uma nota `RECUSADA` que nunca chegou à NotaBig | `09` §4.5 | Não criada nesta fase (FIS-04 D-1); rever junto da U2 | Resolvido (recomendação aceita) |
 | DV-12 | O teste `registro-de-notas-prisma.test.ts` precisa do sufixo `.integracao.test.ts` para rodar com banco | `09` §2 × `vitest.config.ts` | Nome corrigido na FIS-04 | Resolvido na spec |
 | DV-13 | "Gravar `enviando`" a cada emissão rebaixaria uma nota já `autorizada` na repetição | `09` §4.3 | Tabela de transições sem regressão (FIS-04 §6.1) | Resolvido na spec |
 | DV-14 | O `09` §4.2 lista `numero` entre os campos-texto, mas o número da nota é inteiro (`Nota` da NotaBig e o Prisma) | `09` | Premissa: é o **número do endereço** (FIS-03 D-3); confirmar no OpenAPI | Premissa |
 | DV-15 | Arquivos fora do módulo que o `09` §2 não lista: CI, `deploy.sh`, banco descartável, `.gitignore`, `prisma.config.ts`, `plataforma/banco/prisma.ts`, `.dependency-cruiser.cjs`, `CLAUDE.md` | `09` §2 | Listados na FIS-01 §3 | Resolvido na spec |
-| DV-16 | Legado e `apps/api` dividiriam a tabela `_prisma_migrations` do `public` | Lacuna (`09`, BKP-09) | Schema próprio `api_migracoes` (FIS-01 D-7); conferir com teste descartável | **Decisão do usuário** |
+| DV-16 | Legado e `apps/api` dividiriam a tabela `_prisma_migrations` do `public` | Lacuna (`09`, BKP-09) | Schema próprio `api_migracoes` (FIS-01 D-7); conferir com teste descartável | Resolvido (recomendação aceita) |
 | DV-17 | Resposta 2xx fora do formato esperado não tem código | Lacuna `09` | `NOTABIG_RESPOSTA_INESPERADA` 503 (FIS-01 §4.2) | Resolvido na spec |
 | DV-18 | Variáveis da NotaBig ausentes não têm comportamento definido | Lacuna `09` | Opcionais; 503 `NOTABIG_NAO_CONFIGURADA` (FIS-01 D-1) | Resolvido na spec |
-| DV-19 | `NOTABIG_TIMEOUT_MS` sem valor e sem recomendação no `10` §5 (N6) | `09` §1.3 | Premissa 30000 ms (FIS-01 D-3) | **Decisão do usuário** |
+| DV-19 | `NOTABIG_TIMEOUT_MS` sem valor e sem recomendação no `10` §5 (N6) | `09` §1.3 | 30000 ms (FIS-01 D-3) até a resposta da N6 | Resolvido (recomendação aceita) |
 | DV-20 | O `10` (P20) cita um **prefixo de `ref`** em homologação que o `09` não descreve | `10` × `09` | Sem validação local; conferir antes do teste real (FIS-03 §6.1) | Premissa |
 | DV-21 | O `09` não diz se a conferência trava `modelo` e `ambiente` | Lacuna `09` §5.1 | Trava igual à emissão (FIS-03 D-1) | Premissa |
 | DV-22 | O 404 do `GET /nfe/{ref}` também pode ser chave de teste errada (como no certificado) | Lacuna `09` §5.2 | `dica` no erro; registro não muda (FIS-04 D-4) | Resolvido na spec |
 | DV-23 | CNPJ alfanumérico (Receita Federal, a partir de julho/2026) × regra "14 dígitos" | `09` §3.2 | Premissa: só dígitos; perguntar à NotaBig (FIS-02 §6.1) | Premissa (pergunta nova à NotaBig) |
 | DV-24 | O exemplo do `09` §4.5 usa uma `ref` com um nome de pessoa | `09` §4.5 | Specs usam `teste-0001` | Resolvido na spec |
-| DV-25 | `CERTIFICADO_NAO_ENCONTRADO` é 404 no certificado e 422 na emissão | `09` §3.3 e §4.3 | Mantido; registrado (FIS-04 §4.3) | Observação |
+| DV-25 | `CERTIFICADO_NAO_ENCONTRADO` seria 404 no certificado e 422 na emissão | `09` §3.3 e §4.3 | Na emissão, código próprio `EMITENTE_SEM_CERTIFICADO` (409) (FIS-04 D-13) | Resolvido |
 | DV-26 | Os 422 sem `camada` são classificados por texto, mas as frases da NotaBig não estão no repositório | `09` §4.4 (N1) | Fragmentos como premissa (FIS-04 §6.7) | Premissa |
-| DV-27 | Todos os 422 fiscais usam o tipo `ENTRADA_INVALIDA` (não há tipo melhor na plataforma) | Plataforma | Sem tipo novo (FIS-04 §4.4) | Observação |
-| DV-28 | A skill `spec` pede `docs/fiscal/ACORDO.md` antes das specs e `docs/fiscal/` completo (SUMMARY, CHANGELOG, learn) | Skill §2.2 e §2.6 | O `09` faz o papel do acordo; `docs/fiscal/` só tem o `README.md` | Pendente (criar ao ativar a FIS-01) |
+| DV-27 | A plataforma só tem os tipos de erro já existentes | Plataforma | 409 (`CONFLITO`) para regra de negócio e conflito de estado; 422 (`ENTRADA_INVALIDA`) para dados recusados; nenhum tipo novo (FIS-04 §4.4) | Resolvido |
+| DV-28 | A skill `spec` pede `docs/fiscal/ACORDO.md` antes das specs e `docs/fiscal/` completo (SUMMARY, CHANGELOG, learn) | Skill §2.2 e §2.6 | O `09` vale como acordo; `SUMMARY.md` e `CHANGELOG.md` de `docs/fiscal/` são criados ao ativar a FIS-01 | Decidido (recomendação aceita) |
 | DV-29 | A skill `spec` pede uma spec por vez | Skill §0 | Escritas juntas a pedido (Revisão 1) | Registrado |
 | DV-30 | Texto do aviso quando `vence_em_dias` ≤ 0 (N9: não se sabe se a NotaBig devolve negativo) | Lacuna `09` §3.1 | Textos próprios para 0 e negativo (FIS-02 §6.4) | Premissa |
 | DV-31 | O Express aceita até 100 KB de JSON: uma NF-e com muitos itens pode passar disso (413) | Lacuna `09` | Sem mudança no `main.ts` nesta fase; o certificado cabe (FIS-02 §6.6) | Observação |
 | DV-32 | O `09` não diz o que fazer com 200 e `confere: false` | Lacuna `09` §5.1 | Repassar como veio (FIS-03 D-4); conferir no OpenAPI | Premissa |
-| DV-33 | Arquivos novos em relação à árvore do `09` §2: `opcoes-do-fiscal.ts`, `aviso-de-vencimento.ts`, `http/id-da-requisicao.ts`, `portas/diario.ts` e `infra/diario-pino.ts` (o `10` §2 adiou o diário) | `09` §2 e `10` §2 | Cada um justificado na spec (FIS-01 §3, FIS-04 D-11) | **Decisão do usuário** (aprovar na revisão) |
+| DV-33 | Arquivos novos em relação à árvore do `09` §2: `opcoes-do-fiscal.ts`, `aviso-de-vencimento.ts`, `http/id-da-requisicao.ts`, `portas/diario.ts` e `infra/diario-pino.ts` (o `10` §2 adiou o diário) | `09` §2 e `10` §2 | Cada um justificado na spec (FIS-01 §3, FIS-04 D-11) | Resolvido (aprovados) |
+| DV-34 | O formato interno dos itens de `divergencias` (camada conta) e `problemas` (camada regras) não está no `09` | Lacuna `09` §5.1 | Regra de montagem da lista de `detalhes` como premissa (FIS-03 §4.3, D-8); conferir no OpenAPI e no teste real | Premissa |
 
 ### 7.1. Recomendações do `10` §5 assumidas como premissa
 
