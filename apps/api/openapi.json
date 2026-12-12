@@ -294,6 +294,68 @@
         ]
       }
     },
+    "/v2/fiscal/certificados": {
+      "post": {
+        "operationId": "CertificadosController_enviar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnvioDeCertificadoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificadoAtivo"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "fiscal (painel)"
+        ]
+      }
+    },
+    "/v2/fiscal/certificados/{cnpj}": {
+      "get": {
+        "operationId": "CertificadosController_consultar",
+        "parameters": [
+          {
+            "name": "cnpj",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^\\d{14}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificadoAtivoConsultado"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "fiscal (painel)"
+        ]
+      }
+    },
     "/v2/fiscal/nfe/conferir": {
       "post": {
         "operationId": "NfeController_conferir",
@@ -1515,6 +1577,140 @@
               "nome",
               "permissoes",
               "tokenVenceEm",
+              "aviso"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "EnvioDeCertificadoDto": {
+        "type": "object",
+        "properties": {
+          "cnpj": {
+            "type": "string",
+            "pattern": "^\\d{14}$"
+          },
+          "certificado": {
+            "type": "string",
+            "minLength": 4,
+            "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+          },
+          "senha": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "cnpj",
+          "certificado",
+          "senha"
+        ]
+      },
+      "CertificadoAtivo": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "cnpj": {
+                "type": "string"
+              },
+              "titular": {
+                "type": "string"
+              },
+              "numeroSerie": {
+                "type": "string"
+              },
+              "impressaoDigital": {
+                "type": "string",
+                "description": "SHA-256 do certificado, em hexadecimal"
+              },
+              "validoDe": {
+                "type": "string",
+                "description": "ISO 8601"
+              },
+              "validoAte": {
+                "type": "string",
+                "description": "ISO 8601"
+              },
+              "venceEmDias": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Calculado pela NotaBig"
+              },
+              "aviso": {
+                "type": "string",
+                "description": "Texto quando faltam FISCAL_AVISO_VENCIMENTO_DIAS dias ou menos; senão null",
+                "nullable": true
+              }
+            },
+            "required": [
+              "cnpj",
+              "titular",
+              "numeroSerie",
+              "impressaoDigital",
+              "validoDe",
+              "validoAte",
+              "venceEmDias",
+              "aviso"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CertificadoAtivoConsultado": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "cnpj": {
+                "type": "string"
+              },
+              "titular": {
+                "type": "string"
+              },
+              "numeroSerie": {
+                "type": "string"
+              },
+              "impressaoDigital": {
+                "type": "string",
+                "description": "SHA-256 do certificado, em hexadecimal"
+              },
+              "validoDe": {
+                "type": "string",
+                "description": "ISO 8601"
+              },
+              "validoAte": {
+                "type": "string",
+                "description": "ISO 8601"
+              },
+              "venceEmDias": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Calculado pela NotaBig"
+              },
+              "aviso": {
+                "type": "string",
+                "description": "Texto quando faltam FISCAL_AVISO_VENCIMENTO_DIAS dias ou menos; senão null",
+                "nullable": true
+              }
+            },
+            "required": [
+              "cnpj",
+              "titular",
+              "numeroSerie",
+              "impressaoDigital",
+              "validoDe",
+              "validoAte",
+              "venceEmDias",
               "aviso"
             ]
           }

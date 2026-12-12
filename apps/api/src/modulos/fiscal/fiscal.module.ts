@@ -11,12 +11,16 @@ import { Module, type Provider } from '@nestjs/common'
 import type { Logger } from 'pino'
 import { CONFIGURACAO, type Configuracao } from '../../plataforma/config/configuracao'
 import { LOGGER } from '../../plataforma/logs/logger'
+import { CadastrarCertificado } from './aplicacao/certificado/cadastrar-certificado'
+import { ConferirCertificado } from './aplicacao/certificado/conferir-certificado'
 import { ConferirNota } from './aplicacao/conferir-nota'
 import { ConsultarToken } from './aplicacao/consultar-token'
 import type { OpcoesDoFiscal } from './aplicacao/opcoes-do-fiscal'
+import { CertificadosController } from './http/certificados.controller'
 import { EuController } from './http/eu.controller'
 import { NfeController } from './http/nfe.controller'
 import { ClienteHttpNotabig } from './infra/notabig/cliente-http'
+import { CofreNotabig } from './infra/notabig/cofre-notabig'
 import { EmissorNotabig } from './infra/notabig/emissor-notabig'
 import { TokenNotabig } from './infra/notabig/token-notabig'
 import { RelogioDoSistema } from './infra/relogio-do-sistema'
@@ -27,6 +31,7 @@ export const OPCOES_DO_FISCAL = Symbol('OpcoesDoFiscal')
 export const CLIENTE_NOTABIG = Symbol('ClienteHttpNotabig')
 export const CONSULTA_DO_TOKEN = Symbol('ConsultaDoToken')
 export const EMISSOR_FISCAL = Symbol('EmissorFiscal')
+export const COFRE_DE_CERTIFICADOS = Symbol('CofreDeCertificados')
 
 // Atalho: "para criar <Classe>, chame new Classe(...) com estas dependências, nesta ordem".
 function casoDeUso<T>(Classe: new (...args: never[]) => T, dependencias: (symbol | Function)[]): Provider {
@@ -55,16 +60,19 @@ const portas: Provider[] = [
   },
   { provide: CONSULTA_DO_TOKEN, useFactory: (cliente: ClienteHttpNotabig) => new TokenNotabig(cliente), inject: [CLIENTE_NOTABIG] },
   { provide: EMISSOR_FISCAL, useFactory: (cliente: ClienteHttpNotabig) => new EmissorNotabig(cliente), inject: [CLIENTE_NOTABIG] },
+  { provide: COFRE_DE_CERTIFICADOS, useFactory: (cliente: ClienteHttpNotabig) => new CofreNotabig(cliente), inject: [CLIENTE_NOTABIG] },
 ]
 
 // Os casos de uso, cada um com as portas que o construtor dele pede (na mesma ordem).
 const casosDeUso: Provider[] = [
   casoDeUso(ConsultarToken, [CONSULTA_DO_TOKEN, RELOGIO, OPCOES_DO_FISCAL]),
   casoDeUso(ConferirNota, [EMISSOR_FISCAL, OPCOES_DO_FISCAL]),
+  casoDeUso(CadastrarCertificado, [COFRE_DE_CERTIFICADOS, OPCOES_DO_FISCAL]),
+  casoDeUso(ConferirCertificado, [COFRE_DE_CERTIFICADOS, OPCOES_DO_FISCAL]),
 ]
 
 @Module({
-  controllers: [EuController, NfeController],
+  controllers: [EuController, CertificadosController, NfeController],
   providers: [...portas, ...casosDeUso],
 })
 export class FiscalModule {}

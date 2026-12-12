@@ -2,14 +2,23 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-12) |
 | Lugar        | Sistema novo (`apps/api/src/modulos/fiscal/`) |
-| Fase         | 3 · Fiscal, construção antecipada ([ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12) |
-| Dependências | [FIS-01](./completed/SPEC-01-BASE-FISCAL.md) (configuração, cliente HTTP, erros); para o **teste real**: token com `certificados:gerir` (N3) e um `.pfx` de teste que ainda não esteja no cofre (N10) |
-| Bloqueia     | — (a [FIS-04](./SPEC-04-EMISSAO-CONSULTA-FISCAL.md) precisa de certificado no cofre para emitir, mas não depende do código desta spec) |
-| Referência   | Plano [`09`](../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.1 (F1), §1.4 (E3, D4), §3 inteira; [`10`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §4 (N1, N3, N9, N10) e §5 (U7); regra [`api-contract`](../../rules/api-contract.md) |
+| Fase         | 3 · Fiscal, construção antecipada ([ADR-001 do fiscal](../../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), aceita em 2026-12-12) |
+| Dependências | [FIS-01](./SPEC-01-BASE-FISCAL.md) (configuração, cliente HTTP, erros); para o **teste real**: token com `certificados:gerir` (N3) e um `.pfx` de teste que ainda não esteja no cofre (N10) |
+| Bloqueia     | — (a [FIS-04](../SPEC-04-EMISSAO-CONSULTA-FISCAL.md) precisa de certificado no cofre para emitir, mas não depende do código desta spec) |
+| Referência   | Plano [`09`](../../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §1.1 (F1), §1.4 (E3, D4), §3 inteira; [`10`](../../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §4 (N1, N3, N9, N10) e §5 (U7); regra [`api-contract`](../../../rules/api-contract.md) |
 
-> **Revisão 1 (2026-12-12) — formato da `api-contract` (usuário):** a resposta deixou de repassar os nomes da NotaBig (`valido_ate`...) e passou a usar `camelCase` (`validoAte`...), com `aviso: null` quando não há aviso. Os erros têm `detalhes` `null` ou a lista de campos do 422 (ver [FIS-01](./completed/SPEC-01-BASE-FISCAL.md) D-11).
+> **Revisão 1 (2026-12-12) — formato da `api-contract` (usuário):** a resposta deixou de repassar os nomes da NotaBig (`valido_ate`...) e passou a usar `camelCase` (`validoAte`...), com `aviso: null` quando não há aviso. Os erros têm `detalhes` `null` ou a lista de campos do 422 (ver [FIS-01](./SPEC-01-BASE-FISCAL.md) D-11).
+
+> **Revisão 2 (2026-12-12) — ajustes da implementação (nenhum muda o escopo):**
+> - **Ordem:** implementada depois da FIS-03 (Revisão 1 do [ROTEIRO](../ROTEIRO-IMPLEMENTACAO.md)).
+> - **Log do sucesso (`validoAte`) e do 404 (`possivelChaveDeTeste`):** a linha de log é escrita pelo cliente HTTP (FIS-01), que não lê o corpo. O `PedidoParaANotabig` ganhou o campo opcional `extrasDaResposta(status, corpo)`, que o adaptador preenche com o que pode ir para o log. É uma mudança de 3 linhas em `infra/notabig/cliente-http.ts` (mesmo módulo, fora da lista da §3).
+> - **Defesa do CNPJ no caso de uso (§6.3 passo 2):** CNPJ fora do formato vira 422 `ENTRADA_INVALIDA` com `[{ campo: "cnpj", mensagem }]`, o mesmo formato do pipe (`cnpjInvalido()` e `MENSAGEM_DO_CNPJ` em `dominio/erros.ts`, reaproveitada pelo schema).
+> - **Controller:** usa o `contextoDaRequisicao(req)` da FIS-01 (traz também o `requisicaoId`) em vez de montar o contexto à mão; o `GET` documenta a resposta com o nome `CertificadoAtivoConsultado` no OpenAPI (o `CertificadoAtivo` é o do `POST`, 201).
+> - **Testes de rota (§10.6):** rodam com o adaptador de verdade contra a NotaBig falsa (e não com a porta em memória): "zero chamadas" é conferido pela lista de pedidos da NotaBig falsa. A porta em memória é usada nos testes dos casos de uso.
+> - **Critério 8 (não admin 403):** DV-35 (FIS-01 Revisão 3): não verificado.
+> - **Fora da lista:** nenhum arquivo novo além dos da §3.
 
 ## 1. Objetivo
 
@@ -116,7 +125,7 @@ O schema de saída é **fechado**: campo novo da NotaBig só aparece quando for 
 | Entrada | `cnpj` no caminho: 14 dígitos (mesma regra e mensagem do `POST`) |
 | Sucesso | **200**, mesmo formato do `POST` |
 
-### 4.3. Erros (acrescentam à [tabela comum da FIS-01 §4.2](./completed/SPEC-01-BASE-FISCAL.md#42-tradução-comum-dos-erros-da-notabig-vale-para-todas-as-rotas-do-módulo))
+### 4.3. Erros (acrescentam à [tabela comum da FIS-01 §4.2](./SPEC-01-BASE-FISCAL.md#42-tradução-comum-dos-erros-da-notabig-vale-para-todas-as-rotas-do-módulo))
 
 | Situação | Rota | Status | `codigo` | `mensagem` | `detalhes` |
 |----------|------|:------:|----------|------------|------------|
@@ -371,16 +380,16 @@ Nenhum.
 
 Reaproveitam e refinam os do `09` §3.5.
 
-- [ ] 1. Com a porta em memória, um envio válido devolve **201** com os 8 campos da §4.1 em `camelCase` e **sem** `certificado` nem `senha` (nem quando o servidor falso devolve essas chaves de propósito).
-- [ ] 2. Base64 inválido, CNPJ de 13 dígitos, CNPJ como número JSON (`11222333000181` sem aspas), arquivo de 51.201 bytes e senha vazia: **422 `ENTRADA_INVALIDA`** com `detalhes` apontando o campo, **sem chamar a NotaBig** (a porta em memória registra zero chamadas). Arquivo de exatamente 51.200 bytes passa.
-- [ ] 3. Contra o servidor HTTP falso: `422`, `401`, `403`, `404`, `429` e tempo esgotado geram o `codigo` e o status da tabela 4.3, nas duas rotas; o 422 repete o `message` da NotaBig em `mensagem` e traz os `errors` dela como lista em `detalhes`; os demais têm `detalhes: null`.
-- [ ] 4. Nenhum log capturado no teste contém o conteúdo de `certificado`, da `senha`, o token ou o CNPJ inteiro (teste que varre o log); `console.log(new Segredo('x'))`, `JSON.stringify` e `${}` mostram `[oculto]`.
-- [ ] 5. `GET` de CNPJ sem certificado: **404 `CERTIFICADO_NAO_ENCONTRADO`** com `detalhes: null`, e a linha de log com `possivelChaveDeTeste: true`.
-- [ ] 6. `venceEmDias` menor ou igual ao limite: `aviso` com o texto da §6.4; acima: `aviso: null`; 0 e negativo com os textos próprios.
-- [ ] 7. Sem a NotaBig configurada: 503 `NOTABIG_NAO_CONFIGURADA` nas duas rotas.
-- [ ] 8. Sem token: 401; não admin: 403.
-- [ ] 9. `openapi.json` tem as duas rotas com os schemas de entrada e saída; `typecheck`, `fronteiras` e testes verdes.
-- [ ] 10. **Teste real em homologação** (com o usuário, depois de N3 e N10; nunca o CNPJ de teste da NotaBig para revogar): `GET` do CNPJ de teste devolve o certificado ativo; `POST` com o `.pfx` de teste novo devolve 201. Marcado para a skill `verify`.
+- [x] 1. Com a porta em memória, um envio válido devolve **201** com os 8 campos da §4.1 em `camelCase` e **sem** `certificado` nem `senha` (nem quando o servidor falso devolve essas chaves de propósito). _(verificado: `rotas-v2.test.ts` (1), com a NotaBig falsa devolvendo `certificado` e `senha` de propósito; `cofre-notabig.test.ts` (5))_
+- [x] 2. Base64 inválido, CNPJ de 13 dígitos, CNPJ como número JSON (`11222333000181` sem aspas), arquivo de 51.201 bytes e senha vazia: **422 `ENTRADA_INVALIDA`** com `detalhes` apontando o campo, **sem chamar a NotaBig** (a porta em memória registra zero chamadas). Arquivo de exatamente 51.200 bytes passa. _(verificado: `rotas-v2.test.ts` (2, inclusive o arquivo de exatamente 51.200 bytes); zero pedidos na NotaBig falsa)_
+- [x] 3. Contra o servidor HTTP falso: `422`, `401`, `403`, `404`, `429` e tempo esgotado geram o `codigo` e o status da tabela 4.3, nas duas rotas; o 422 repete o `message` da NotaBig em `mensagem` e traz os `errors` dela como lista em `detalhes`; os demais têm `detalhes: null`. _(verificado: `rotas-v2.test.ts` (3, nas duas rotas, e o tempo esgotado com as duas mensagens), `cofre-notabig.test.ts` (3) e os testes dos casos de uso)_
+- [x] 4. Nenhum log capturado no teste contém o conteúdo de `certificado`, da `senha`, o token ou o CNPJ inteiro (teste que varre o log); `console.log(new Segredo('x'))`, `JSON.stringify` e `${}` mostram `[oculto]`. _(verificado: `rotas-v2.test.ts` (4) e `cofre-notabig.test.ts` (6): varredura do log; `cadastrar-certificado.test.ts` (Segredo com `inspect`, `JSON.stringify` e `${}`))_
+- [x] 5. `GET` de CNPJ sem certificado: **404 `CERTIFICADO_NAO_ENCONTRADO`** com `detalhes: null`, e a linha de log com `possivelChaveDeTeste: true`. _(verificado: `rotas-v2.test.ts` (5) e `cofre-notabig.test.ts` (2))_
+- [x] 6. `venceEmDias` menor ou igual ao limite: `aviso` com o texto da §6.4; acima: `aviso: null`; 0 e negativo com os textos próprios. _(verificado: `aviso-de-vencimento.test.ts` (certificado, limites 30 e 0) e os testes dos casos de uso)_
+- [x] 7. Sem a NotaBig configurada: 503 `NOTABIG_NAO_CONFIGURADA` nas duas rotas. _(verificado: `rotas-v2.test.ts` (7/8) e os testes dos casos de uso (zero chamadas))_
+- [ ] 8. Sem token: 401; não admin: 403. _(**em parte**: 401 verificado em `rotas-v2.test.ts` (7/8); o 403 **não verificado**, DV-35)_
+- [x] 9. `openapi.json` tem as duas rotas com os schemas de entrada e saída; `typecheck`, `fronteiras` e testes verdes. _(verificado: `openapi.json` regerado com as duas rotas (entrada e saída); `typecheck`, `fronteiras`, `openapi:conferir` e os 491 testes verdes)_
+- [ ] 10. **Teste real em homologação** (com o usuário, depois de N3 e N10; nunca o CNPJ de teste da NotaBig para revogar): `GET` do CNPJ de teste devolve o certificado ativo; `POST` com o `.pfx` de teste novo devolve 201. Marcado para a skill `verify`. _(**não verificado**: teste real é do usuário e depende de N3, N10, do `.env` e da janela até 2026-12-19)_
 
 ## 10. Casos de teste
 

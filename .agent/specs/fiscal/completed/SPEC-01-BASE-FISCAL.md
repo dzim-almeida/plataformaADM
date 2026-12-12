@@ -53,7 +53,7 @@ Criar o esqueleto do módulo `fiscal` no sistema novo e tudo o que as specs segu
 
 | Item | Onde |
 |------|------|
-| Enviar e conferir certificado | [FIS-02](../SPEC-02-CERTIFICADO-FISCAL.md) |
+| Enviar e conferir certificado | [FIS-02](./SPEC-02-CERTIFICADO-FISCAL.md) |
 | Conferência da nota | [FIS-03](./SPEC-03-CONFERENCIA-FISCAL.md) |
 | Tabela `fiscal.nota`, emissão e consulta | [FIS-04](../SPEC-04-EMISSAO-CONSULTA-FISCAL.md) |
 | Tela do painel para estas rotas | Fora da série (sem spec do painel nesta entrega; o admin chama pela API ou por teste) |

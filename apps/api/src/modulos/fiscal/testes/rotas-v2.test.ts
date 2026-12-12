@@ -318,3 +318,120 @@ describe('POST /v2/fiscal/nfe/conferir', () => {
     expect(comNotabig.log.linhas().filter(l => l.rota === '/nfe/conferir').at(-1)).toMatchObject({ cnpj: '11**********81' })
   })
 })
+
+// ── POST /v2/fiscal/certificados e GET /v2/fiscal/certificados/{cnpj} (fiscal FIS-02 §10.6) ──
+
+const CERTIFICADOS = '/v2/fiscal/certificados'
+// Um .pfx "de mentira" do tamanho máximo (51.200 bytes) e um byte acima, em base64.
+const PFX_NO_LIMITE = Buffer.alloc(51_200, 7).toString('base64')
+const PFX_ACIMA = Buffer.alloc(51_201, 7).toString('base64')
+const SENHA_DO_PFX = 'senha-de-mentira-do-pfx'
+const certificadoNaNotabig = {
+  cnpj: '11222333000181', titular: 'EMPRESA EXEMPLO LTDA', numero_serie: '0a1b2c3d4e5f', impressao_digital: 'f'.repeat(64),
+  valido_de: '2026-01-10T00:00:00-03:00', valido_ate: '2027-01-10T23:59:59-03:00', vence_em_dias: 29,
+}
+const envioValido = () => ({ cnpj: '11222333000181', certificado: 'Q0VSVElGSUNBRE8=', senha: SENHA_DO_PFX })
+
+describe('certificado A1', () => {
+  beforeEach(() => { falsa.responder = () => ({ status: 200, corpo: certificadoNaNotabig }) })
+
+  it('1. POST válido → 201 com os 8 campos em camelCase, sem certificado nem senha (mesmo se a NotaBig devolver); GET → 200', async () => {
+    falsa.responder = () => ({ status: 200, corpo: { ...certificadoNaNotabig, certificado: 'Q0VSVElGSUNBRE8=', senha: SENHA_DO_PFX } })
+    const enviado = await chamar(comNotabig.url, CERTIFICADOS, doAdmin(), envioValido())
+    const esperado = {
+      cnpj: '11222333000181', titular: 'EMPRESA EXEMPLO LTDA', numeroSerie: '0a1b2c3d4e5f', impressaoDigital: 'f'.repeat(64),
+      validoDe: '2026-01-10T00:00:00-03:00', validoAte: '2027-01-10T23:59:59-03:00', venceEmDias: 29,
+      aviso: 'O certificado vence em 29 dias. Providencie a renovação.',
+    }
+    expect([enviado.status, enviado.corpo]).toEqual([201, { data: esperado }])
+    const consultado = await chamar(comNotabig.url, `${CERTIFICADOS}/11222333000181`, doAdmin())
+    expect([consultado.status, consultado.corpo]).toEqual([200, { data: esperado }])
+    expect(falsa.pedidos.map(p => `${p.metodo} ${p.caminho}`)).toEqual(['POST /api/v1/certificados', 'GET /api/v1/certificados/11222333000181'])
+  })
+
+  const invalidos: [string, Record<string, unknown>, string, string][] = [
+    ['base64 inválido', { certificado: 'não é base64!' }, 'certificado', 'O certificado deve ser o arquivo .pfx em base64.'],
+    ['certificado vazio', { certificado: '' }, 'certificado', 'O certificado deve ser o arquivo .pfx em base64.'],
+    ['CNPJ de 13 dígitos', { cnpj: '1122233300018' }, 'cnpj', 'O CNPJ deve ter 14 dígitos e ser enviado entre aspas.'],
+    ['CNPJ como número JSON', { cnpj: 11222333000181 }, 'cnpj', 'O CNPJ deve ter 14 dígitos e ser enviado entre aspas.'],
+    ['arquivo de 51.201 bytes', { certificado: PFX_ACIMA }, 'certificado', 'O arquivo do certificado passa de 50 KB.'],
+    ['senha vazia', { senha: '' }, 'senha', 'Informe a senha do certificado.'],
+    ['senha com 257 caracteres', { senha: 's'.repeat(257) }, 'senha', 'Informe a senha do certificado.'],
+  ]
+  it.each(invalidos)('2. %s → 422 ENTRADA_INVALIDA no campo certo, sem chamar a NotaBig', async (_caso, mudar, campo, mensagem) => {
+    const { status, corpo } = await chamar(comNotabig.url, CERTIFICADOS, doAdmin(), { ...envioValido(), ...mudar })
+    expect([status, corpo.erro.codigo, corpo.erro.detalhes]).toEqual([422, 'ENTRADA_INVALIDA', [{ campo, mensagem }]])
+    expect(falsa.pedidos).toHaveLength(0)
+  })
+
+  it('2/3 (casos 10.6). arquivo de exatamente 51.200 bytes (corpo de ~68,5 KB) passa pelo limite de corpo e pelo schema', async () => {
+    const { status } = await chamar(comNotabig.url, CERTIFICADOS, doAdmin(), { ...envioValido(), certificado: PFX_NO_LIMITE })
+    expect(status).toBe(201)
+    expect(JSON.parse(falsa.pedidos[0]?.corpo ?? '').certificado).toBe(PFX_NO_LIMITE)
+  })
+
+  it('2. GET com CNPJ fora do formato → 422 no campo cnpj, sem chamar', async () => {
+    const { status, corpo } = await chamar(comNotabig.url, `${CERTIFICADOS}/123`, doAdmin())
+    expect([status, corpo.erro.detalhes]).toEqual([422, [{ campo: 'cnpj', mensagem: 'O CNPJ deve ter 14 dígitos e ser enviado entre aspas.' }]])
+    expect(falsa.pedidos).toHaveLength(0)
+  })
+
+  it('3. erros da NotaBig nas duas rotas: 422 (só POST), 401, 403, 404, 429 e tempo esgotado', async () => {
+    falsa.responder = () => ({ status: 422, corpo: { message: 'Senha do certificado incorreta.', errors: { senha: ['Senha incorreta'] } } })
+    const recusa = await chamar(comNotabig.url, CERTIFICADOS, doAdmin(), envioValido())
+    expect([recusa.status, recusa.corpo.erro]).toEqual([422, { codigo: 'CERTIFICADO_RECUSADO', mensagem: 'Senha do certificado incorreta.', detalhes: [{ campo: 'senha', mensagem: 'Senha incorreta' }] }])
+
+    // [status da NotaBig, POST: status/código, GET: status/código]
+    const casos: [number, [number, string], [number, string]][] = [
+      [401, [503, 'NOTABIG_CREDENCIAL_RECUSADA'], [503, 'NOTABIG_CREDENCIAL_RECUSADA']],
+      [403, [503, 'NOTABIG_SEM_PERMISSAO'], [503, 'NOTABIG_SEM_PERMISSAO']],
+      [404, [503, 'NOTABIG_CONFIGURACAO_INVALIDA'], [404, 'CERTIFICADO_NAO_ENCONTRADO']],
+      [429, [429, 'NOTABIG_LIMITE_DE_PEDIDOS'], [429, 'NOTABIG_LIMITE_DE_PEDIDOS']],
+    ]
+    for (const [daNotabig, noPost, noGet] of casos) {
+      falsa.responder = () => ({ status: daNotabig, corpo: { message: 'x' } })
+      const post = await chamar(comNotabig.url, CERTIFICADOS, doAdmin(), envioValido())
+      expect([post.status, post.corpo.erro.codigo, post.corpo.erro.detalhes], `POST ${daNotabig}`).toEqual([...noPost, null])
+      const get = await chamar(comNotabig.url, `${CERTIFICADOS}/11222333000181`, doAdmin())
+      expect([get.status, get.corpo.erro.codigo, get.corpo.erro.detalhes], `GET ${daNotabig}`).toEqual([...noGet, null])
+      if (daNotabig === 403) expect(post.corpo.erro.mensagem).toContain('certificados:gerir')
+    }
+  })
+
+  it('3. tempo esgotado: o POST manda consultar antes de reenviar; o GET usa o texto padrão', async () => {
+    const lento = await subirApp({ NOTABIG_URL_BASE: falsa.url, NOTABIG_TOKEN: TOKEN_NOTABIG, NOTABIG_TIMEOUT_MS: 50 })
+    try {
+      falsa.responder = () => 'nao-responder'
+      const post = await chamar(lento.url, CERTIFICADOS, doAdmin(), envioValido())
+      expect([post.status, post.corpo.erro]).toEqual([503, {
+        codigo: 'NOTABIG_SEM_RESPOSTA', mensagem: 'Sem resposta da NotaBig. Antes de reenviar, consulte o certificado: ele pode ter sido cadastrado.', detalhes: null,
+      }])
+      const get = await chamar(lento.url, `${CERTIFICADOS}/11222333000181`, doAdmin())
+      expect([get.status, get.corpo.erro.mensagem]).toEqual([503, 'Sem resposta da NotaBig. Tente de novo em instantes.'])
+    } finally {
+      await lento.app.close()
+    }
+  })
+
+  it('5. GET sem certificado → 404 CERTIFICADO_NAO_ENCONTRADO com detalhes null; o log leva possivelChaveDeTeste', async () => {
+    falsa.responder = () => ({ status: 404, corpo: { message: 'Certificado não encontrado' } })
+    const { status, corpo } = await chamar(comNotabig.url, `${CERTIFICADOS}/11222333000181`, doAdmin())
+    expect([status, corpo.erro]).toEqual([404, { codigo: 'CERTIFICADO_NAO_ENCONTRADO', mensagem: 'Não há certificado ativo para este CNPJ.', detalhes: null }])
+    expect(comNotabig.log.linhas().filter(l => l.tipo === 'notabig').at(-1)).toMatchObject({ possivelChaveDeTeste: true, status: 404 })
+  })
+
+  it('7/8. NotaBig não configurada → 503 nas duas; sem token → 401 nas duas', async () => {
+    for (const [caminho, corpo] of [[CERTIFICADOS, envioValido()], [`${CERTIFICADOS}/11222333000181`, undefined]] as const) {
+      const naoConfigurada = await chamar(semNotabig.url, caminho, doAdmin(), corpo)
+      expect([naoConfigurada.status, naoConfigurada.corpo.erro.codigo], caminho).toEqual([503, 'NOTABIG_NAO_CONFIGURADA'])
+      expect((await chamar(comNotabig.url, caminho, {}, corpo)).status, caminho).toBe(401)
+    }
+  })
+
+  it('4. o log não contém o base64, a senha, o token nem o CNPJ inteiro', async () => {
+    await chamar(comNotabig.url, CERTIFICADOS, doAdmin(), { ...envioValido(), certificado: PFX_NO_LIMITE })
+    const texto = comNotabig.log.texto()
+    for (const proibido of [PFX_NO_LIMITE.slice(0, 40), 'Q0VSVElGSUNBRE8=', SENHA_DO_PFX, TOKEN_NOTABIG, '11222333000181'])
+      expect(texto, proibido).not.toContain(proibido)
+  })
+})

@@ -27,6 +27,9 @@ export interface PedidoParaANotabig {
   requisicaoId: string | null //         o id da requisição na plataforma, para ligar os dois logs
   quem: string | null //                 id do admin que chamou, para a trilha no log
   extrasDoLog?: Record<string, unknown> // ex.: { cnpj } (mascarado aqui dentro)
+  // Extras do log que dependem da RESPOSTA 2xx/4xx (ex.: validoAte no sucesso, ou
+  // possivelChaveDeTeste num 404). O adaptador escolhe; nunca devolva dado sensível aqui.
+  extrasDaResposta?: (status: number, corpo: unknown) => Record<string, unknown>
 }
 
 // A resposta 2xx ou 4xx, ainda com os nomes da NotaBig.
@@ -122,7 +125,7 @@ export class ClienteHttpNotabig {
     // 2xx = SUCESSO; 4xx = RECUSADO. Quem classifica a recusa (pelo status e pelo corpo) é o mapper-erros,
     // no adaptador; o status já vai na linha para saber qual foi.
     const desfecho = resposta.status < 300 ? 'SUCESSO' : 'RECUSADO'
-    this.registrar(pedido, resposta.status, desfecho, inicio)
+    this.registrar(pedido, resposta.status, desfecho, inicio, pedido.extrasDaResposta?.(resposta.status, corpo) ?? {})
     return { status: resposta.status, corpo, segundosParaEsperar: lerRetryAfter(resposta.headers.get('retry-after')) }
   }
 

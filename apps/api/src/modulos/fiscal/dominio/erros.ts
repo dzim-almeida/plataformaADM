@@ -109,3 +109,25 @@ export function notaRecusadaNaConferencia(erro: ErroDoProvedor): ErroDeNegocio {
   // Sem camada: a mensagem leva o texto da NotaBig (ex.: "dados inválidos").
   return new ErroDeNegocio('NOTA_RECUSADA_NA_CONFERENCIA', `A NotaBig recusou a nota: ${erro.message}`, 'ENTRADA_INVALIDA', detalhes)
 }
+
+// ── Certificado (fiscal FIS-02 §4.3) ─────────────────────────────────────────────
+
+// A NotaBig recusou o certificado (senha errada, não é .pfx, CNPJ diferente, vencido, já
+// cadastrado...). A mensagem é o TEXTO DA NOTABIG, sem tradução: ela ainda não manda um
+// código por causa (N1). Os "errors" dela viram a lista de campos.
+export function certificadoRecusado(erro: ErroDoProvedor): ErroDeNegocio {
+  const detalhes = erro.camposRecusados.length > 0 ? erro.camposRecusados : null
+  return new ErroDeNegocio('CERTIFICADO_RECUSADO', erro.message, 'ENTRADA_INVALIDA', detalhes)
+}
+
+export function certificadoNaoEncontrado(): ErroDeNegocio {
+  return new ErroDeNegocio('CERTIFICADO_NAO_ENCONTRADO', 'Não há certificado ativo para este CNPJ.', 'NAO_ENCONTRADO')
+}
+
+// A mesma mensagem do schema da rota (FIS-02 §4.1), para quando o caso de uso confere o CNPJ de novo.
+export const MENSAGEM_DO_CNPJ = 'O CNPJ deve ter 14 dígitos e ser enviado entre aspas.'
+
+// 422 no formato do pipe Zod da plataforma (ENTRADA_INVALIDA com a lista de campos).
+export function cnpjInvalido(): ErroDeNegocio {
+  return new ErroDeNegocio('ENTRADA_INVALIDA', 'Alguns campos estão inválidos.', 'ENTRADA_INVALIDA', [{ campo: 'cnpj', mensagem: MENSAGEM_DO_CNPJ }])
+}

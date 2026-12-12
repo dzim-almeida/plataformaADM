@@ -10,6 +10,7 @@
 import { z } from 'zod'
 import { ErroDoProvedor } from '../../dominio/erros'
 import type { IdentidadeDoToken } from '../../aplicacao/portas/consulta-do-token'
+import type { CertificadoAtivo } from '../../aplicacao/portas/cofre-de-certificados'
 import type { Conferencia } from '../../aplicacao/portas/emissor-fiscal'
 
 // O formato mínimo que esperamos do GET /eu, nos nomes DA NOTABIG.
@@ -73,5 +74,30 @@ export function lerConferencia(status: number, corpo: unknown, id: string): Conf
     confere: c.confere, modelo: c.modelo, chave: c.chave, xml: c.xml,
     itens: chavesEmCamelCase(c.itens) as unknown[],
     totais: chavesEmCamelCase(c.totais) as Record<string, unknown>,
+  }
+}
+
+// ── Certificado (fiscal FIS-02 §6.5) ─────────────────────────────────────────────
+
+// O formato mínimo do certificado que a NotaBig devolve, nos nomes DELA.
+const respostaDoCertificado = z.looseObject({
+  cnpj: z.string(),
+  titular: z.string(),
+  numero_serie: z.string(),
+  impressao_digital: z.string(),
+  valido_de: z.iso.datetime({ offset: true }),
+  valido_ate: z.iso.datetime({ offset: true }),
+  vence_em_dias: z.number().int(),
+})
+
+// Tradução campo a campo. Só estes 7 campos saem daqui: se a NotaBig um dia devolver
+// "certificado" ou "senha" por engano, eles ficam para trás.
+export function lerCertificado(status: number, corpo: unknown, id: string): CertificadoAtivo {
+  const lido = respostaDoCertificado.safeParse(corpo)
+  if (!lido.success) throw respostaForaDoFormato(lido.error, status, id)
+  const c = lido.data
+  return {
+    cnpj: c.cnpj, titular: c.titular, numeroSerie: c.numero_serie, impressaoDigital: c.impressao_digital,
+    validoDe: c.valido_de, validoAte: c.valido_ate, venceEmDias: c.vence_em_dias,
   }
 }

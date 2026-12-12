@@ -2,6 +2,23 @@
 
 > Acumulado, mais recente no topo. Uma entrada por spec concluída (ou por mudança de comportamento na trilha leve). Skill `doc` §7.2.
 
+## 2026-12-12 — FIS-02 Certificado A1 (enviar e conferir)
+
+**Módulos afetados:** fiscal
+**Onde:** apps/api
+
+### Adicionado
+- `POST /v2/fiscal/certificados` (201) e `GET /v2/fiscal/certificados/{cnpj}` (200), só admin: enviam o `.pfx` ao cofre da NotaBig e conferem o certificado ativo. Resposta em `camelCase` (`validoAte`, `venceEmDias`...) com `aviso` de vencimento; o arquivo e a senha nunca voltam.
+- Validação antes de chamar a NotaBig: CNPJ de 14 dígitos em texto, base64 válido, arquivo de até 51.200 bytes, senha de 1 a 256 caracteres.
+- Erros próprios: 422 `CERTIFICADO_RECUSADO` (texto da NotaBig e os `errors` dela em `detalhes`) e 404 `CERTIFICADO_NAO_ENCONTRADO`. Tempo esgotado no envio manda consultar antes de reenviar.
+- Classe `Segredo` (o certificado e a senha nunca aparecem em `console.log`, `JSON.stringify` nem em texto); porta `CofreDeCertificados`, adaptador `CofreNotabig` e versão em memória.
+
+### Alterado
+- Cliente HTTP da NotaBig: campo opcional `extrasDaResposta` para a linha de log levar `validoAte` no sucesso e `possivelChaveDeTeste` num 404.
+
+### Decisões
+- Revisão 2 da spec. Critério 10 (teste real) depende de N3 e N10.
+
 ## 2026-12-12 — FIS-03 Conferência da nota (`POST /v2/fiscal/nfe/conferir`)
 
 **Módulos afetados:** fiscal

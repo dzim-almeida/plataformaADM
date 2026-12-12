@@ -15,7 +15,7 @@ Primeira entrega fiscal no sistema novo, pela **NotaBig**: certificado A1, confe
 | Spec | Arquivo | Lugar | Situação | O que entrega |
 |------|---------|-------|----------|---------------|
 | FIS-01 | [`SPEC-01-BASE-FISCAL.md`](./completed/SPEC-01-BASE-FISCAL.md) | Sistema novo (+ plataforma, CI, deploy) | Concluída (2026-12-12) | Configuração e cliente da NotaBig, tradução de erros, `GET /v2/fiscal/eu` e a base Prisma do `apps/api` (Spec A do `09`) |
-| FIS-02 | [`SPEC-02-CERTIFICADO-FISCAL.md`](./SPEC-02-CERTIFICADO-FISCAL.md) | Sistema novo | Backlog | Enviar e conferir o certificado A1 (Spec B) |
+| FIS-02 | [`SPEC-02-CERTIFICADO-FISCAL.md`](./completed/SPEC-02-CERTIFICADO-FISCAL.md) | Sistema novo | Concluída (2026-12-12) | Enviar e conferir o certificado A1 (Spec B) |
 | FIS-03 | [`SPEC-03-CONFERENCIA-FISCAL.md`](./completed/SPEC-03-CONFERENCIA-FISCAL.md) | Sistema novo | Concluída (2026-12-12) | Conferir a nota sem emitir; formato do pedido; porta `EmissorFiscal` (Spec C) |
 | FIS-04 | [`SPEC-04-EMISSAO-CONSULTA-FISCAL.md`](./SPEC-04-EMISSAO-CONSULTA-FISCAL.md) | Sistema novo (+ migração) | Backlog | Emitir e consultar NF-e; tabela `fiscal.nota`; situações e `confirmar-nota` (Spec D) |
 

@@ -1,6 +1,6 @@
 // ============================================================================
-// Textos do "aviso" de vencimento (fiscal FIS-01 §6.8; a FIS-02 acrescenta o
-// aviso do certificado).
+// Textos do "aviso" de vencimento: do token da NotaBig (fiscal FIS-01 §6.8) e do
+// certificado A1 (fiscal FIS-02 §6.4).
 //
 // Função pura: recebe os dias que faltam (já calculados pelo caso de uso, com
 // o relógio) e o limite configurado (FISCAL_AVISO_VENCIMENTO_DIAS), e devolve
@@ -17,4 +17,17 @@ export function avisoDoToken(diasAteVencer: number, limiteDeAviso: number): stri
   // "1 dia" no singular; o resto no plural.
   const quando = diasAteVencer === 1 ? '1 dia' : `${diasAteVencer} dias`
   return `O token da NotaBig vence em ${quando}. Providencie a troca.`
+}
+
+// Aviso do certificado A1 (fiscal FIS-02 §6.4). Usa o "venceEmDias" que a PRÓPRIA NotaBig
+// calcula (não precisa de relógio). Premissa N9: vencido, a NotaBig devolveria um número negativo.
+export function avisoDoCertificado(venceEmDias: number, limiteDeAviso: number): string | null {
+  if (venceEmDias > limiteDeAviso) return null
+  if (venceEmDias < 0) {
+    // "Math.abs" tira o sinal: -15 vira 15 ("venceu há 15 dias").
+    const ha = Math.abs(venceEmDias)
+    return `O certificado venceu há ${ha === 1 ? '1 dia' : `${ha} dias`}. Envie um certificado novo.`
+  }
+  if (venceEmDias === 0) return 'O certificado vence hoje. Providencie a renovação.'
+  return `O certificado vence em ${venceEmDias === 1 ? '1 dia' : `${venceEmDias} dias`}. Providencie a renovação.`
 }
