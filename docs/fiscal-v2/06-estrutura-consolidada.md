@@ -154,7 +154,7 @@ Detalhados em [`08-emissao-nfe.md`](./08-emissao-nfe.md) §2. São **16 arquivos
 
 **Contagem estimada** (a refazer quando a árvore da §1 for atualizada): 53, menos 1 (`ler-validade-pfx.ts` saiu, §3.1), mais 16 = **68** arquivos `.ts`.
 
-**Divergência aberta (PE1):** a árvore usa `infra/prisma/`, mas o `apps/api` ainda não tem Prisma. Ver `08` §8.
+**Divergência resolvida (PE1, 2026-12-12):** a árvore usa `infra/prisma/`, mas o `apps/api` ainda não tem Prisma. Decisão do usuário: a primeira spec do fiscal inclui a base Prisma (opção a). A árvore do `06` não muda. Cuidados em `08` §8, PE14.
 
 ---
 

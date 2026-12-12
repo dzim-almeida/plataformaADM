@@ -334,6 +334,7 @@ O desenho de arquivos e as portas da NotaBig para a emissão estão em [`08-emis
 | E3 | Certificado na emissão | A NotaBig decide. A API só monta a mensagem de aviso |
 | E4 | Protocolo | Exigência de contrato com a NotaBig (V11). Sem contorno |
 | E5 | Decisões 1 a 3 da seção 5 | Aceitas as recomendações |
+| E6 | Base de dados do registro de notas | Opção (a): a primeira spec do fiscal inclui a base Prisma (2026-12-12) |
 
 **Efeitos nas etapas:**
 - **M2** passa a incluir `confirmar-nota` e o estado `enviando`.

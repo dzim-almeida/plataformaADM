@@ -19,6 +19,7 @@
 | E3 | Certificado na emissão | **A NotaBig decide.** A API só traduz o erro dela e monta a mensagem de aviso. Nenhum bloqueio nosso por certificado |
 | E4 | Protocolo | **Exigência de contrato:** a NotaBig sempre devolve (V11, P2). O mapper não inventa protocolo e não há tarefa para compensar a falta. Assunto para a equipe da NotaBig |
 | E5 | Decisões 1 a 3 do `02` §5 (ordem das fases, troca de provedor, só empresas que emitem apenas NF-e no piloto) | **Aceitas as recomendações** (ADRs ainda a escrever, ver seção 8) |
+| E6 | Base de dados do registro de notas (PE1) | **Opção (a):** a primeira spec do fiscal inclui a base Prisma do `apps/api`. Decidida em 2026-12-12 (ver seção 8, PE1 e PE14) |
 
 ---
 
@@ -231,7 +232,8 @@ Sem banco e sem rede (exceto onde indicado). Os `(06)` já estão no `06`.
 
 | # | Pendência | Quem | Situação |
 |---|-----------|------|----------|
-| PE1 | O `06` põe o registro em `infra/prisma/`, mas o `apps/api` **não tem Prisma ainda** (sem `prisma/` e sem dependência). A SPEC-09 do backup, que cria a base, está em Backlog. **Opções:** (a) a primeira spec do fiscal inclui a base Prisma (recomendado, segue o `06`); (b) o registro nasce em SQL no `public` por `infra/legado/`, como o backup fez | Usuário | ABERTA |
+| PE1 | O `06` põe o registro em `infra/prisma/`, mas o `apps/api` **não tem Prisma ainda** (sem `prisma/` e sem dependência). A SPEC-09 do backup, que cria a base, está em Backlog. **Opções:** (a) a primeira spec do fiscal inclui a base Prisma (recomendado, segue o `06`); (b) o registro nasce em SQL no `public` por `infra/legado/`, como o backup fez. **Decisão do usuário em 2026-12-12: opção (a).** O `06` fica como está, sem divergência | Usuário | **DECIDIDA (a)** |
+| PE14 | Consequências da opção (a): (1) a spec que cria a base Prisma no `apps/api` adiciona dependência nova, que exige aprovação, versão fixa publicada há pelo menos 2 semanas e instalação com npm 11; (2) coordenar com a SPEC-09 do backup (Backlog), que também cria a base: quem entrar primeiro cria, o outro reaproveita, sem duas bases; (3) o módulo fiscal usa o schema próprio `fiscal` (um schema por módulo); (4) as tabelas que já existem no `public` do legado (`consumo_fiscal`, `emissao_log`, `idempotencia_fiscal`) continuam acessadas por `infra/legado/`, não migram agora; (5) atualizar o `CLAUDE.md` e o `.agent/docs` quando a base existir | Agente, com aprovação do usuário | A ESPECIFICAR |
 | PE2 | Cadastro de empresa em standby bloqueia a integração real (ficha e token) | NotaBig | ABERTA |
 | PE3 | Contrato oficial da NotaBig bloqueia `mapper-nfe.ts` (P1) | NotaBig | ABERTA |
 | PE4 | Protocolo sempre devolvido na emissão e na consulta (E4, V11, P2) | NotaBig | ABERTA |
@@ -245,4 +247,6 @@ Sem banco e sem rede (exceto onde indicado). Os `(06)` já estão no `06`.
 | PE12 | O campo `status_focus` do contrato do ERP: o que vai nele com a NotaBig (o estado bruto)? Definir em `traduzir-para-erp.ts` | Time do ERP | ABERTA |
 | PE13 | As regras de franquia e excedente (`controle-de-consumo`) só ganham porta aqui; a regra em si segue para a spec de consumo (N6, X1, X2) | Agente | A ESPECIFICAR |
 
-**Pré-requisitos para escrever as specs de M1 e M2:** PE1 respondida (define a base de dados do registro). As demais não bloqueiam M1 e M2.
+**Pré-requisitos para escrever as specs de M1 e M2:** PE1 respondida (feito: opção a). A primeira spec do fiscal inclui a base Prisma (PE14). As demais não bloqueiam M1 e M2.
+
+**Próximo passo combinado (2026-12-12):** o usuário vai enviar o OpenAPI atualizado da NotaBig e orientar o planejamento final. Até lá, nenhuma spec é escrita; este registro e o `07` ficam como base. Quando o arquivo chegar, reconferir V1 a V30 e P1 a P31 contra ele antes de fechar as specs.
