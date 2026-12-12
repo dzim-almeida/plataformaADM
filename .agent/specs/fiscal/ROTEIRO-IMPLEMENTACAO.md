@@ -6,7 +6,7 @@
 
 | # | Portão | Quem | Bloqueia |
 |---|--------|------|----------|
-| 0.1 | **ADR de exceção de fase** do fiscal (construir a fase 3 antes das fases 1 e 2 prontas), no padrão da [ADR-001 do backup](../../docs/backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md) | Agente escreve, **usuário aprova** | Todas as specs |
+| 0.1 | **ADR de exceção de fase** do fiscal: [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md), escrita em 2026-12-12 no padrão da [ADR-001 do backup](../../docs/backup/adr/ADR-001-CONSTRUIR-ANTES-DO-PORTAO-A.md) (Proposta) | **Usuário aprova** o texto | Todas as specs |
 | 0.2 | **Aprovação da dependência Prisma** (`prisma`, `@prisma/client`, `@prisma/adapter-pg` 7.8.0, com `npx -y npm@11.21.2 install`) | Usuário | Parte Prisma da FIS-01 e a FIS-04 |
 | 0.3 | Respostas às decisões pendentes da §5 (pelo menos as marcadas "antes de") | Usuário | A spec indicada em cada uma |
 | 0.4 | Pedidos à NotaBig: **N3** (`certificados:gerir` no token de teste), **N10** (renovar o teste e um `.pfx` novo de teste), prefixo de `ref` (P20) e CNPJ alfanumérico (DV-23) | Usuário (canal oficial da NotaBig) | Teste real da FIS-02; teste real em geral depois de 19/12 |
@@ -67,7 +67,7 @@ Ambiente local: PostgreSQL descartável, `apps/api` com as variáveis da NotaBig
 
 | # | Decisão | Recomendação | Antes de |
 |---|---------|--------------|----------|
-| 1 | ADR de exceção de fase (DV-01) | Escrever no padrão da ADR-001 do backup: construir antes; ligar o ERP só na ordem das fases | Ativar a FIS-01 |
+| 1 | Aprovar a [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) (DV-01) | Aprovar: construir agora; ligar o ERP só na ordem das fases | Ativar a FIS-01 |
 | 2 | Aprovar o Prisma 7.8.0 no `apps/api` (P-2) | Aprovar (mesma versão do legado) | Passo 4 |
 | 3 | Dividir a FIS-01 (DV-02) | Separar a base Prisma | Ativar a FIS-01 |
 | 4 | Regra de ouro (`snake_case` em `data`), `detalhes` em objeto e 200/202 (DV-03, 04, 05) | Aceitar e registrar nota de revisão na `api-contract` | Ativar a FIS-01 |

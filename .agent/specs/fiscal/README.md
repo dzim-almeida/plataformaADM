@@ -112,6 +112,7 @@ Nenhuma nesta série. O admin usa as rotas pela API ou por teste.
 - Pendências e recomendações usadas como premissa: [`10-pendencias-e-divergencias-notabig.md`](../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §5
 - Contexto: [`06-estrutura-consolidada.md`](../../../docs/fiscal-v2/06-estrutura-consolidada.md), [`08-emissao-nfe.md`](../../../docs/fiscal-v2/08-emissao-nfe.md) (E1 a E6). Os documentos `05` e `07` estão superados
 - Visão do módulo: [`docs/fiscal/README.md`](../../docs/fiscal/README.md)
+- Exceção de fase: [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) (Proposta)
 - Plano de Refatoração: [`docs/_arquitetura/README.md`](../../docs/_arquitetura/README.md); fase atual em [`SUMMARY.md`](../../docs/_arquitetura/SUMMARY.md)
 - Base Prisma compartilhada: [backup SPEC-09](../backup/SPEC-09-SCHEMA-PROPRIO-BACKUP.md)
 
@@ -121,7 +122,7 @@ Encontradas ao escrever as specs, em 2026-12-12. **Nenhuma foi corrigida em sil�
 
 | # | O quê | Fonte | Como as specs tratam | Situação |
 |---|-------|-------|----------------------|----------|
-| DV-01 | O fiscal é a fase 3; a fase 1 está em construção e a fase 2 nem começou. A regra `strangler-migration` §1 exige **ADR** para pular fase (a V1, "a escrever" no `08` PE9) | Regra × `09` | Pré-requisito P-1 da FIS-01; nenhuma spec pode ser ativada sem a ADR | **Decisão do usuário** |
+| DV-01 | O fiscal é a fase 3; a fase 1 está em construção e a fase 2 nem começou. A regra `strangler-migration` §1 exige **ADR** para pular fase (a V1, "a escrever" no `08` PE9) | Regra × `09` | Pré-requisito P-1 da FIS-01; nenhuma spec pode ser ativada sem a ADR. Escrita em 2026-12-12: [ADR-001 do fiscal](../../docs/fiscal/adr/ADR-001-CONSTRUIR-ANTES-DAS-FASES-1-E-2.md) (Proposta) | **Decisão do usuário** (aprovar o texto) |
 | DV-02 | A base Prisma na FIS-01 faz a FIS-02 e a FIS-03 esperarem a aprovação da dependência sem precisar de banco, com a janela de teste fechando em 2026-12-19 | `09` §1.5 | Proposta de divisão registrada (não aplicada); ordem interna da FIS-01 §6.0 | **Decisão do usuário** |
 | DV-03 | "Regra de ouro": campos da NotaBig (`snake_case`) dentro de `data`; a regra `api-contract` §4 pede `camelCase` em PT-BR | `09` §1.1 × regra | Specs seguem o `09`; nota de revisão na regra se aprovado (FIS-01 §8) | **Decisão do usuário** |
 | DV-04 | `detalhes` como **objeto** nos 422 da conferência e da Sefaz; a `api-contract` §5 prevê lista de campos | `09` §4.5 e §5.1 × regra | Specs seguem o `09` (FIS-03 §4.3, FIS-04 §4.3) | **Decisão do usuário** |
