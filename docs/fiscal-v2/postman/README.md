@@ -1,10 +1,10 @@
 # Postman · Fiscal NotaBig
 
-Coleção e ambiente para testar as rotas `/v2/fiscal/*` (emitir, conferir, consultar, certificado, arquivos, carta de correção, cancelamento, numeração e inutilização) (roteiro em `../11-roteiro-de-testes-fiscal.md`).
+Coleção e ambiente para testar **todas as 25 rotas `/v2`** do sistema novo: fiscal (certificado, conferir, emitir, consultar, arquivos, carta, cancelamento, numeração, inutilização), saúde e backup (painel e ERP) (roteiro em `../11-roteiro-de-testes-fiscal.md`).
 
 | Arquivo | O que é |
 |---------|---------|
-| `fiscal-notabig.postman_collection.json` | 50 requisições em 10 pastas, cada uma com testes automáticos |
+| `fiscal-notabig.postman_collection.json` | 68 requisições em 13 pastas, cada uma com testes automáticos |
 | `fiscal-notabig.postman_environment.json` | variáveis (segredos vêm **vazios** e marcados como *secret*) |
 | gerado por script | os dois arquivos são gerados; edite no Postman e reexporte se precisar |
 
@@ -36,6 +36,18 @@ Variáveis novas (já vêm com valor sugerido; mude se a série estiver em uso):
 Para repetir a pasta 9, troque `ref_alocada`; para repetir a 9.8, use outra faixa. Respostas de XML/PDF não têm envelope `{data}`.
 Sem a permissão no token, a resposta é **503** `NOTABIG_SEM_PERMISSAO`: isso é pendência da NotaBig, não bug.
 
+## Saúde e backup (pastas 10, 11 e 12)
+
+| Pasta | Autenticação | Variáveis |
+|-------|--------------|-----------|
+| **10 · Saúde** | nenhuma | — |
+| **11 · Backup do painel** | `token` (admin); a 11.3 usa `token_nao_admin` | `licenca_id` (a 11.1 preenche sozinha) |
+| **12 · Backup do ERP** | `token_erp` (JWT RS256 da **licença**, do login do ERP) + `X-ERP-Versao` | `erp_versao`, `ciclo`, `codigo_conteudo`, `upload_id` (a 12.5 preenche) |
+
+* Nada envia arquivo de verdade: a 12.7 confirma com `ok: false`. Os links de download e de upload **não** são impressos no Console.
+* A 12.4 (ERP desatualizado → 426) só dá 426 se `ERP_VERSAO_MINIMA` estiver configurada no servidor.
+* O `token_erp` não vem do legado do painel: é o token que o ERP recebe ao ativar a licença. Sem ele, rode só as pastas 10 e 11 e as requisições 12.2 e 12.3.
+
 ## Dados do emitente (nunca no repositório)
 
 O corpo da nota usa as variáveis `emitente_razao_social`, `emitente_ie`, `emitente_regime`, `emitente_logradouro`,
@@ -56,7 +68,7 @@ Rode a **4.1 (conferir)** primeiro: o erro 422 da NotaBig diz o que falta.
 
 - **Só homologação.** A 5.5 envia `ambiente: 1` apenas para provar que a API **recusa**.
 - **Nunca** crie requisição `DELETE /certificados` para o CNPJ de teste.
-- **1.3** (token de não admin) agora deve **passar** (403 `SEM_PERMISSAO`): o guard `@RotaDoAdmin` foi implementado na `feat/fiscal` (DV-35).
+- **1.3** (token de não admin) deve **passar** com 403 `SEM_PERMISSAO` (guard `@RotaDoAdmin`, DV-35). Precisa de `token_nao_admin` (login de um usuário comum no legado).
 - **3.4** só funciona depois de N3 (`certificados:gerir`) e N10 (`.pfx` novo).
 - Os campos de `items` e `formas_pagamento` nos corpos são um **exemplo**: ajuste ao OpenAPI da NotaBig.
 - Não salve tokens, senhas nem `.pfx` em arquivos do repositório; não exporte o ambiente com *Current value* preenchido.

@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "5cdb3564-e511-4a4d-b37d-b10310f951b5",
-    "name": "Plataforma ADM · Fiscal NotaBig (/v2/fiscal)",
-    "description": "Roteiro de testes das rotas fiscais (inclui arquivos, carta, cancelamento, numeração e inutilização da branch feat/fiscal) (docs/fiscal-v2/11-roteiro-de-testes-fiscal.md).\n\n**Como usar:** importe esta coleção e o ambiente; selecione o ambiente; preencha as variáveis (`email_admin`, `senha_admin`, `cnpj`...); rode a pasta 0, depois as demais em ordem (botão *Run*). Só HOMOLOGAÇÃO. Nunca emita em produção. Nunca use DELETE de certificado.\n\nCada requisição tem testes automáticos (aba *Test Results*). Todas conferem também: cabeçalho `X-Request-Id`, formato de erro `{erro:{codigo,mensagem,detalhes}}` e ausência de chaves snake_case em `data`.",
+    "_postman_id": "1b56b00a-f7d7-4ca6-9ad0-58d44fae305c",
+    "name": "Plataforma ADM · API v2 (todas as rotas)",
+    "description": "Roteiro de testes de TODAS as rotas /v2 do sistema novo: fiscal (inclui arquivos, carta, cancelamento, numeração e inutilização da branch feat/fiscal), saúde e backup (painel e ERP) (docs/fiscal-v2/11-roteiro-de-testes-fiscal.md).\n\n**Como usar:** importe esta coleção e o ambiente; selecione o ambiente; preencha as variáveis (`email_admin`, `senha_admin`, `cnpj`...); rode a pasta 0, depois as demais em ordem (botão *Run*). Só HOMOLOGAÇÃO. Nunca emita em produção. Nunca use DELETE de certificado.\n\nCada requisição tem testes automáticos (aba *Test Results*). Todas conferem também: cabeçalho `X-Request-Id`, formato de erro `{erro:{codigo,mensagem,detalhes}}` e ausência de chaves snake_case em `data`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -191,7 +191,7 @@
           ]
         },
         {
-          "name": "1.3 Token de NÃO admin → 403 (DV-35: esperado FALHAR hoje)",
+          "name": "1.3 Token de NÃO admin → 403 SEM_PERMISSAO",
           "request": {
             "method": "GET",
             "header": [],
@@ -207,7 +207,7 @@
               ],
               "query": []
             },
-            "description": "Cole na variável `token_nao_admin` um token de usuário que NÃO é admin. Hoje o guard não confere o papel (DV-35), então este teste deve **falhar** (200). Anote o resultado (T-02c).",
+            "description": "Cole na variável `token_nao_admin` um token de usuário que NÃO é admin (login de um usuário comum no legado). O guard `@RotaDoAdmin` exige `role = ADMIN` (DV-35): a resposta é 403 `SEM_PERMISSAO` (T-02c).",
             "auth": {
               "type": "noauth"
             }
@@ -227,7 +227,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('403 para não admin (pendente DV-35)', () => pm.response.to.have.status(403));"
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('erro.codigo = SEM_PERMISSAO', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.erro.codigo).to.eql('SEM_PERMISSAO');",
+                  "});"
                 ]
               }
             }
@@ -2815,6 +2819,894 @@
                   "pm.test('Status 201 (nova) ou 200 (repetida)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
                   "const d = pm.response.json().data;",
                   "pm.test('Campos', () => pm.expect(d).to.include.keys('cnpjEmitente','serie','numeroInicial','numeroFinal','jaEstavaInutilizada','codigoSefaz','protocolo'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 · Saúde (sem token)",
+      "description": "Rotas públicas de monitoramento: GET /v2/saude e /v2/saude/versao.",
+      "item": [
+        {
+          "name": "10.1 Saúde (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_api}}/v2/saude",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "saude"
+              ],
+              "query": []
+            },
+            "description": "Confere se a API e o banco estão de pé.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('status e banco ok', () => { pm.expect(d.status).to.eql('ok'); pm.expect(d.banco).to.eql('ok'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10.2 Versão com cabeçalho (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Versao-Teste",
+                "value": "2.14.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_api}}/v2/saude/versao",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "saude",
+                "versao"
+              ],
+              "query": []
+            },
+            "description": "Rota de teste do cabeçalho de versão: envia `X-Versao-Teste`.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('servidor api-nova', () => pm.expect(d.servidor).to.eql('api-nova'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10.3 Versão sem cabeçalho → 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_api}}/v2/saude/versao",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "saude",
+                "versao"
+              ],
+              "query": []
+            },
+            "description": "Sem `X-Versao-Teste` a rota recusa.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('erro.codigo = VERSAO_AUSENTE', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.erro.codigo).to.eql('VERSAO_AUSENTE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10.4 Rota inexistente → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_api}}/v2/nao-existe",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "nao-existe"
+              ],
+              "query": []
+            },
+            "description": "Caminho que não existe devolve o erro padrão.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('erro.codigo = ROTA_NAO_ENCONTRADA', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.erro.codigo).to.eql('ROTA_NAO_ENCONTRADA');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11 · Backup do painel (token do admin)",
+      "description": "O painel vê o estado dos backups e gera link de download para o suporte. Usa `token`. A 11.1 guarda em `licenca_id` a primeira licença da lista (se você não preencheu).",
+      "item": [
+        {
+          "name": "11.1 Painel de backups (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_api}}/v2/backups",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "backups"
+              ],
+              "query": []
+            },
+            "description": "Resumo + lista de licenças.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('resumo e itens', () => pm.expect(d).to.include.keys('resumo','itens'));",
+                  "pm.test('resumo traz as contagens', () => pm.expect(d.resumo).to.include.keys('elegiveis','emDia','atrasados','nunca','bytesTotal'));",
+                  "if (!pm.environment.get('licenca_id') && d.itens.length) pm.environment.set('licenca_id', d.itens[0].licencaId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11.2 Sem token → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_api}}/v2/backups",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "backups"
+              ],
+              "query": []
+            },
+            "description": "Sem Authorization.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('erro.codigo = NAO_AUTENTICADO', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.erro.codigo).to.eql('NAO_AUTENTICADO');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11.3 Token de não admin → 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_api}}/v2/backups",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "backups"
+              ],
+              "query": []
+            },
+            "description": "Usa `token_nao_admin`.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + pm.environment.get('token_nao_admin') });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('erro.codigo = SEM_PERMISSAO', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.erro.codigo).to.eql('SEM_PERMISSAO');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11.4 Eventos de uma licença (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_api}}/v2/backups/{{licenca_id}}/eventos",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "backups",
+                "{{licenca_id}}",
+                "eventos"
+              ],
+              "query": []
+            },
+            "description": "Precisa de `licenca_id` (a 11.1 preenche).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('eventos é lista', () => pm.expect(d.eventos).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11.5 licencaId inválido → 422",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_api}}/v2/backups/isto-nao-e-uuid/eventos",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "backups",
+                "isto-nao-e-uuid",
+                "eventos"
+              ],
+              "query": []
+            },
+            "description": "O id precisa ser UUID.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('erro.codigo = ENTRADA_INVALIDA', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.erro.codigo).to.eql('ENTRADA_INVALIDA');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11.6 Link de download para o suporte",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_api}}/v2/backups/{{licenca_id}}/downloads",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "backups",
+                "{{licenca_id}}",
+                "downloads"
+              ],
+              "query": []
+            },
+            "description": "Corpo vazio = o ciclo mais recente. 201 com o link, ou erro de negócio se a licença não tem backup. O link NÃO é impresso no Console.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 (link gerado) ou erro padrão', () => {",
+                  "  if (pm.response.code === 201) pm.expect(pm.response.json().data).to.include.keys('url','chave','tipo','ciclo','expiraEm');",
+                  "  else pm.expect(pm.response.json().erro.codigo).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "12 · Backup do ERP (token da licença)",
+      "description": "Rotas que o ERP StartBIG chama. Precisam de `token_erp` (JWT RS256 da licença, do login do ERP) e de `erp_versao`. Ordem: 12.1, 12.5, 12.7. Nada aqui envia arquivo de verdade: a confirmação usa `ok: false`.",
+      "item": [
+        {
+          "name": "12.1 Status do backup (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-ERP-Versao",
+                "value": "{{erp_versao}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_api}}/v2/erp/backups/status",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "erp",
+                "backups",
+                "status"
+              ],
+              "query": []
+            },
+            "description": "Estado do backup da licença.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_erp}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('campos', () => pm.expect(d).to.include.keys('planoPermiteBackup','limiteDiario','enviadosHoje','tamanhoMaximoBytes','cicloCorrente'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12.2 Sem token → 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-ERP-Versao",
+                "value": "{{erp_versao}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_api}}/v2/erp/backups/status",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "erp",
+                "backups",
+                "status"
+              ],
+              "query": []
+            },
+            "description": "Sem Authorization.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('erro.codigo = NAO_AUTENTICADO', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.erro.codigo).to.eql('NAO_AUTENTICADO');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12.3 Sem X-ERP-Versao → 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_api}}/v2/erp/backups/status",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "erp",
+                "backups",
+                "status"
+              ],
+              "query": []
+            },
+            "description": "O cabeçalho é obrigatório nas rotas /v2/erp.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_erp}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('erro.codigo = ERP_VERSAO_AUSENTE', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.erro.codigo).to.eql('ERP_VERSAO_AUSENTE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12.4 ERP desatualizado → 426",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-ERP-Versao",
+                "value": "0.0.1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_api}}/v2/erp/backups/status",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "erp",
+                "backups",
+                "status"
+              ],
+              "query": []
+            },
+            "description": "Versão `0.0.1`. Só dá 426 se `ERP_VERSAO_MINIMA` estiver configurada no servidor; sem ela a resposta é 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_erp}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('426 ERP_DESATUALIZADO (ou 200 se não há versão mínima)', () => {",
+                  "  if (pm.response.code === 426) pm.expect(pm.response.json().erro.codigo).to.eql('ERP_DESATUALIZADO');",
+                  "  else pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12.5 Pedir envio de backup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-ERP-Versao",
+                "value": "{{erp_versao}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_api}}/v2/erp/backups/envios",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "erp",
+                "backups",
+                "envios"
+              ],
+              "query": []
+            },
+            "description": "201 `ENVIAR` (com `uploadId` e URL); 200 `PULAR`/`AGUARDANDO` (nada criado). Guarda `upload_id`. A URL NÃO é impressa.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"full\",\n  \"ciclo\": \"{{ciclo}}\",\n  \"tamanhoBytes\": 2048,\n  \"codigoConteudo\": \"{{codigo_conteudo}}\",\n  \"origem\": \"MANUAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_erp}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 ou 201', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('acao válida', () => pm.expect(d.acao).to.be.oneOf(['ENVIAR','PULAR','AGUARDANDO']));",
+                  "if (d.acao === 'ENVIAR') pm.environment.set('upload_id', d.uploadId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12.6 Pedido de envio inválido → 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-ERP-Versao",
+                "value": "{{erp_versao}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_api}}/v2/erp/backups/envios",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "erp",
+                "backups",
+                "envios"
+              ],
+              "query": []
+            },
+            "description": "Tamanho abaixo de 1024 e código de conteúdo que não é SHA-256 em hexadecimal.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"full\",\n  \"ciclo\": \"{{ciclo}}\",\n  \"tamanhoBytes\": 10,\n  \"codigoConteudo\": \"curto\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_erp}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('erro.codigo = ENTRADA_INVALIDA', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.erro.codigo).to.eql('ENTRADA_INVALIDA');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12.7 Confirmar com falha (ok:false)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-ERP-Versao",
+                "value": "{{erp_versao}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_api}}/v2/erp/backups/envios/{{upload_id}}/confirmar",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "erp",
+                "backups",
+                "envios",
+                "{{upload_id}}",
+                "confirmar"
+              ],
+              "query": []
+            },
+            "description": "Informa que o envio falhou, o que libera o envio em andamento sem precisar subir arquivo. Precisa do `upload_id` da 12.5 (só existe se a 12.5 devolveu `ENVIAR`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ok\": false,\n  \"erro\": \"Teste do Postman: envio cancelado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_erp}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('confirmado = false', () => pm.expect(d.confirmado).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12.8 Pedir links de restauração",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-ERP-Versao",
+                "value": "{{erp_versao}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_api}}/v2/erp/backups/restauracoes",
+              "host": [
+                "{{base_api}}"
+              ],
+              "path": [
+                "v2",
+                "erp",
+                "backups",
+                "restauracoes"
+              ],
+              "query": []
+            },
+            "description": "Sem `ciclo`, restaura o mais recente. 200 com a lista de arquivos, ou erro de negócio se a licença não tem backup. Os links NÃO são impressos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_erp}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 (links) ou erro padrão', () => {",
+                  "  if (pm.response.code === 200) pm.expect(pm.response.json().data).to.include.keys('ciclo','arquivos','indisponiveis');",
+                  "  else pm.expect(pm.response.json().erro.codigo).to.be.a('string');",
+                  "});"
                 ]
               }
             }
