@@ -1,0 +1,4400 @@
+# Gerado a partir de apps/api/openapi.json (fonte da verdade: os schemas Zod do código).
+# NÃO edite à mão: rode o script de enriquecimento (docs/fiscal-v2/openapi/README.md).
+openapi: 3.0.3
+paths:
+  /v2/saude:
+    get:
+      operationId: SaudeController_verificar
+      parameters: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaDaSaude'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+      tags:
+      - Saude
+      summary: Verifica se o sistema novo está de pé
+      security: []
+  /v2/saude/versao:
+    get:
+      operationId: SaudeVersaoController_verificarVersao
+      parameters: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaDaVersao'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+      tags:
+      - SaudeVersao
+      summary: Testa o cabeçalho de versão do ERP
+      description: 'Rota de teste: envie `X-Versao-Teste` (ex.: `2.14.0`). Sem ele: 400 `VERSAO_AUSENTE`; formato errado:
+        400 `VERSAO_INVALIDA`.'
+      security: []
+  /v2/erp/backups/status:
+    get:
+      operationId: ErpBackupsController_status
+      parameters:
+      - $ref: '#/components/parameters/XErpVersao'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusDoBackup'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '426':
+          description: ERP desatualizado (`ERP_DESATUALIZADO`).
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '400':
+          description: Pedido malformado ou cabeçalho obrigatório ausente.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - backup (ERP)
+      summary: Estado do backup da licença
+      description: Mostra ao ERP o estado do backup da licença (token da licença).
+      security:
+      - tokenDaLicenca: []
+  /v2/erp/backups/envios:
+    post:
+      operationId: ErpBackupsController_pedirEnvio
+      parameters:
+      - $ref: '#/components/parameters/XErpVersao'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoDeEnvioDto'
+      responses:
+        '200':
+          description: OK (já existia ou nada foi criado)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaDoEnvioSemCriar'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '201':
+          description: Criado agora
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaDoEnvio'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '426':
+          description: ERP desatualizado (`ERP_DESATUALIZADO`).
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '400':
+          description: Pedido malformado ou cabeçalho obrigatório ausente.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: Dados inválidos (`ENTRADA_INVALIDA`, com a lista de campos em `detalhes`) ou recusados.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - backup (ERP)
+      summary: Pedir autorização para enviar um backup
+      description: 'Devolve `acao`: `ENVIAR` (201, com a URL de upload), ou `PULAR`/`AGUARDANDO` (200, nada foi criado).'
+      security:
+      - tokenDaLicenca: []
+  /v2/erp/backups/envios/{uploadId}/confirmar:
+    post:
+      operationId: ErpBackupsController_confirmar
+      parameters:
+      - $ref: '#/components/parameters/XErpVersao'
+      - name: uploadId
+        required: true
+        in: path
+        schema:
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmacaoDto'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaDaConfirmacao'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '426':
+          description: ERP desatualizado (`ERP_DESATUALIZADO`).
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '400':
+          description: Pedido malformado ou cabeçalho obrigatório ausente.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: Dados inválidos (`ENTRADA_INVALIDA`, com a lista de campos em `detalhes`) ou recusados.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - backup (ERP)
+      summary: Confirmar que o envio terminou (ou falhou)
+      description: 'Depois de enviar o arquivo à URL recebida, o ERP avisa com `ok: true`; em falha, `ok: false` e `erro`.'
+      security:
+      - tokenDaLicenca: []
+  /v2/erp/backups/restauracoes:
+    post:
+      operationId: ErpBackupsController_restaurar
+      parameters:
+      - $ref: '#/components/parameters/XErpVersao'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoDeRestauracaoDto'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaDaRestauracao'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '426':
+          description: ERP desatualizado (`ERP_DESATUALIZADO`).
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '400':
+          description: Pedido malformado ou cabeçalho obrigatório ausente.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: Dados inválidos (`ENTRADA_INVALIDA`, com a lista de campos em `detalhes`) ou recusados.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - backup (ERP)
+      summary: Pedir links para restaurar um ciclo
+      description: Só gera links de download; nada é criado (por isso 200).
+      security:
+      - tokenDaLicenca: []
+  /v2/backups:
+    get:
+      operationId: BackupsController_painel
+      parameters: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PainelDeBackups'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - backup (painel)
+      summary: Painel de backups de todas as licenças
+      security:
+      - tokenDoPainel: []
+  /v2/backups/{licencaId}/eventos:
+    get:
+      operationId: BackupsController_eventos
+      parameters:
+      - name: licencaId
+        required: true
+        in: path
+        schema:
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventosDoBackup'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: Dados inválidos (`ENTRADA_INVALIDA`, com a lista de campos em `detalhes`) ou recusados.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - backup (painel)
+      summary: Eventos de backup de uma licença
+      security:
+      - tokenDoPainel: []
+  /v2/backups/{licencaId}/downloads:
+    post:
+      operationId: BackupsController_baixar
+      parameters:
+      - name: licencaId
+        required: true
+        in: path
+        schema:
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoDeDownloadDto'
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DownloadDoSuporte'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: Dados inválidos (`ENTRADA_INVALIDA`, com a lista de campos em `detalhes`) ou recusados.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - backup (painel)
+      summary: Gerar link de download para o suporte
+      description: Gera o link de download de um backup da licença (opcionalmente `ciclo` e `sequencia`) para o suporte.
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/eu:
+    get:
+      operationId: EuController_eu
+      parameters: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentidadeDoTokenDaNotabig'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração, sem permissão ou com resposta inesperada (códigos `NOTABIG_*`).
+            Códigos: `NOTABIG_NAO_CONFIGURADA`, `NOTABIG_CONFIGURACAO_INVALIDA`, `NOTABIG_SEM_RESPOSTA`, `NOTABIG_SEM_PERMISSAO`,
+            `NOTABIG_CREDENCIAL_RECUSADA`, `NOTABIG_RESPOSTA_INESPERADA`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: 'Muitos pedidos. Código `NOTABIG_LIMITE_DE_PEDIDOS` (NotaBig) ou `LIMITE_EXCEDIDO` (plataforma). Códigos:
+            `NOTABIG_LIMITE_DE_PEDIDOS`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: Quem é o token da NotaBig (permissões e vencimento)
+      description: Devolve **todas** as permissões do token da NotaBig. Use antes de testar cancelar, corrigir ou inutilizar.
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/certificados:
+    post:
+      operationId: CertificadosController_enviar
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvioDeCertificadoDto'
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificadoAtivo'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (`ENTRADA_INVALIDA`, com a lista de campos em `detalhes`) ou recusados. Códigos: `ENTRADA_INVALIDA`,
+            `CERTIFICADO_RECUSADO`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração, sem permissão ou com resposta inesperada (códigos `NOTABIG_*`).
+            Códigos: `NOTABIG_NAO_CONFIGURADA`, `NOTABIG_CONFIGURACAO_INVALIDA`, `NOTABIG_SEM_RESPOSTA`, `NOTABIG_SEM_PERMISSAO`,
+            `NOTABIG_CREDENCIAL_RECUSADA`, `NOTABIG_RESPOSTA_INESPERADA`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: 'Muitos pedidos. Código `NOTABIG_LIMITE_DE_PEDIDOS` (NotaBig) ou `LIMITE_EXCEDIDO` (plataforma). Códigos:
+            `NOTABIG_LIMITE_DE_PEDIDOS`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: Enviar o certificado A1 de um emitente
+      description: Envia o `.pfx` (em base64, campo `certificado`) e a senha para o cofre da NotaBig. Precisa da permissão
+        `certificados:gerir` no token da NotaBig.
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/certificados/{cnpj}:
+    get:
+      operationId: CertificadosController_consultar
+      parameters:
+      - name: cnpj
+        required: true
+        in: path
+        schema:
+          pattern: ^\d{14}$
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificadoAtivoConsultado'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (`ENTRADA_INVALIDA`, com a lista de campos em `detalhes`) ou recusados. Códigos: `ENTRADA_INVALIDA`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '404':
+          description: 'Não encontrado. Códigos: `CERTIFICADO_NAO_ENCONTRADO`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração, sem permissão ou com resposta inesperada (códigos `NOTABIG_*`).
+            Códigos: `NOTABIG_NAO_CONFIGURADA`, `NOTABIG_CONFIGURACAO_INVALIDA`, `NOTABIG_SEM_RESPOSTA`, `NOTABIG_SEM_PERMISSAO`,
+            `NOTABIG_CREDENCIAL_RECUSADA`, `NOTABIG_RESPOSTA_INESPERADA`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: 'Muitos pedidos. Código `NOTABIG_LIMITE_DE_PEDIDOS` (NotaBig) ou `LIMITE_EXCEDIDO` (plataforma). Códigos:
+            `NOTABIG_LIMITE_DE_PEDIDOS`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: Consultar o certificado ativo de um CNPJ
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/nfe:
+    post:
+      operationId: NfeController_emitir
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoDeEmissaoDto'
+      responses:
+        '200':
+          description: OK (já existia ou nada foi criado)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotaJaRegistrada'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '201':
+          description: Criado agora
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotaEmitida'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (`ENTRADA_INVALIDA`, com a lista de campos em `detalhes`) ou recusados. Códigos: `ENTRADA_INVALIDA`,
+            `NOTA_RECUSADA_NAS_REGRAS`, `NOTA_RECUSADA_NA_CONFERENCIA`, `NOTA_RECUSADA_NA_CONTA`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '409':
+          description: 'O estado atual impede o pedido (regra de negócio). Códigos: `REF_JA_USADA_COM_OUTRO_NUMERO`, `REF_EM_PROCESSAMENTO`,
+            `NUMERO_JA_USADO` (Sefaz 539), `NUMERO_INUTILIZADO` (Sefaz 206), `NUMERACAO_ESGOTADA`, `NUMERACAO_NAO_INICIADA`,
+            `AMBIENTE_NAO_LIBERADO`, `MODELO_NAO_LIBERADO`, `EMITENTE_SEM_CERTIFICADO`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração, sem permissão ou com resposta inesperada (códigos `NOTABIG_*`).
+            Códigos: `NOTABIG_NAO_CONFIGURADA`, `NOTABIG_CONFIGURACAO_INVALIDA`, `NOTABIG_SEM_RESPOSTA`, `NOTABIG_SEM_PERMISSAO`,
+            `NOTABIG_CREDENCIAL_RECUSADA`, `NOTABIG_RESPOSTA_INESPERADA`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: 'Muitos pedidos. Código `NOTABIG_LIMITE_DE_PEDIDOS` (NotaBig) ou `LIMITE_EXCEDIDO` (plataforma). Códigos:
+            `NOTABIG_LIMITE_DE_PEDIDOS`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: Emitir uma NF-e (homologação)
+      description: 'Cria a nota e envia à NotaBig. **201** = registro criado agora; **200** = a `ref` já existia (repetição).
+        Se `numero` for omitido, a plataforma aloca o próximo da série (a série precisa ter sido semeada em `PUT /v2/fiscal/numeracao/{cnpj}`).
+        A situação pode vir `PROCESSANDO`: consulte depois em `GET /v2/fiscal/nfe/{ref}`.'
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/nfe/{ref}:
+    get:
+      operationId: NfeController_consultar
+      parameters:
+      - name: ref
+        required: true
+        in: path
+        schema:
+          minLength: 1
+          maxLength: 60
+          type: string
+      - name: cnpj
+        required: true
+        in: query
+        schema:
+          pattern: ^\d{14}$
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotaConsultada'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (`ENTRADA_INVALIDA`, com a lista de campos em `detalhes`) ou recusados. Códigos: `ENTRADA_INVALIDA`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '404':
+          description: 'Não encontrado. Códigos: `NOTA_NAO_ENCONTRADA`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração, sem permissão ou com resposta inesperada (códigos `NOTABIG_*`).
+            Códigos: `NOTABIG_NAO_CONFIGURADA`, `NOTABIG_CONFIGURACAO_INVALIDA`, `NOTABIG_SEM_RESPOSTA`, `NOTABIG_SEM_PERMISSAO`,
+            `NOTABIG_CREDENCIAL_RECUSADA`, `NOTABIG_RESPOSTA_INESPERADA`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: 'Muitos pedidos. Código `NOTABIG_LIMITE_DE_PEDIDOS` (NotaBig) ou `LIMITE_EXCEDIDO` (plataforma). Códigos:
+            `NOTABIG_LIMITE_DE_PEDIDOS`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: Consultar uma nota pela ref
+      description: Atualiza a situação na NotaBig e no registro. Repita até `AUTORIZADA` quando estiver `PROCESSANDO`. `jaExistia`
+        é sempre `null` aqui.
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/nfe/conferir:
+    post:
+      operationId: NfeController_conferir
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoDeConferenciaDto'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenciaDaNota'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '401':
+          description: Sem token ou token inválido. Código `NAO_AUTENTICADO`.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (`ENTRADA_INVALIDA`, com a lista de campos em `detalhes`) ou recusados. Códigos: `ENTRADA_INVALIDA`,
+            `NOTA_RECUSADA_NA_CONFERENCIA`, `NOTA_RECUSADA_NAS_REGRAS`, `NOTA_RECUSADA_NA_CONTA`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração, sem permissão ou com resposta inesperada (códigos `NOTABIG_*`).
+            Códigos: `NOTABIG_NAO_CONFIGURADA`, `NOTABIG_CONFIGURACAO_INVALIDA`, `NOTABIG_SEM_RESPOSTA`, `NOTABIG_SEM_PERMISSAO`,
+            `NOTABIG_CREDENCIAL_RECUSADA`, `NOTABIG_RESPOSTA_INESPERADA`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: 'Muitos pedidos. Código `NOTABIG_LIMITE_DE_PEDIDOS` (NotaBig) ou `LIMITE_EXCEDIDO` (plataforma). Códigos:
+            `NOTABIG_LIMITE_DE_PEDIDOS`.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: Conferir uma nota antes de emitir (não grava nada)
+      description: Valida o corpo e confere totais e regras na NotaBig. **Não** cria registro e **não** consome número. Aqui
+        `numero` é obrigatório.
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/nfe/{ref}/xml:
+    get:
+      operationId: ArquivosController_xmlDaNota
+      parameters:
+      - name: ref
+        required: true
+        in: path
+        schema:
+          minLength: 1
+          maxLength: 60
+          type: string
+      - name: cnpj
+        required: true
+        in: query
+        schema:
+          pattern: ^\d{14}$
+          type: string
+      responses:
+        '200':
+          description: procNFe (nota assinada + protocolo), como a NotaBig guarda. Sem envelope { data }.
+          content:
+            application/xml:
+              schema:
+                type: string
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código NAO_AUTENTICADO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '404':
+          description: 'Não encontrado. Códigos: NOTA_NAO_ENCONTRADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '409':
+          description: 'O estado impede o pedido (regra de negócio). Códigos: NOTA_SEM_ARQUIVO_AUTORIZADO.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (ENTRADA_INVALIDA, com a lista de campos em detalhes) ou recusados. Códigos: ENTRADA_INVALIDA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: Muitos pedidos à NotaBig. Código NOTABIG_LIMITE_DE_PEDIDOS.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração ou com resposta inesperada (códigos NOTABIG_*). Códigos: NOTABIG_NAO_CONFIGURADA,
+            NOTABIG_SEM_RESPOSTA, NOTABIG_RESPOSTA_INESPERADA, NOTABIG_ARQUIVO_CORROMPIDO, NOTABIG_SEM_PERMISSAO, NOTABIG_CREDENCIAL_RECUSADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: XML da nota autorizada (procNFe)
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/nfe/{ref}/danfe:
+    get:
+      operationId: ArquivosController_danfe
+      parameters:
+      - name: ref
+        required: true
+        in: path
+        schema:
+          minLength: 1
+          maxLength: 60
+          type: string
+      - name: cnpj
+        required: true
+        in: query
+        schema:
+          pattern: ^\d{14}$
+          type: string
+      responses:
+        '200':
+          description: DANFE em PDF (A4), como a NotaBig gera. Sem envelope { data }.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código NAO_AUTENTICADO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '404':
+          description: 'Não encontrado. Códigos: NOTA_NAO_ENCONTRADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '409':
+          description: 'O estado impede o pedido (regra de negócio). Códigos: NOTA_SEM_ARQUIVO_AUTORIZADO.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (ENTRADA_INVALIDA, com a lista de campos em detalhes) ou recusados. Códigos: ENTRADA_INVALIDA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: Muitos pedidos à NotaBig. Código NOTABIG_LIMITE_DE_PEDIDOS.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração ou com resposta inesperada (códigos NOTABIG_*). Códigos: NOTABIG_NAO_CONFIGURADA,
+            NOTABIG_SEM_RESPOSTA, NOTABIG_RESPOSTA_INESPERADA, NOTABIG_ARQUIVO_CORROMPIDO, NOTABIG_SEM_PERMISSAO, NOTABIG_CREDENCIAL_RECUSADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: DANFE da nota (PDF)
+      description: Em homologação o PDF sai com a marca "sem valor fiscal".
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/nfe/{ref}/cancelamento/xml:
+    get:
+      operationId: ArquivosController_xmlDoCancelamento
+      parameters:
+      - name: ref
+        required: true
+        in: path
+        schema:
+          minLength: 1
+          maxLength: 60
+          type: string
+      - name: cnpj
+        required: true
+        in: query
+        schema:
+          pattern: ^\d{14}$
+          type: string
+      responses:
+        '200':
+          description: procEventoNFe do cancelamento, como a NotaBig guarda. Sem envelope { data }.
+          content:
+            application/xml:
+              schema:
+                type: string
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código NAO_AUTENTICADO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '404':
+          description: 'Não encontrado. Códigos: CANCELAMENTO_NAO_ENCONTRADO.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '409':
+          description: 'O estado impede o pedido (regra de negócio). Códigos: EVENTO_SEM_COMPROVANTE.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (ENTRADA_INVALIDA, com a lista de campos em detalhes) ou recusados. Códigos: ENTRADA_INVALIDA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: Muitos pedidos à NotaBig. Código NOTABIG_LIMITE_DE_PEDIDOS.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração ou com resposta inesperada (códigos NOTABIG_*). Códigos: NOTABIG_NAO_CONFIGURADA,
+            NOTABIG_SEM_RESPOSTA, NOTABIG_RESPOSTA_INESPERADA, NOTABIG_ARQUIVO_CORROMPIDO, NOTABIG_SEM_PERMISSAO, NOTABIG_CREDENCIAL_RECUSADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: XML do evento de cancelamento
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/nfe/{ref}/carta-correcao/{sequencia}/xml:
+    get:
+      operationId: ArquivosController_xmlDaCarta
+      parameters:
+      - name: ref
+        required: true
+        in: path
+        schema:
+          minLength: 1
+          maxLength: 60
+          type: string
+      - name: sequencia
+        required: true
+        in: path
+        schema:
+          minimum: 1
+          maximum: 20
+          type: integer
+      - name: cnpj
+        required: true
+        in: query
+        schema:
+          pattern: ^\d{14}$
+          type: string
+      responses:
+        '200':
+          description: procEventoNFe da carta de correção, como a NotaBig guarda. Sem envelope { data }.
+          content:
+            application/xml:
+              schema:
+                type: string
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código NAO_AUTENTICADO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '404':
+          description: 'Não encontrado. Códigos: CARTA_NAO_ENCONTRADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '409':
+          description: 'O estado impede o pedido (regra de negócio). Códigos: EVENTO_SEM_COMPROVANTE.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (ENTRADA_INVALIDA, com a lista de campos em detalhes) ou recusados. Códigos: ENTRADA_INVALIDA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: Muitos pedidos à NotaBig. Código NOTABIG_LIMITE_DE_PEDIDOS.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração ou com resposta inesperada (códigos NOTABIG_*). Códigos: NOTABIG_NAO_CONFIGURADA,
+            NOTABIG_SEM_RESPOSTA, NOTABIG_RESPOSTA_INESPERADA, NOTABIG_ARQUIVO_CORROMPIDO, NOTABIG_SEM_PERMISSAO, NOTABIG_CREDENCIAL_RECUSADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: XML de uma carta de correção
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/nfe/{ref}/carta-correcao/{sequencia}/pdf:
+    get:
+      operationId: ArquivosController_pdfDaCarta
+      parameters:
+      - name: ref
+        required: true
+        in: path
+        schema:
+          minLength: 1
+          maxLength: 60
+          type: string
+      - name: sequencia
+        required: true
+        in: path
+        schema:
+          minimum: 1
+          maximum: 20
+          type: integer
+      - name: cnpj
+        required: true
+        in: query
+        schema:
+          pattern: ^\d{14}$
+          type: string
+      responses:
+        '200':
+          description: PDF da carta de correção (A4), como a NotaBig gera. Sem envelope { data }.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código NAO_AUTENTICADO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '404':
+          description: 'Não encontrado. Códigos: CARTA_NAO_ENCONTRADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '409':
+          description: 'O estado impede o pedido (regra de negócio). Códigos: EVENTO_SEM_COMPROVANTE.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (ENTRADA_INVALIDA, com a lista de campos em detalhes) ou recusados. Códigos: ENTRADA_INVALIDA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: Muitos pedidos à NotaBig. Código NOTABIG_LIMITE_DE_PEDIDOS.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração ou com resposta inesperada (códigos NOTABIG_*). Códigos: NOTABIG_NAO_CONFIGURADA,
+            NOTABIG_SEM_RESPOSTA, NOTABIG_RESPOSTA_INESPERADA, NOTABIG_ARQUIVO_CORROMPIDO, NOTABIG_SEM_PERMISSAO, NOTABIG_CREDENCIAL_RECUSADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: PDF de uma carta de correção
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/nfe/{ref}/cancelamento:
+    post:
+      operationId: EventosController_cancelar
+      parameters:
+      - name: ref
+        required: true
+        in: path
+        schema:
+          minLength: 1
+          maxLength: 60
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoDeCancelamentoDto'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotaCancelada'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código NAO_AUTENTICADO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '404':
+          description: 'Não encontrado. Códigos: NOTA_NAO_ENCONTRADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '409':
+          description: 'O estado impede o pedido (regra de negócio). Códigos: PRAZO_DE_CANCELAMENTO_ENCERRADO, NOTA_NAO_AUTORIZADA,
+            EMITENTE_SEM_CERTIFICADO, EVENTO_EM_PROCESSAMENTO.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (ENTRADA_INVALIDA, com a lista de campos em detalhes) ou recusados. Códigos: ENTRADA_INVALIDA,
+            CANCELAMENTO_RECUSADO_PELA_SEFAZ, EVENTO_RECUSADO_PELA_NOTABIG.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: Muitos pedidos à NotaBig. Código NOTABIG_LIMITE_DE_PEDIDOS.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração ou com resposta inesperada (códigos NOTABIG_*). Códigos: NOTABIG_NAO_CONFIGURADA,
+            NOTABIG_SEM_RESPOSTA, NOTABIG_SEM_PERMISSAO, NOTABIG_RESPOSTA_INESPERADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: Cancelar uma nota autorizada
+      description: '**Irreversível.** Repetir o pedido devolve **200** com `jaEstavaCancelada: true`, sem ir de novo à Sefaz.
+        O prazo é o da Sefaz. Precisa da permissão `nfe:cancelar` no token da NotaBig.'
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/nfe/{ref}/carta-correcao:
+    post:
+      operationId: EventosController_corrigir
+      parameters:
+      - name: ref
+        required: true
+        in: path
+        schema:
+          minLength: 1
+          maxLength: 60
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoDeCartaDto'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotaCorrigida'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código NAO_AUTENTICADO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '404':
+          description: 'Não encontrado. Códigos: NOTA_NAO_ENCONTRADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '409':
+          description: 'O estado impede o pedido (regra de negócio). Códigos: CARTA_NAO_PERMITIDA_NO_CUPOM, LIMITE_DE_CARTAS_ATINGIDO,
+            CARTA_ANTERIOR_SEM_RESPOSTA, NOTA_NAO_AUTORIZADA, EMITENTE_SEM_CERTIFICADO, EVENTO_EM_PROCESSAMENTO.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (ENTRADA_INVALIDA, com a lista de campos em detalhes) ou recusados. Códigos: ENTRADA_INVALIDA,
+            CARTA_RECUSADA_PELA_SEFAZ, EVENTO_RECUSADO_PELA_NOTABIG.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: Muitos pedidos à NotaBig. Código NOTABIG_LIMITE_DE_PEDIDOS.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração ou com resposta inesperada (códigos NOTABIG_*). Códigos: NOTABIG_NAO_CONFIGURADA,
+            NOTABIG_SEM_RESPOSTA, NOTABIG_SEM_PERMISSAO, NOTABIG_RESPOSTA_INESPERADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: Emitir carta de correção (só NF-e 55)
+      description: Até 20 cartas por nota. A nota continua `AUTORIZADA`. Precisa da permissão `nfe:corrigir` no token da NotaBig.
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/nfe/inutilizacao:
+    post:
+      operationId: InutilizacaoController_inutilizar
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoDeInutilizacaoDto'
+      responses:
+        '200':
+          description: OK (já existia ou nada foi criado)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InutilizacaoJaRegistrada'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '201':
+          description: Criado agora
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InutilizacaoRegistrada'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código NAO_AUTENTICADO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '409':
+          description: 'O estado impede o pedido (regra de negócio). Códigos: FAIXA_COM_NOTA_EMITIDA, FAIXA_JA_INUTILIZADA_EM_PARTE,
+            INUTILIZACAO_EM_PROCESSAMENTO, EMITENTE_SEM_CERTIFICADO, AMBIENTE_NAO_LIBERADO, MODELO_NAO_LIBERADO.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (ENTRADA_INVALIDA, com a lista de campos em detalhes) ou recusados. Códigos: ENTRADA_INVALIDA,
+            INUTILIZACAO_RECUSADA_PELA_SEFAZ, INUTILIZACAO_RECUSADA_PELA_NOTABIG.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '429':
+          description: Muitos pedidos à NotaBig. Código NOTABIG_LIMITE_DE_PEDIDOS.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: 'NotaBig indisponível, sem configuração ou com resposta inesperada (códigos NOTABIG_*). Códigos: NOTABIG_NAO_CONFIGURADA,
+            NOTABIG_SEM_RESPOSTA, NOTABIG_SEM_PERMISSAO, NOTABIG_CONFIGURACAO_INVALIDA, NOTABIG_RESPOSTA_INESPERADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: Inutilizar uma faixa de números
+      description: '**Irreversível** para a faixa. **201** = inutilização criada agora; **200** = a mesma já existia (`jaEstavaInutilizada:
+        true`). Faixa com nota emitida é recusada **antes** de ir à Sefaz (`FAIXA_COM_NOTA_EMITIDA`). Máximo de 1000 números
+        por faixa. Precisa da permissão `nfe:inutilizar` no token da NotaBig.'
+      security:
+      - tokenDoPainel: []
+  /v2/fiscal/numeracao/{cnpj}:
+    get:
+      operationId: NumeracaoController_consultar
+      parameters:
+      - name: cnpj
+        required: true
+        in: path
+        schema:
+          pattern: ^\d{14}$
+          type: string
+      - name: ambiente
+        required: true
+        in: query
+        schema:
+          type: number
+      - name: modelo
+        required: true
+        in: query
+        schema:
+          type: number
+      - name: serie
+        required: true
+        in: query
+        schema:
+          minimum: 1
+          maximum: 889
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NumeracaoDaSerie'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código NAO_AUTENTICADO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '404':
+          description: 'Não encontrado. Códigos: NUMERACAO_NAO_INICIADA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (ENTRADA_INVALIDA, com a lista de campos em detalhes) ou recusados. Códigos: ENTRADA_INVALIDA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: Consultar o contador de numeração de uma série
+      description: Mostra o próximo número e os números "furados" (sem registro, recusados ou rejeitados) que podem ser inutilizados.
+      security:
+      - tokenDoPainel: []
+    put:
+      operationId: NumeracaoController_semear
+      parameters:
+      - name: cnpj
+        required: true
+        in: path
+        schema:
+          pattern: ^\d{14}$
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SementeDaNumeracaoDto'
+      responses:
+        '200':
+          description: OK (já existia ou nada foi criado)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NumeracaoAtualizada'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '201':
+          description: Criado agora
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NumeracaoCriada'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+        '401':
+          description: Sem token ou token inválido. Código NAO_AUTENTICADO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '403':
+          description: Token válido, mas quem chamou não é administrador (papel ADMIN). Código SEM_PERMISSAO.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '409':
+          description: 'O estado impede o pedido (regra de negócio). Códigos: NUMERACAO_NAO_VOLTA, MODELO_NAO_LIBERADO, AMBIENTE_NAO_LIBERADO.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: 'Dados inválidos (ENTRADA_INVALIDA, com a lista de campos em detalhes) ou recusados. Códigos: ENTRADA_INVALIDA.'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+      tags:
+      - fiscal (painel)
+      summary: Definir de onde a série começa (semente do contador)
+      description: '**201** cria o contador, **200** atualiza. O número **nunca pode voltar atrás** (`NUMERACAO_NAO_VOLTA`).'
+      security:
+      - tokenDoPainel: []
+info:
+  title: plataformaADM · API v2 (sistema novo)
+  version: 0.1.0
+  description: "Contrato das rotas `/v2` do sistema novo (`apps/api`): **backup** do ERP StartBIG, **saúde** e **fiscal (NF-e\
+    \ via NotaBig)**.\nO legado (`apps/server`) não faz parte deste documento.\n\n## Formato das respostas\n\n* **Sucesso:**\
+    \ sempre `{ \"data\": ... }`. Exceção: os arquivos (XML e PDF) saem **sem** envelope.\n* **Erro:** sempre `{ \"erro\"\
+    : { \"codigo\", \"mensagem\", \"detalhes\" } }`. Decida pelo `codigo` (estável, em\n  `MAIUSCULAS_COM_SUBLINHADO`), nunca\
+    \ pela `mensagem`. `detalhes` é `null` ou, em `ENTRADA_INVALIDA`,\n  a lista `[{ campo, mensagem }]`.\n* **Nomes:** `camelCase`\
+    \ em português nas respostas e nos pedidos da plataforma. **Exceção:** o corpo da nota (`PedidoDeEmissaoDto`, `PedidoDeConferenciaDto`)\
+    \ segue o formato da NotaBig, em `snake_case`. Situações em MAIÚSCULAS (`AUTORIZADA`, `CANCELADA`...).\n* **`X-Request-Id`:**\
+    \ toda resposta traz esse cabeçalho. Se você enviar um, ele é devolvido; use-o para falar de um\n  pedido com o suporte.\n\
+    \n## Autenticação (dois tipos de token)\n\n| Rotas | Esquema | Quem usa |\n|-------|---------|----------|\n| `/v2/erp/*`\
+    \ | `tokenDaLicenca` (JWT **RS256**) + cabeçalho `X-ERP-Versao` | o ERP StartBIG da loja |\n| `/v2/backups/*`, `/v2/fiscal/*`\
+    \ | `tokenDoPainel` (JWT **HS256**, papel `ADMIN`) | o painel administrativo |\n| `/v2/saude*` | nenhuma | monitoramento\
+    \ |\n\nO token do painel vem do login do legado (`POST /auth/login` no `apps/server`, que **não** está neste documento).\n\
+    Token válido de quem **não** é `ADMIN` recebe **403** `SEM_PERMISSAO`.\n\n## Fiscal: regras que valem para todas as rotas\n\
+    \n* **Só homologação por enquanto:** o corpo da nota é validado e pedidos com `ambiente: 1` (produção) são recusados\n\
+    \  (`AMBIENTE_NAO_LIBERADO`).\n* **Idempotência:** emitir de novo a mesma `ref` com o mesmo número devolve **200** com\
+    \ a nota já registrada\n  (`jaExistia: true`), sem emitir outra. A mesma `ref` com **outro** número é recusada (`REF_JA_USADA_COM_OUTRO_NUMERO`).\n\
+    * **Número queimado:** rejeições da Sefaz 539 e 206 consomem o número. Use outra `ref` e outro número (ou série).\n* **Cancelar,\
+    \ corrigir e inutilizar** exigem permissões no token da NotaBig (`nfe:cancelar`, `nfe:corrigir`,\n  `nfe:inutilizar`);\
+    \ sem elas a resposta é **503** `NOTABIG_SEM_PERMISSAO`. Consulte as do token em `GET /v2/fiscal/eu`.\n* **Cancelar e\
+    \ inutilizar são irreversíveis** para aquela nota/faixa.\n* O CNPJ do emitente vai sempre **só com dígitos** (14).\n"
+tags:
+- name: Saude
+  description: Verificação de que o sistema está de pé. Sem autenticação.
+- name: SaudeVersao
+  description: Teste do cabeçalho de versão do ERP. Sem autenticação.
+- name: backup (ERP)
+  description: O ERP pede para enviar o backup, confirma o envio e pede links para restaurar. Token da licença.
+- name: backup (painel)
+  description: O painel vê o estado dos backups de todas as licenças e baixa arquivos para o suporte. Token do admin.
+- name: fiscal (painel)
+  description: 'NF-e pela NotaBig: certificado, conferência, emissão, consulta, arquivos, carta de correção, cancelamento,
+    numeração e inutilização. Token do admin.'
+servers:
+- url: https://SEU-SISTEMA-NOVO.onrender.com
+  description: Render (teste). Troque pelo endereço do serviço api-nova.
+- url: http://localhost:3002
+  description: Local (npm run dev:api)
+components:
+  schemas:
+    RespostaDaSaude:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            status:
+              type: string
+              enum:
+              - ok
+            banco:
+              type: string
+              enum:
+              - ok
+          required:
+          - status
+          - banco
+      required:
+      - data
+    RespostaDaVersao:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            versao:
+              type: string
+            servidor:
+              type: string
+              enum:
+              - api-nova
+          required:
+          - versao
+          - servidor
+      required:
+      - data
+    StatusDoBackup:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            planoPermiteBackup:
+              type: boolean
+            motivoBloqueio:
+              type: string
+              nullable: true
+            codigoBloqueio:
+              description: TRIAL_BACKUP_USADO, LICENCA_<STATUS> ou LICENCA_VENCIDA
+              type: string
+              nullable: true
+            limiteDiario:
+              type: integer
+            enviadosHoje:
+              type: integer
+            tamanhoMaximoBytes:
+              type: integer
+            cicloCorrente:
+              type: string
+            fullDoCicloConfirmado:
+              type: boolean
+            envioEmAndamento:
+              type: object
+              properties:
+                hwid:
+                  type: string
+                  nullable: true
+                desde:
+                  type: string
+                  format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+              required:
+              - hwid
+              - desde
+              nullable: true
+            corrente:
+              type: array
+              items:
+                type: object
+                properties:
+                  tipo:
+                    type: string
+                    enum:
+                    - FULL
+                    - FRAGMENTO
+                  sequencia:
+                    type: integer
+                  tamanhoBytes:
+                    type: integer
+                  geradoEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  hwid:
+                    type: string
+                    nullable: true
+                  chave:
+                    type: string
+                  codigoConteudo:
+                    type: string
+                    nullable: true
+                required:
+                - tipo
+                - sequencia
+                - tamanhoBytes
+                - geradoEm
+                - hwid
+                - chave
+                - codigoConteudo
+            historicoEventos:
+              type: array
+              items:
+                type: object
+                properties:
+                  tipo:
+                    type: string
+                    enum:
+                    - FULL
+                    - FRAGMENTO
+                  ciclo:
+                    type: string
+                  sequencia:
+                    type: integer
+                  status:
+                    type: string
+                    enum:
+                    - EMITIDO
+                    - CONFIRMADO
+                    - FALHOU
+                    - REMOVIDO
+                  origem:
+                    type: string
+                  tamanhoBytes:
+                    type: integer
+                  hwid:
+                    type: string
+                    nullable: true
+                  emitidoEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  confirmadoEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    nullable: true
+                  erro:
+                    type: string
+                    nullable: true
+                required:
+                - tipo
+                - ciclo
+                - sequencia
+                - status
+                - origem
+                - tamanhoBytes
+                - hwid
+                - emitidoEm
+                - confirmadoEm
+                - erro
+          required:
+          - planoPermiteBackup
+          - motivoBloqueio
+          - codigoBloqueio
+          - limiteDiario
+          - enviadosHoje
+          - tamanhoMaximoBytes
+          - cicloCorrente
+          - fullDoCicloConfirmado
+          - envioEmAndamento
+          - corrente
+          - historicoEventos
+      required:
+      - data
+    PedidoDeEnvioDto:
+      type: object
+      properties:
+        tipo:
+          type: string
+          enum:
+          - full
+          - fragmento
+        ciclo:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$
+        tamanhoBytes:
+          type: integer
+          minimum: 1024
+          maximum: 5368709120
+        codigoConteudo:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        origem:
+          default: AUTOMATICO
+          type: string
+          enum:
+          - AUTOMATICO
+          - MANUAL
+      required:
+      - tipo
+      - ciclo
+      - tamanhoBytes
+      - codigoConteudo
+    RespostaDoEnvioSemCriar:
+      type: object
+      properties:
+        data:
+          oneOf:
+          - type: object
+            properties:
+              acao:
+                type: string
+                enum:
+                - ENVIAR
+              uploadId:
+                type: string
+              url:
+                type: string
+              chave:
+                type: string
+              ciclo:
+                type: string
+              sequencia:
+                type: integer
+              metodo:
+                type: string
+                enum:
+                - PUT
+              headers:
+                type: object
+                properties:
+                  Content-Type:
+                    type: string
+                  Content-Length:
+                    type: string
+                required:
+                - Content-Type
+                - Content-Length
+              expiraEm:
+                type: string
+                format: date-time
+                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+            required:
+            - acao
+            - uploadId
+            - url
+            - chave
+            - ciclo
+            - sequencia
+            - metodo
+            - headers
+            - expiraEm
+          - type: object
+            properties:
+              acao:
+                type: string
+                enum:
+                - PULAR
+              motivo:
+                type: string
+              chave:
+                type: string
+              ultimoEm:
+                type: string
+                format: date-time
+                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+            required:
+            - acao
+            - motivo
+            - chave
+            - ultimoEm
+          - type: object
+            properties:
+              acao:
+                type: string
+                enum:
+                - AGUARDANDO_OUTRO_TERMINAL
+              desde:
+                type: string
+                format: date-time
+                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+              hwid:
+                type: string
+                nullable: true
+              motivo:
+                type: string
+            required:
+            - acao
+            - desde
+            - hwid
+            - motivo
+      required:
+      - data
+    RespostaDoEnvio:
+      type: object
+      properties:
+        data:
+          oneOf:
+          - type: object
+            properties:
+              acao:
+                type: string
+                enum:
+                - ENVIAR
+              uploadId:
+                type: string
+              url:
+                type: string
+              chave:
+                type: string
+              ciclo:
+                type: string
+              sequencia:
+                type: integer
+              metodo:
+                type: string
+                enum:
+                - PUT
+              headers:
+                type: object
+                properties:
+                  Content-Type:
+                    type: string
+                  Content-Length:
+                    type: string
+                required:
+                - Content-Type
+                - Content-Length
+              expiraEm:
+                type: string
+                format: date-time
+                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+            required:
+            - acao
+            - uploadId
+            - url
+            - chave
+            - ciclo
+            - sequencia
+            - metodo
+            - headers
+            - expiraEm
+          - type: object
+            properties:
+              acao:
+                type: string
+                enum:
+                - PULAR
+              motivo:
+                type: string
+              chave:
+                type: string
+              ultimoEm:
+                type: string
+                format: date-time
+                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+            required:
+            - acao
+            - motivo
+            - chave
+            - ultimoEm
+          - type: object
+            properties:
+              acao:
+                type: string
+                enum:
+                - AGUARDANDO_OUTRO_TERMINAL
+              desde:
+                type: string
+                format: date-time
+                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+              hwid:
+                type: string
+                nullable: true
+              motivo:
+                type: string
+            required:
+            - acao
+            - desde
+            - hwid
+            - motivo
+      required:
+      - data
+    ConfirmacaoDto:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        erro:
+          type: string
+          maxLength: 500
+      required:
+      - ok
+    RespostaDaConfirmacao:
+      type: object
+      properties:
+        data:
+          anyOf:
+          - type: object
+            properties:
+              confirmado:
+                type: boolean
+                enum:
+                - true
+              uploadId:
+                type: string
+              tamanhoBytes:
+                type: integer
+              confirmadoEm:
+                type: string
+                format: date-time
+                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+            required:
+            - confirmado
+            - uploadId
+            - tamanhoBytes
+            - confirmadoEm
+          - type: object
+            properties:
+              confirmado:
+                type: boolean
+                enum:
+                - false
+              motivo:
+                type: string
+            required:
+            - confirmado
+            - motivo
+      required:
+      - data
+    PedidoDeRestauracaoDto:
+      type: object
+      properties:
+        ciclo:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$
+    RespostaDaRestauracao:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            ciclo:
+              type: string
+            arquivos:
+              type: array
+              items:
+                type: object
+                properties:
+                  tipo:
+                    type: string
+                    enum:
+                    - FULL
+                    - FRAGMENTO
+                  sequencia:
+                    type: integer
+                  url:
+                    type: string
+                  chave:
+                    type: string
+                  tamanhoBytes:
+                    type: integer
+                  geradoEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                required:
+                - tipo
+                - sequencia
+                - url
+                - chave
+                - tamanhoBytes
+                - geradoEm
+            indisponiveis:
+              type: array
+              items:
+                type: integer
+              description: Sequências registradas que não estão mais na nuvem
+            cadeiaCompleta:
+              type: boolean
+            restauraAte:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+              nullable: true
+            totalBytes:
+              type: integer
+            expiraEm:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+          required:
+          - ciclo
+          - arquivos
+          - indisponiveis
+          - cadeiaCompleta
+          - restauraAte
+          - totalBytes
+          - expiraEm
+      required:
+      - data
+    PainelDeBackups:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            resumo:
+              type: object
+              properties:
+                elegiveis:
+                  type: integer
+                emDia:
+                  type: integer
+                atrasados:
+                  type: integer
+                nunca:
+                  type: integer
+                bytesTotal:
+                  type: integer
+                horasAteAtrasado:
+                  type: integer
+              required:
+              - elegiveis
+              - emDia
+              - atrasados
+              - nunca
+              - bytesTotal
+              - horasAteAtrasado
+            itens:
+              type: array
+              items:
+                type: object
+                properties:
+                  licencaId:
+                    type: string
+                  clienteId:
+                    type: string
+                  nomeCliente:
+                    type: string
+                  email:
+                    type: string
+                  plano:
+                    type: string
+                    nullable: true
+                  statusLicenca:
+                    type: string
+                  isTrial:
+                    type: boolean
+                  nomeDispositivo:
+                    type: string
+                    nullable: true
+                  elegivel:
+                    type: boolean
+                  situacao:
+                    type: string
+                    enum:
+                    - EM_DIA
+                    - ATRASADO
+                    - NUNCA
+                    - NAO_ELEGIVEL
+                  horasDesdeUltimo:
+                    type: integer
+                    nullable: true
+                  falhas7Dias:
+                    type: integer
+                  prefixo:
+                    type: string
+                  ciclo:
+                    type: string
+                    nullable: true
+                  full:
+                    type: object
+                    properties:
+                      tamanhoBytes:
+                        type: integer
+                      geradoEm:
+                        type: string
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      hwid:
+                        type: string
+                        nullable: true
+                      chave:
+                        type: string
+                    required:
+                    - tamanhoBytes
+                    - geradoEm
+                    - hwid
+                    - chave
+                    nullable: true
+                  corrente:
+                    type: object
+                    properties:
+                      elos:
+                        type: integer
+                      bytes:
+                        type: integer
+                      ultimaSequencia:
+                        type: integer
+                      lista:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            sequencia:
+                              type: integer
+                            bytes:
+                              type: integer
+                            geradoEm:
+                              type: string
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          required:
+                          - sequencia
+                          - bytes
+                          - geradoEm
+                    required:
+                    - elos
+                    - bytes
+                    - ultimaSequencia
+                    - lista
+                required:
+                - licencaId
+                - clienteId
+                - nomeCliente
+                - email
+                - plano
+                - statusLicenca
+                - isTrial
+                - nomeDispositivo
+                - elegivel
+                - situacao
+                - horasDesdeUltimo
+                - falhas7Dias
+                - prefixo
+                - ciclo
+                - full
+                - corrente
+          required:
+          - resumo
+          - itens
+      required:
+      - data
+    EventosDoBackup:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            licencaId:
+              type: string
+            prefixo:
+              type: string
+            eventos:
+              type: array
+              items:
+                type: object
+                properties:
+                  tipo:
+                    type: string
+                    enum:
+                    - FULL
+                    - FRAGMENTO
+                  ciclo:
+                    type: string
+                  sequencia:
+                    type: integer
+                  status:
+                    type: string
+                    enum:
+                    - EMITIDO
+                    - CONFIRMADO
+                    - FALHOU
+                    - REMOVIDO
+                  origem:
+                    type: string
+                  tamanhoBytes:
+                    type: integer
+                  hwid:
+                    type: string
+                    nullable: true
+                  emitidoEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  confirmadoEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    nullable: true
+                  erro:
+                    type: string
+                    nullable: true
+                  id:
+                    type: string
+                required:
+                - tipo
+                - ciclo
+                - sequencia
+                - status
+                - origem
+                - tamanhoBytes
+                - hwid
+                - emitidoEm
+                - confirmadoEm
+                - erro
+                - id
+          required:
+          - licencaId
+          - prefixo
+          - eventos
+      required:
+      - data
+    PedidoDeDownloadDto:
+      type: object
+      properties:
+        ciclo:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$
+        sequencia:
+          type: integer
+          minimum: 0
+    DownloadDoSuporte:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            url:
+              type: string
+            chave:
+              type: string
+            tipo:
+              type: string
+              enum:
+              - FULL
+              - FRAGMENTO
+            ciclo:
+              type: string
+            sequencia:
+              type: integer
+            tamanhoBytes:
+              type: integer
+            geradoEm:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+            expiraEm:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+            nomeArquivo:
+              type: string
+          required:
+          - url
+          - chave
+          - tipo
+          - ciclo
+          - sequencia
+          - tamanhoBytes
+          - geradoEm
+          - expiraEm
+          - nomeArquivo
+      required:
+      - data
+    IdentidadeDoTokenDaNotabig:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+            nome:
+              type: string
+            permissoes:
+              type: array
+              items:
+                type: string
+              description: 'TODAS as permissões do token, na ordem da NotaBig (ex.: nfe:emitir)'
+            tokenVenceEm:
+              type: string
+              description: Vencimento do token, ISO 8601
+            aviso:
+              description: Texto quando o token vence em FISCAL_AVISO_VENCIMENTO_DIAS dias ou menos; senão null
+              type: string
+              nullable: true
+          required:
+          - id
+          - nome
+          - permissoes
+          - tokenVenceEm
+          - aviso
+      required:
+      - data
+    EnvioDeCertificadoDto:
+      type: object
+      properties:
+        cnpj:
+          type: string
+          pattern: ^\d{14}$
+        certificado:
+          type: string
+          minLength: 4
+          pattern: ^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$
+        senha:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required:
+      - cnpj
+      - certificado
+      - senha
+      example:
+        cnpj: '11222333000181'
+        certificado: <conteudo do .pfx em base64>
+        senha: <senha do .pfx>
+    CertificadoAtivo:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            cnpj:
+              type: string
+            titular:
+              type: string
+            numeroSerie:
+              type: string
+            impressaoDigital:
+              type: string
+              description: SHA-256 do certificado, em hexadecimal
+            validoDe:
+              type: string
+              description: ISO 8601
+            validoAte:
+              type: string
+              description: ISO 8601
+            venceEmDias:
+              type: integer
+              description: Calculado pela NotaBig
+            aviso:
+              description: Texto quando faltam FISCAL_AVISO_VENCIMENTO_DIAS dias ou menos; senão null
+              type: string
+              nullable: true
+          required:
+          - cnpj
+          - titular
+          - numeroSerie
+          - impressaoDigital
+          - validoDe
+          - validoAte
+          - venceEmDias
+          - aviso
+      required:
+      - data
+    CertificadoAtivoConsultado:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            cnpj:
+              type: string
+            titular:
+              type: string
+            numeroSerie:
+              type: string
+            impressaoDigital:
+              type: string
+              description: SHA-256 do certificado, em hexadecimal
+            validoDe:
+              type: string
+              description: ISO 8601
+            validoAte:
+              type: string
+              description: ISO 8601
+            venceEmDias:
+              type: integer
+              description: Calculado pela NotaBig
+            aviso:
+              description: Texto quando faltam FISCAL_AVISO_VENCIMENTO_DIAS dias ou menos; senão null
+              type: string
+              nullable: true
+          required:
+          - cnpj
+          - titular
+          - numeroSerie
+          - impressaoDigital
+          - validoDe
+          - validoAte
+          - venceEmDias
+          - aviso
+      required:
+      - data
+    PedidoDeEmissaoDto:
+      type: object
+      properties:
+        ref:
+          type: string
+          minLength: 1
+          maxLength: 60
+        ambiente:
+          type: number
+          enum:
+          - 1
+          - 2
+        modelo:
+          type: number
+          enum:
+          - 55
+          - 65
+        numero:
+          type: integer
+          exclusiveMinimum: true
+          minimum: 0
+        serie:
+          type: integer
+          exclusiveMinimum: true
+          minimum: 0
+        natureza_operacao:
+          type: string
+        consumidor_final: {}
+        presenca_comprador: {}
+        modalidade_frete: {}
+        emitente:
+          type: object
+          properties:
+            cnpj:
+              type: string
+              pattern: ^\d{14}$
+            razao_social:
+              type: string
+            inscricao_estadual:
+              type: string
+            codigo_regime_tributario: {}
+            endereco:
+              type: object
+              properties:
+                cep:
+                  type: string
+                numero:
+                  type: string
+              additionalProperties: {}
+          required:
+          - cnpj
+          - razao_social
+          - inscricao_estadual
+          - codigo_regime_tributario
+          - endereco
+          additionalProperties: {}
+        destinatario:
+          type: object
+          properties:
+            cnpj:
+              type: string
+              pattern: ^\d{14}$
+            cpf:
+              type: string
+            inscricao_estadual:
+              type: string
+            endereco:
+              type: object
+              properties:
+                cep:
+                  type: string
+                numero:
+                  type: string
+              additionalProperties: {}
+          additionalProperties: {}
+        items:
+          minItems: 1
+          type: array
+          items: {}
+        formas_pagamento:
+          minItems: 1
+          type: array
+          items: {}
+      required:
+      - ref
+      - ambiente
+      - modelo
+      - serie
+      - natureza_operacao
+      - consumidor_final
+      - presenca_comprador
+      - modalidade_frete
+      - emitente
+      - items
+      - formas_pagamento
+    NotaJaRegistrada:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            ref:
+              type: string
+            situacao:
+              type: string
+              enum:
+              - PROCESSANDO
+              - AUTORIZADA
+              - REJEITADA
+              - DENEGADA
+              - CANCELADA
+              description: Só as situações que a NotaBig devolve
+            codigoSefaz:
+              type: string
+              nullable: true
+            motivo:
+              type: string
+              nullable: true
+            chave:
+              type: string
+              nullable: true
+            serie:
+              type: integer
+            numero:
+              type: integer
+            protocolo:
+              description: null enquanto PROCESSANDO
+              type: string
+              nullable: true
+            modelo:
+              type: integer
+            jaExistia:
+              description: Só a emissão traz; null na consulta
+              type: boolean
+              nullable: true
+            orientacao:
+              description: 'Com PROCESSANDO: como consultar de novo; senão null'
+              type: string
+              nullable: true
+            registro:
+              type: object
+              properties:
+                id:
+                  type: string
+                cnpjEmitente:
+                  type: string
+                modelo:
+                  type: integer
+                ambiente:
+                  type: integer
+                ref:
+                  type: string
+                serie:
+                  type: integer
+                numero:
+                  type: integer
+                situacao:
+                  type: string
+                  enum:
+                  - ENVIANDO
+                  - PROCESSANDO
+                  - AUTORIZADA
+                  - REJEITADA
+                  - DENEGADA
+                  - CANCELADA
+                  - RECUSADA
+                chave:
+                  type: string
+                  nullable: true
+                protocolo:
+                  type: string
+                  nullable: true
+                codigoSefaz:
+                  type: string
+                  nullable: true
+                motivo:
+                  type: string
+                  nullable: true
+                idDaRequisicao:
+                  type: string
+                  nullable: true
+                criadaEm:
+                  type: string
+                atualizadaEm:
+                  type: string
+              required:
+              - id
+              - cnpjEmitente
+              - modelo
+              - ambiente
+              - ref
+              - serie
+              - numero
+              - situacao
+              - chave
+              - protocolo
+              - codigoSefaz
+              - motivo
+              - idDaRequisicao
+              - criadaEm
+              - atualizadaEm
+              description: O nosso registro, com FISCAL_ANEXAR_REGISTRO=true; senão null
+              nullable: true
+          required:
+          - ref
+          - situacao
+          - codigoSefaz
+          - motivo
+          - chave
+          - serie
+          - numero
+          - protocolo
+          - modelo
+          - jaExistia
+          - orientacao
+          - registro
+      required:
+      - data
+    NotaEmitida:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            ref:
+              type: string
+            situacao:
+              type: string
+              enum:
+              - PROCESSANDO
+              - AUTORIZADA
+              - REJEITADA
+              - DENEGADA
+              - CANCELADA
+              description: Só as situações que a NotaBig devolve
+            codigoSefaz:
+              type: string
+              nullable: true
+            motivo:
+              type: string
+              nullable: true
+            chave:
+              type: string
+              nullable: true
+            serie:
+              type: integer
+            numero:
+              type: integer
+            protocolo:
+              description: null enquanto PROCESSANDO
+              type: string
+              nullable: true
+            modelo:
+              type: integer
+            jaExistia:
+              description: Só a emissão traz; null na consulta
+              type: boolean
+              nullable: true
+            orientacao:
+              description: 'Com PROCESSANDO: como consultar de novo; senão null'
+              type: string
+              nullable: true
+            registro:
+              type: object
+              properties:
+                id:
+                  type: string
+                cnpjEmitente:
+                  type: string
+                modelo:
+                  type: integer
+                ambiente:
+                  type: integer
+                ref:
+                  type: string
+                serie:
+                  type: integer
+                numero:
+                  type: integer
+                situacao:
+                  type: string
+                  enum:
+                  - ENVIANDO
+                  - PROCESSANDO
+                  - AUTORIZADA
+                  - REJEITADA
+                  - DENEGADA
+                  - CANCELADA
+                  - RECUSADA
+                chave:
+                  type: string
+                  nullable: true
+                protocolo:
+                  type: string
+                  nullable: true
+                codigoSefaz:
+                  type: string
+                  nullable: true
+                motivo:
+                  type: string
+                  nullable: true
+                idDaRequisicao:
+                  type: string
+                  nullable: true
+                criadaEm:
+                  type: string
+                atualizadaEm:
+                  type: string
+              required:
+              - id
+              - cnpjEmitente
+              - modelo
+              - ambiente
+              - ref
+              - serie
+              - numero
+              - situacao
+              - chave
+              - protocolo
+              - codigoSefaz
+              - motivo
+              - idDaRequisicao
+              - criadaEm
+              - atualizadaEm
+              description: O nosso registro, com FISCAL_ANEXAR_REGISTRO=true; senão null
+              nullable: true
+          required:
+          - ref
+          - situacao
+          - codigoSefaz
+          - motivo
+          - chave
+          - serie
+          - numero
+          - protocolo
+          - modelo
+          - jaExistia
+          - orientacao
+          - registro
+      required:
+      - data
+    NotaConsultada:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            ref:
+              type: string
+            situacao:
+              type: string
+              enum:
+              - PROCESSANDO
+              - AUTORIZADA
+              - REJEITADA
+              - DENEGADA
+              - CANCELADA
+              description: Só as situações que a NotaBig devolve
+            codigoSefaz:
+              type: string
+              nullable: true
+            motivo:
+              type: string
+              nullable: true
+            chave:
+              type: string
+              nullable: true
+            serie:
+              type: integer
+            numero:
+              type: integer
+            protocolo:
+              description: null enquanto PROCESSANDO
+              type: string
+              nullable: true
+            modelo:
+              type: integer
+            jaExistia:
+              description: Só a emissão traz; null na consulta
+              type: boolean
+              nullable: true
+            orientacao:
+              description: 'Com PROCESSANDO: como consultar de novo; senão null'
+              type: string
+              nullable: true
+            registro:
+              type: object
+              properties:
+                id:
+                  type: string
+                cnpjEmitente:
+                  type: string
+                modelo:
+                  type: integer
+                ambiente:
+                  type: integer
+                ref:
+                  type: string
+                serie:
+                  type: integer
+                numero:
+                  type: integer
+                situacao:
+                  type: string
+                  enum:
+                  - ENVIANDO
+                  - PROCESSANDO
+                  - AUTORIZADA
+                  - REJEITADA
+                  - DENEGADA
+                  - CANCELADA
+                  - RECUSADA
+                chave:
+                  type: string
+                  nullable: true
+                protocolo:
+                  type: string
+                  nullable: true
+                codigoSefaz:
+                  type: string
+                  nullable: true
+                motivo:
+                  type: string
+                  nullable: true
+                idDaRequisicao:
+                  type: string
+                  nullable: true
+                criadaEm:
+                  type: string
+                atualizadaEm:
+                  type: string
+              required:
+              - id
+              - cnpjEmitente
+              - modelo
+              - ambiente
+              - ref
+              - serie
+              - numero
+              - situacao
+              - chave
+              - protocolo
+              - codigoSefaz
+              - motivo
+              - idDaRequisicao
+              - criadaEm
+              - atualizadaEm
+              description: O nosso registro, com FISCAL_ANEXAR_REGISTRO=true; senão null
+              nullable: true
+          required:
+          - ref
+          - situacao
+          - codigoSefaz
+          - motivo
+          - chave
+          - serie
+          - numero
+          - protocolo
+          - modelo
+          - jaExistia
+          - orientacao
+          - registro
+      required:
+      - data
+    PedidoDeConferenciaDto:
+      type: object
+      properties:
+        ref:
+          type: string
+          minLength: 1
+          maxLength: 60
+        ambiente:
+          type: number
+          enum:
+          - 1
+          - 2
+        modelo:
+          type: number
+          enum:
+          - 55
+          - 65
+        numero:
+          type: integer
+          exclusiveMinimum: true
+          minimum: 0
+        serie:
+          type: integer
+          exclusiveMinimum: true
+          minimum: 0
+        natureza_operacao:
+          type: string
+        consumidor_final: {}
+        presenca_comprador: {}
+        modalidade_frete: {}
+        emitente:
+          type: object
+          properties:
+            cnpj:
+              type: string
+              pattern: ^\d{14}$
+            razao_social:
+              type: string
+            inscricao_estadual:
+              type: string
+            codigo_regime_tributario: {}
+            endereco:
+              type: object
+              properties:
+                cep:
+                  type: string
+                numero:
+                  type: string
+              additionalProperties: {}
+          required:
+          - cnpj
+          - razao_social
+          - inscricao_estadual
+          - codigo_regime_tributario
+          - endereco
+          additionalProperties: {}
+        destinatario:
+          type: object
+          properties:
+            cnpj:
+              type: string
+              pattern: ^\d{14}$
+            cpf:
+              type: string
+            inscricao_estadual:
+              type: string
+            endereco:
+              type: object
+              properties:
+                cep:
+                  type: string
+                numero:
+                  type: string
+              additionalProperties: {}
+          additionalProperties: {}
+        items:
+          minItems: 1
+          type: array
+          items: {}
+        formas_pagamento:
+          minItems: 1
+          type: array
+          items: {}
+      required:
+      - ambiente
+      - modelo
+      - numero
+      - serie
+      - natureza_operacao
+      - consumidor_final
+      - presenca_comprador
+      - modalidade_frete
+      - emitente
+      - items
+      - formas_pagamento
+    ConferenciaDaNota:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            confere:
+              type: boolean
+            modelo:
+              type: integer
+            chave:
+              type: string
+              description: Chave de acesso de 44 dígitos (muda a cada conferência)
+            xml:
+              type: string
+              description: A nota montada, SEM assinatura
+            itens:
+              type: array
+              items: {}
+              description: Itens calculados pela NotaBig, com as chaves em camelCase
+            totais:
+              type: object
+              additionalProperties: {}
+              description: Totais calculados pela NotaBig, com as chaves em camelCase
+          required:
+          - confere
+          - modelo
+          - chave
+          - xml
+          - itens
+          - totais
+      required:
+      - data
+    PedidoDeCancelamentoDto:
+      type: object
+      properties:
+        cnpj:
+          type: string
+          pattern: ^\d{14}$
+        justificativa:
+          type: string
+          minLength: 15
+          maxLength: 255
+      required:
+      - cnpj
+      - justificativa
+      example:
+        cnpj: '11222333000181'
+        justificativa: Cancelamento de teste em homologacao
+    NotaCancelada:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            ref:
+              type: string
+            situacao:
+              type: string
+              enum:
+              - PROCESSANDO
+              - AUTORIZADA
+              - REJEITADA
+              - DENEGADA
+              - CANCELADA
+              description: Só as situações que a NotaBig devolve
+            codigoSefaz:
+              type: string
+              nullable: true
+            motivo:
+              type: string
+              nullable: true
+            chave:
+              type: string
+              nullable: true
+            serie:
+              type: integer
+            numero:
+              type: integer
+            protocolo:
+              description: null enquanto PROCESSANDO
+              type: string
+              nullable: true
+            modelo:
+              type: integer
+            jaEstavaCancelada:
+              type: boolean
+              description: true quando a nota já estava cancelada antes deste pedido
+            cancelamento:
+              type: object
+              properties:
+                codigoSefaz:
+                  type: string
+                  nullable: true
+                motivo:
+                  type: string
+                  nullable: true
+                protocolo:
+                  type: string
+                  nullable: true
+              required:
+              - codigoSefaz
+              - motivo
+              - protocolo
+              description: Código, motivo e protocolo DO CANCELAMENTO (os de fora são da autorização)
+            registro:
+              type: object
+              properties:
+                id:
+                  type: string
+                cnpjEmitente:
+                  type: string
+                modelo:
+                  type: integer
+                ambiente:
+                  type: integer
+                ref:
+                  type: string
+                serie:
+                  type: integer
+                numero:
+                  type: integer
+                situacao:
+                  type: string
+                  enum:
+                  - ENVIANDO
+                  - PROCESSANDO
+                  - AUTORIZADA
+                  - REJEITADA
+                  - DENEGADA
+                  - CANCELADA
+                  - RECUSADA
+                chave:
+                  type: string
+                  nullable: true
+                protocolo:
+                  type: string
+                  nullable: true
+                codigoSefaz:
+                  type: string
+                  nullable: true
+                motivo:
+                  type: string
+                  nullable: true
+                idDaRequisicao:
+                  type: string
+                  nullable: true
+                criadaEm:
+                  type: string
+                atualizadaEm:
+                  type: string
+              required:
+              - id
+              - cnpjEmitente
+              - modelo
+              - ambiente
+              - ref
+              - serie
+              - numero
+              - situacao
+              - chave
+              - protocolo
+              - codigoSefaz
+              - motivo
+              - idDaRequisicao
+              - criadaEm
+              - atualizadaEm
+              description: O nosso registro da nota, com FISCAL_ANEXAR_REGISTRO=true; senão null
+              nullable: true
+            evento:
+              type: object
+              properties:
+                id:
+                  type: string
+                notaId:
+                  type: string
+                  nullable: true
+                cnpjEmitente:
+                  type: string
+                ref:
+                  type: string
+                tipo:
+                  type: string
+                  enum:
+                  - CANCELAMENTO
+                  - CARTA_DE_CORRECAO
+                ordem:
+                  type: integer
+                sequencia:
+                  type: integer
+                  nullable: true
+                situacao:
+                  type: string
+                  enum:
+                  - ENVIANDO
+                  - REGISTRADO
+                  - RECUSADO
+                codigoSefaz:
+                  type: string
+                  nullable: true
+                motivo:
+                  type: string
+                  nullable: true
+                protocolo:
+                  type: string
+                  nullable: true
+                idDaRequisicao:
+                  type: string
+                  nullable: true
+                criadoEm:
+                  type: string
+                atualizadoEm:
+                  type: string
+              required:
+              - id
+              - notaId
+              - cnpjEmitente
+              - ref
+              - tipo
+              - ordem
+              - sequencia
+              - situacao
+              - codigoSefaz
+              - motivo
+              - protocolo
+              - idDaRequisicao
+              - criadoEm
+              - atualizadoEm
+              description: O nosso registro do evento, com FISCAL_ANEXAR_REGISTRO=true; senão null
+              nullable: true
+          required:
+          - ref
+          - situacao
+          - codigoSefaz
+          - motivo
+          - chave
+          - serie
+          - numero
+          - protocolo
+          - modelo
+          - jaEstavaCancelada
+          - cancelamento
+          - registro
+          - evento
+      required:
+      - data
+    PedidoDeCartaDto:
+      type: object
+      properties:
+        cnpj:
+          type: string
+          pattern: ^\d{14}$
+        correcao:
+          type: string
+          minLength: 15
+          maxLength: 1000
+      required:
+      - cnpj
+      - correcao
+      example:
+        cnpj: '11222333000181'
+        correcao: Correcao do complemento do endereco do destinatario
+    NotaCorrigida:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            ref:
+              type: string
+            situacao:
+              type: string
+              enum:
+              - PROCESSANDO
+              - AUTORIZADA
+              - REJEITADA
+              - DENEGADA
+              - CANCELADA
+              description: Só as situações que a NotaBig devolve
+            codigoSefaz:
+              type: string
+              nullable: true
+            motivo:
+              type: string
+              nullable: true
+            chave:
+              type: string
+              nullable: true
+            serie:
+              type: integer
+            numero:
+              type: integer
+            protocolo:
+              description: null enquanto PROCESSANDO
+              type: string
+              nullable: true
+            modelo:
+              type: integer
+            cartaDeCorrecao:
+              type: object
+              properties:
+                codigoSefaz:
+                  type: string
+                  nullable: true
+                motivo:
+                  type: string
+                  nullable: true
+                protocolo:
+                  type: string
+                  nullable: true
+                sequencia:
+                  type: integer
+                  description: Sequência da carta na Sefaz (1 a 20); null quando a NotaBig não informa
+                  nullable: true
+              required:
+              - codigoSefaz
+              - motivo
+              - protocolo
+              - sequencia
+            registro:
+              type: object
+              properties:
+                id:
+                  type: string
+                cnpjEmitente:
+                  type: string
+                modelo:
+                  type: integer
+                ambiente:
+                  type: integer
+                ref:
+                  type: string
+                serie:
+                  type: integer
+                numero:
+                  type: integer
+                situacao:
+                  type: string
+                  enum:
+                  - ENVIANDO
+                  - PROCESSANDO
+                  - AUTORIZADA
+                  - REJEITADA
+                  - DENEGADA
+                  - CANCELADA
+                  - RECUSADA
+                chave:
+                  type: string
+                  nullable: true
+                protocolo:
+                  type: string
+                  nullable: true
+                codigoSefaz:
+                  type: string
+                  nullable: true
+                motivo:
+                  type: string
+                  nullable: true
+                idDaRequisicao:
+                  type: string
+                  nullable: true
+                criadaEm:
+                  type: string
+                atualizadaEm:
+                  type: string
+              required:
+              - id
+              - cnpjEmitente
+              - modelo
+              - ambiente
+              - ref
+              - serie
+              - numero
+              - situacao
+              - chave
+              - protocolo
+              - codigoSefaz
+              - motivo
+              - idDaRequisicao
+              - criadaEm
+              - atualizadaEm
+              description: O nosso registro da nota, com FISCAL_ANEXAR_REGISTRO=true; senão null
+              nullable: true
+            evento:
+              type: object
+              properties:
+                id:
+                  type: string
+                notaId:
+                  type: string
+                  nullable: true
+                cnpjEmitente:
+                  type: string
+                ref:
+                  type: string
+                tipo:
+                  type: string
+                  enum:
+                  - CANCELAMENTO
+                  - CARTA_DE_CORRECAO
+                ordem:
+                  type: integer
+                sequencia:
+                  type: integer
+                  nullable: true
+                situacao:
+                  type: string
+                  enum:
+                  - ENVIANDO
+                  - REGISTRADO
+                  - RECUSADO
+                codigoSefaz:
+                  type: string
+                  nullable: true
+                motivo:
+                  type: string
+                  nullable: true
+                protocolo:
+                  type: string
+                  nullable: true
+                idDaRequisicao:
+                  type: string
+                  nullable: true
+                criadoEm:
+                  type: string
+                atualizadoEm:
+                  type: string
+              required:
+              - id
+              - notaId
+              - cnpjEmitente
+              - ref
+              - tipo
+              - ordem
+              - sequencia
+              - situacao
+              - codigoSefaz
+              - motivo
+              - protocolo
+              - idDaRequisicao
+              - criadoEm
+              - atualizadoEm
+              description: O nosso registro do evento, com FISCAL_ANEXAR_REGISTRO=true; senão null
+              nullable: true
+          required:
+          - ref
+          - situacao
+          - codigoSefaz
+          - motivo
+          - chave
+          - serie
+          - numero
+          - protocolo
+          - modelo
+          - cartaDeCorrecao
+          - registro
+          - evento
+      required:
+      - data
+    PedidoDeInutilizacaoDto:
+      type: object
+      properties:
+        cnpj:
+          type: string
+          pattern: ^\d{14}$
+        uf:
+          type: string
+          enum:
+          - AC
+          - AL
+          - AM
+          - AP
+          - BA
+          - CE
+          - DF
+          - ES
+          - GO
+          - MA
+          - MG
+          - MS
+          - MT
+          - PA
+          - PB
+          - PE
+          - PI
+          - PR
+          - RJ
+          - RN
+          - RO
+          - RR
+          - RS
+          - SC
+          - SE
+          - SP
+          - TO
+        ambiente:
+          type: number
+          enum:
+          - 1
+          - 2
+        modelo:
+          default: 55
+          type: number
+          enum:
+          - 55
+          - 65
+        serie:
+          type: integer
+          minimum: 0
+          maximum: 889
+        numeroInicial:
+          type: integer
+          minimum: 1
+          maximum: 999999999
+        numeroFinal:
+          type: integer
+          minimum: 1
+          maximum: 999999999
+        ano:
+          type: integer
+          minimum: 2006
+          maximum: 9999
+        justificativa:
+          type: string
+          minLength: 15
+          maxLength: 255
+      required:
+      - cnpj
+      - uf
+      - ambiente
+      - serie
+      - numeroInicial
+      - numeroFinal
+      - justificativa
+      example:
+        cnpj: '11222333000181'
+        uf: CE
+        ambiente: 2
+        modelo: 55
+        serie: 70
+        numeroInicial: 1
+        numeroFinal: 3
+        justificativa: Numeros pulados por falha no sistema
+    InutilizacaoJaRegistrada:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            cnpjEmitente:
+              type: string
+            ambiente:
+              type: integer
+            modelo:
+              type: integer
+            serie:
+              type: integer
+            ano:
+              type: integer
+            numeroInicial:
+              type: integer
+            numeroFinal:
+              type: integer
+            jaEstavaInutilizada:
+              type: boolean
+              description: true quando a faixa já estava inutilizada antes deste pedido
+            codigoSefaz:
+              type: string
+              nullable: true
+            motivo:
+              type: string
+              nullable: true
+            protocolo:
+              description: null quando a Sefaz disse que a faixa já estava inutilizada (563/206)
+              type: string
+              nullable: true
+            registro:
+              type: object
+              properties:
+                id:
+                  type: string
+                cnpjEmitente:
+                  type: string
+                uf:
+                  type: string
+                ambiente:
+                  type: integer
+                modelo:
+                  type: integer
+                serie:
+                  type: integer
+                ano:
+                  type: integer
+                numeroInicial:
+                  type: integer
+                numeroFinal:
+                  type: integer
+                situacao:
+                  type: string
+                  enum:
+                  - ENVIANDO
+                  - INUTILIZADA
+                  - RECUSADA
+                codigoSefaz:
+                  type: string
+                  nullable: true
+                motivo:
+                  type: string
+                  nullable: true
+                protocolo:
+                  type: string
+                  nullable: true
+                idDaRequisicao:
+                  type: string
+                  nullable: true
+                criadaEm:
+                  type: string
+                atualizadaEm:
+                  type: string
+              required:
+              - id
+              - cnpjEmitente
+              - uf
+              - ambiente
+              - modelo
+              - serie
+              - ano
+              - numeroInicial
+              - numeroFinal
+              - situacao
+              - codigoSefaz
+              - motivo
+              - protocolo
+              - idDaRequisicao
+              - criadaEm
+              - atualizadaEm
+              description: O nosso registro da faixa, com FISCAL_ANEXAR_REGISTRO=true; senão null
+              nullable: true
+          required:
+          - cnpjEmitente
+          - ambiente
+          - modelo
+          - serie
+          - ano
+          - numeroInicial
+          - numeroFinal
+          - jaEstavaInutilizada
+          - codigoSefaz
+          - motivo
+          - protocolo
+          - registro
+      required:
+      - data
+    InutilizacaoRegistrada:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            cnpjEmitente:
+              type: string
+            ambiente:
+              type: integer
+            modelo:
+              type: integer
+            serie:
+              type: integer
+            ano:
+              type: integer
+            numeroInicial:
+              type: integer
+            numeroFinal:
+              type: integer
+            jaEstavaInutilizada:
+              type: boolean
+              description: true quando a faixa já estava inutilizada antes deste pedido
+            codigoSefaz:
+              type: string
+              nullable: true
+            motivo:
+              type: string
+              nullable: true
+            protocolo:
+              description: null quando a Sefaz disse que a faixa já estava inutilizada (563/206)
+              type: string
+              nullable: true
+            registro:
+              type: object
+              properties:
+                id:
+                  type: string
+                cnpjEmitente:
+                  type: string
+                uf:
+                  type: string
+                ambiente:
+                  type: integer
+                modelo:
+                  type: integer
+                serie:
+                  type: integer
+                ano:
+                  type: integer
+                numeroInicial:
+                  type: integer
+                numeroFinal:
+                  type: integer
+                situacao:
+                  type: string
+                  enum:
+                  - ENVIANDO
+                  - INUTILIZADA
+                  - RECUSADA
+                codigoSefaz:
+                  type: string
+                  nullable: true
+                motivo:
+                  type: string
+                  nullable: true
+                protocolo:
+                  type: string
+                  nullable: true
+                idDaRequisicao:
+                  type: string
+                  nullable: true
+                criadaEm:
+                  type: string
+                atualizadaEm:
+                  type: string
+              required:
+              - id
+              - cnpjEmitente
+              - uf
+              - ambiente
+              - modelo
+              - serie
+              - ano
+              - numeroInicial
+              - numeroFinal
+              - situacao
+              - codigoSefaz
+              - motivo
+              - protocolo
+              - idDaRequisicao
+              - criadaEm
+              - atualizadaEm
+              description: O nosso registro da faixa, com FISCAL_ANEXAR_REGISTRO=true; senão null
+              nullable: true
+          required:
+          - cnpjEmitente
+          - ambiente
+          - modelo
+          - serie
+          - ano
+          - numeroInicial
+          - numeroFinal
+          - jaEstavaInutilizada
+          - codigoSefaz
+          - motivo
+          - protocolo
+          - registro
+      required:
+      - data
+    NumeracaoDaSerie:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            cnpjEmitente:
+              type: string
+            ambiente:
+              type: integer
+            modelo:
+              type: integer
+            serie:
+              type: integer
+            numeroInicial:
+              type: integer
+              description: 'A semente: daqui para baixo a plataforma não sabe nada'
+            proximoNumero:
+              type: integer
+              description: O próximo número que a plataforma vai dar
+            numerosParaInutilizar:
+              type: array
+              items:
+                type: object
+                properties:
+                  numero:
+                    type: integer
+                  situacao:
+                    type: string
+                    enum:
+                    - SEM_REGISTRO
+                    - RECUSADA
+                    - REJEITADA
+                  ref:
+                    type: string
+                    nullable: true
+                required:
+                - numero
+                - situacao
+                - ref
+              description: 'Números sem nota (até 200, em ordem crescente): inutilize ou reaproveite'
+            haMaisNumeros:
+              type: boolean
+              description: true quando há mais de 200 números sem nota
+            atualizadaEm:
+              type: string
+          required:
+          - cnpjEmitente
+          - ambiente
+          - modelo
+          - serie
+          - numeroInicial
+          - proximoNumero
+          - numerosParaInutilizar
+          - haMaisNumeros
+          - atualizadaEm
+      required:
+      - data
+    SementeDaNumeracaoDto:
+      type: object
+      properties:
+        ambiente:
+          type: number
+          enum:
+          - 1
+          - 2
+        modelo:
+          type: number
+          enum:
+          - 55
+          - 65
+        serie:
+          type: integer
+          minimum: 1
+          maximum: 889
+        proximoNumero:
+          type: integer
+          minimum: 1
+          maximum: 999999999
+      required:
+      - ambiente
+      - modelo
+      - serie
+      - proximoNumero
+      example:
+        ambiente: 2
+        modelo: 55
+        serie: 80
+        proximoNumero: 100
+    NumeracaoAtualizada:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            cnpjEmitente:
+              type: string
+            ambiente:
+              type: integer
+            modelo:
+              type: integer
+            serie:
+              type: integer
+            numeroInicial:
+              type: integer
+              description: 'A semente: daqui para baixo a plataforma não sabe nada'
+            proximoNumero:
+              type: integer
+              description: O próximo número que a plataforma vai dar
+            numerosParaInutilizar:
+              type: array
+              items:
+                type: object
+                properties:
+                  numero:
+                    type: integer
+                  situacao:
+                    type: string
+                    enum:
+                    - SEM_REGISTRO
+                    - RECUSADA
+                    - REJEITADA
+                  ref:
+                    type: string
+                    nullable: true
+                required:
+                - numero
+                - situacao
+                - ref
+              description: 'Números sem nota (até 200, em ordem crescente): inutilize ou reaproveite'
+            haMaisNumeros:
+              type: boolean
+              description: true quando há mais de 200 números sem nota
+            atualizadaEm:
+              type: string
+          required:
+          - cnpjEmitente
+          - ambiente
+          - modelo
+          - serie
+          - numeroInicial
+          - proximoNumero
+          - numerosParaInutilizar
+          - haMaisNumeros
+          - atualizadaEm
+      required:
+      - data
+    NumeracaoCriada:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            cnpjEmitente:
+              type: string
+            ambiente:
+              type: integer
+            modelo:
+              type: integer
+            serie:
+              type: integer
+            numeroInicial:
+              type: integer
+              description: 'A semente: daqui para baixo a plataforma não sabe nada'
+            proximoNumero:
+              type: integer
+              description: O próximo número que a plataforma vai dar
+            numerosParaInutilizar:
+              type: array
+              items:
+                type: object
+                properties:
+                  numero:
+                    type: integer
+                  situacao:
+                    type: string
+                    enum:
+                    - SEM_REGISTRO
+                    - RECUSADA
+                    - REJEITADA
+                  ref:
+                    type: string
+                    nullable: true
+                required:
+                - numero
+                - situacao
+                - ref
+              description: 'Números sem nota (até 200, em ordem crescente): inutilize ou reaproveite'
+            haMaisNumeros:
+              type: boolean
+              description: true quando há mais de 200 números sem nota
+            atualizadaEm:
+              type: string
+          required:
+          - cnpjEmitente
+          - ambiente
+          - modelo
+          - serie
+          - numeroInicial
+          - proximoNumero
+          - numerosParaInutilizar
+          - haMaisNumeros
+          - atualizadaEm
+      required:
+      - data
+    Erro:
+      type: object
+      required:
+      - erro
+      properties:
+        erro:
+          type: object
+          required:
+          - codigo
+          - mensagem
+          - detalhes
+          properties:
+            codigo:
+              type: string
+              description: Estável. Decida por ele.
+              example: NOTA_NAO_ENCONTRADA
+            mensagem:
+              type: string
+              description: Texto para humanos; pode mudar.
+              example: Nota não encontrada.
+            detalhes:
+              nullable: true
+              description: '`null`, ou a lista de campos inválidos em `ENTRADA_INVALIDA`.'
+              type: array
+              items:
+                type: object
+                required:
+                - campo
+                - mensagem
+                properties:
+                  campo:
+                    type: string
+                    example: justificativa
+                  mensagem:
+                    type: string
+                    example: Mínimo de 15 caracteres.
+  securitySchemes:
+    tokenDoPainel:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT (HS256)
+      description: Token do login do legado (`POST /auth/login`), válido por 8 horas. Precisa ter `role = ADMIN`.
+    tokenDaLicenca:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT (RS256)
+      description: Token da licença do ERP, assinado com a chave privada da plataforma e conferido com a chave pública. Traz
+        `licencaId` e, se houver máquina, `hwid`.
+  parameters:
+    XErpVersao:
+      name: X-ERP-Versao
+      in: header
+      required: true
+      description: 'Versão do ERP no formato `2.14.0`. Ausente: 400 `ERP_VERSAO_AUSENTE`. Abaixo da mínima: 426 `ERP_DESATUALIZADO`.'
+      schema:
+        type: string
+        pattern: ^\d+\.\d+\.\d+$
+        example: 2.14.0
+  headers:
+    XRequestId:
+      description: Identificador do pedido (devolvido o que você enviou, ou um gerado).
+      schema:
+        type: string
+        example: 6f0c2c1e-3b7a-4c55-9f4f-0d2f9d6c1a11
