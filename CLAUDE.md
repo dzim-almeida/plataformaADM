@@ -71,6 +71,12 @@ npm run db:generate         # regenera o Prisma Client
 ```bash
 npm run db:migrar           # aplica as migrações do legado (prisma migrate deploy); substitui o db:push em produção
 ```
+```bash
+npm run prisma:gerar --workspace=apps/api    # gera o client do Prisma do sistema novo (src/plataforma/banco/gerado/, fora do git)
+```
+```bash
+npm run prisma:migrar --workspace=apps/api   # aplica as migrações do sistema novo (apps/api/prisma/migrations; prisma migrate deploy)
+```
 
 Comandos que mexem em banco, build ou produção (`npm run db:push`, `npm run db:seed`, `npm run build`, `npm run deploy`)
 seguem a classificação do `.agent/AGENT.md` §6: o agente só roda com confirmação, e o `deploy` nunca.
@@ -90,6 +96,10 @@ seguem a classificação do `.agent/AGENT.md` §6: o agente só roda com confirm
   exportadas no terminal. Exportar `DATABASE_URL` não muda o banco da API legada.
 - **`prisma.config.ts`** carrega `apps/server/.env` e usa **`DIRECT_URL` antes de `DATABASE_URL`**. Para apontar o
   Prisma para outro banco, exporte as duas.
+- **Prisma do sistema novo (`apps/api/prisma.config.ts`)** é outro: lê o `apps/api/.env` (a variável exportada vence),
+  usa **só `DATABASE_URL`** e guarda a tabela de controle das migrações no schema **`api_migracoes`** (não na
+  `public._prisma_migrations` do legado). Os comandos do Prisma do `apps/api` rodam **dentro de `apps/api/`**
+  (ou com `--workspace=apps/api`); rodados na raiz, usam o schema do legado.
 - **Laboratório `/debug`:** sem `NEXT_PUBLIC_API_URL`, as páginas de `apps/web/src/app/debug/` chamam
   `https://api.startbig.com.br` (**produção**).
 - **`ts-node --transpile-only`:** a API legada sobe mesmo com erro de tipo. Rode o `tsc --noEmit`.
@@ -108,7 +118,8 @@ Feito **pelo usuário** na VPS, com `npm run deploy`, que roda o `infra/deploy.s
 3. confere `SERVER_URL=https://api.startbig.com.br` no `apps/web/.env` (o painel passa pelo nginx);
 4. `npm ci`;
 5. **cancela** se a migração de base ainda não foi marcada em produção (roteiro `docs/migracao-de-base-legado.md`, uma vez só);
-6. `npm run db:migrar` (`prisma migrate deploy`; o `db:push` recusa rodar com `NODE_ENV=production`);
+6. `npm run db:migrar` (`prisma migrate deploy`; o `db:push` recusa rodar com `NODE_ENV=production`) e, depois,
+   `npm run prisma:migrar --workspace=apps/api` (migrações do sistema novo, nos schemas dele);
 7. `npm run build` (painel, legado e sistema novo);
 8. `pm2 reload infra/pm2.config.js --update-env` e `pm2 save`.
 
@@ -124,7 +135,7 @@ já carregado chamaria o `db:push`, que agora recusa produção e pararia o depl
 O nginx da VPS decide quem responde cada rota com os arquivos de `infra/nginx/` (hoje: `/v2/` no sistema novo, todo o resto no
 legado). Virar e voltar uma rota está em `infra/nginx/README.md`; mexer no nginx de produção é decisão do usuário.
 Há CI só para o sistema novo (`.github/workflows/api.yml`: tipos, fronteiras, OpenAPI, testes com PostgreSQL, build e `npm audit`
-como aviso até a PLAT-12); o legado e o painel ainda não têm.
+bloqueante desde a PLAT-12); o legado e o painel ainda não têm.
 
 ## Idioma
 

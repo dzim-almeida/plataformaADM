@@ -42,6 +42,10 @@ jobs:
       # O legado e os testes de contrato usam o Prisma Client (o postinstall já gera; aqui garante).
       - run: npx prisma generate
 
+      # O client do Prisma do SISTEMA NOVO (apps/api/prisma, fiscal FIS-01). Fica fora do git
+      # (src/plataforma/banco/gerado/) e é gerado aqui, antes dos tipos e das fronteiras.
+      - run: npm run prisma:gerar --workspace=apps/api
+
       - name: Tipos (strict)
         run: npm run typecheck --workspace=apps/api
 
@@ -57,9 +61,7 @@ jobs:
       - name: Build
         run: npm run build --workspace=apps/api
 
-      # AVISO, ainda não bloqueia: as vulnerabilidades de hoje estão em pacotes que o legado
-      # também usa (Express do Nest, multer, zod). A correção conjunta é a PLAT-12, e o audit
-      # verde é obrigatório antes da virada do backup (backup SPEC-07).
-      - name: npm audit (aviso até a PLAT-12)
-        continue-on-error: true
+      # Vulnerabilidade alta ou crítica nas dependências de produção QUEBRA o CI (PLAT-12; achado S7).
+      # Era só aviso até a PLAT-12 atualizar o Nest, o Zod e o que eles trazem nos dois lados.
+      - name: npm audit
         run: npm audit --workspace=apps/api --omit=dev --audit-level=high

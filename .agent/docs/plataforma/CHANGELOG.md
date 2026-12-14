@@ -1,5 +1,44 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-14 — Prisma 7.10.1 e `npm audit` verde de novo
+
+**Módulos afetados:** plataforma (dependências); o legado também usa a CLI do Prisma da raiz
+**Onde:** `apps/api/package.json`, `package.json` (raiz), `package-lock.json`
+
+### Alterado
+- `prisma`, `@prisma/client` e `@prisma/adapter-pg` do `apps/api`: **7.8.0 → 7.10.1** (versão exata). A CLI da raiz (`^7`) passou a resolver para a mesma 7.10.1. Tira do caminho as versões vulneráveis de `hono`, `@hono/node-server`, `fast-uri`, `mysql2`, `valibot` e `deepmerge-ts`.
+- `cross-spawn` (dependência interna da CLI do Prisma): 7.0.6 → 7.1.2, dentro da faixa já aceita.
+- **`overrides` novo na raiz: `effect` em 3.22.6.** O `@prisma/config` 7.10.1 fixa o `effect` em 3.20.0 (vulnerável: ReDoS, GHSA-7589-6fvf-x4pw), e nenhuma versão do Prisma 7 corrige isso. A 3.22.6 é a última da linha 3 (sem quebra de compatibilidade). **Tirar o override** quando um Prisma novo trouxer `effect` acima de 3.22.0.
+
+### Motivo
+- O passo `npm audit` do CI (bloqueante desde a PLAT-12) passou a falhar em todas as branches (`develop` inclusive) com 11 alertas publicados depois do merge do PR #7: 1 crítico, 7 altos. Todos vinham da CLI do Prisma.
+
+### Verificação (resultado real, 2026-12-14)
+- `npm audit --workspace=apps/api --omit=dev --audit-level=high`: **0 vulnerabilidades**. `npm ci` (npm 10) instala sem erro; `prisma validate` ok nos dois schemas; `typecheck`, `fronteiras`, `openapi:conferir` e build do `apps/api` ok; tipos do legado ok; `npm run test:api`: 86 arquivos, 825 testes verdes (a integração roda o `prisma migrate deploy` da 7.10.1 de verdade).
+
+## 2026-12-13 — Guard de admin do `/v2` confere o papel ADMIN (DV-35)
+
+**Módulos afetados:** plataforma (segurança); fiscal e backup (as rotas deles passam a exigir ADMIN)
+**Onde:** `apps/api/src/plataforma/seguranca/` (`guarda-de-rotas.ts`, `decorators.ts`), `apps/api/openapi.json`
+
+### Alterado
+- `@RotaDoAdmin()` passou a exigir `role === 'ADMIN'` no token do painel (o `role` é o `tipoUsuario` do login do legado). Token válido sem esse papel → **403 `SEM_PERMISSAO`**; sem token ou token inválido continua **401 `NAO_AUTENTICADO`**. A regra é a mesma do `RolesGuard` do legado (ADMIN por padrão). Antes, qualquer token válido do painel passava.
+- Rotas afetadas (as 12 que usam `@RotaDoAdmin()`): fiscal `GET /v2/fiscal/eu`, `POST` e `GET /v2/fiscal/certificados`, `POST /v2/fiscal/nfe/conferir`, `POST /v2/fiscal/nfe`, `GET /v2/fiscal/nfe/{ref}`; backup `GET /v2/backups`, `GET /v2/backups/{licencaId}/eventos`, `POST /v2/backups/{licencaId}/downloads`; e as 3 rotas antigas do `legado-erp` (`GET /backups`, `GET /backups/{licencaId}/eventos`, `POST /backups/{licencaId}/url-download`), que respondem 403 no formato antigo (`statusCode`, `path`, `message`, mais o `codigo`). O painel só tem usuários `ADMIN` hoje, então ninguém é barrado na prática; a mudança fecha a porta para um token de outro papel.
+- OpenAPI: resposta `403` documentada nas 9 rotas `/v2`.
+
+## 2026-12-12 — Seed só do ADMIN na build do Render
+
+**Módulos afetados:** plataforma (infra)
+**Onde:** `prisma/seed-admin.ts`, `prisma/seed-admin-logica.ts`, `package.json`, `apps/server/.env.example`, `apps/server/test/seed-admin/`, `docs/seed-admin-render.md`
+
+### Adicionado
+- `npm run db:seed-admin`: cria o usuário ADMIN (idempotente, nunca sobrescreve senha). Só roda com `SEED_ADMIN_NA_BUILD=1`; sem `DATABASE_URL` ou com falha de banco avisa e sai com código 0. Sem `ADMIN_SENHA`, gera senha aleatória e a imprime uma vez no log.
+- `npm run build:render` = `build` + `db:migrar` + `db:seed-admin` (o `npm run build` não mudou).
+- Testes (12) com banco falso; guia em `docs/seed-admin-render.md`.
+
+### Pendência registrada
+- O `prisma/seed.ts` antigo usa o padrão `admin@admin.com` / `admin123` quando faltam as variáveis (inseguro); não foi alterado.
+
 ## 2026-12-02 — PLAT-11 nginx, PM2 e deploy com CI verde
 
 **Módulos afetados:** plataforma (infra)
