@@ -58,6 +58,8 @@ describe('regras de fronteira', () => {
     expect(regrasDe('modulos/backup/aplicacao/viola-infra.ts')).toContain('aplicacao-sem-infra')
     expect(regrasDe('modulos/backup/aplicacao/viola-banco.ts')).toContain('aplicacao-sem-infra')
     expect(regrasDe('modulos/backup/aplicacao/permitido-uow.ts')).toEqual([])
+    // ADR-007: a pasta plataforma/nucleo/ (interfaces puras: Relogio, Diario...) também é permitida.
+    expect(regrasDe('modulos/backup/aplicacao/permitido-nucleo.ts')).toEqual([])
   })
 
   it('7. importar o legado-erp → ninguem-importa-legado-erp', () => {
@@ -75,5 +77,12 @@ describe('regras de fronteira', () => {
 
   it('10. dois arquivos que se importam → no-circular', () => {
     expect(regrasDe('ciclo/a.ts')).toContain('no-circular')
+  })
+
+  // ADR-007: o nucleo/ só tem interfaces e funções puras; é isso que deixa a aplicação importá-lo.
+  it('11. nucleo/ importando Nest ou outro arquivo da plataforma → nucleo-puro; dentro do nucleo/ é permitido', () => {
+    expect(regrasDe('plataforma/nucleo/viola-nest.ts')).toContain('nucleo-puro') //       pacote de fora (Nest)
+    expect(regrasDe('plataforma/nucleo/viola-plataforma.ts')).toContain('nucleo-puro') // outra pasta da plataforma
+    expect(regrasDe('plataforma/nucleo/permitido-nucleo.ts')).toEqual([]) //              o próprio nucleo/
   })
 })

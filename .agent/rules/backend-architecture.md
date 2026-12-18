@@ -25,7 +25,10 @@ apps/api/
 │   │   ├── agendador/         # Tarefas agendadas (pg-boss), usadas pelos módulos
 │   │   ├── http/              # Pipe Zod global, filtro de erro, envelope { data }, OpenAPI
 │   │   ├── seguranca/         # Guards: admin, ERP (licença), público, limite de tentativas
-│   │   └── logs/              # pino em JSON, com requisição, licença e versão do ERP
+│   │   ├── logs/              # pino em JSON, com requisição, licença e versão do ERP; DiarioPino
+│   │   ├── nucleo/            # SÓ interfaces e funções puras comuns (Relogio, Diario): a aplicação pode importar (ADR-007)
+│   │   ├── tempo/             # RelogioDoSistema (implementação única da porta Relogio)
+│   │   └── montagem/          # Atalhos dos *.module.ts (casoDeUso)
 │   └── modulos/
 │       └── {módulo}/          # identidade, catalogo, licenca, fiscal, backup, cobranca,
 │           │                  # parceiros, comunicacao, auditoria, legado-erp
@@ -100,7 +103,7 @@ infra ─────┘ (implementa as portas de aplicacao/portas)
 | Camada | Faz | **Não faz** |
 |--------|-----|-------------|
 | `dominio/` | Entidades e valores com as regras puras (status, carência, cálculo de franquia). Lança **erro de negócio com código** (`new ErroDeNegocio('LICENCA_REVOGADA', ...)`). Define os tipos dos eventos. | Importar NestJS, Prisma, Zod, `fetch`, `Date.now()` direto (recebe a data por parâmetro) |
-| `aplicacao/` | Casos de uso: um arquivo e uma classe por ação, com um método `executar`. Orquestra domínio e portas, define o limite da transação e publica eventos. | Conhecer HTTP (`Request`, status), SQL, Prisma, SDK do Stripe |
+| `aplicacao/` | Casos de uso: um arquivo e uma classe por ação, com um método `executar`. Orquestra domínio e portas, define o limite da transação e publica eventos. Da plataforma, importa só `erros/erro-de-negocio.ts`, `banco/unidade-de-trabalho.ts` e `nucleo/` ([ADR-007](../docs/_arquitetura/adr/ADR-007-NUCLEO-DA-PLATAFORMA.md)). | Conhecer HTTP (`Request`, status), SQL, Prisma, SDK do Stripe |
 | `aplicacao/portas/` | Interfaces (`LicencaRepositorio`, `AssinadorDeToken`, `GatewayDePagamento`). | Implementação |
 | `infra/` | Implementa as portas: repositórios Prisma do **próprio** schema, clientes externos (Focus, Stripe, R2), ouvintes de eventos, adaptador de leitura das tabelas do legado (`infra/legado/`). | Regra de negócio; ler schema de outro módulo |
 | `http/` | Controllers do `/v2`: rota, método, schema Zod de entrada e saída, segurança declarada, chamada **de um** caso de uso. | Regra de negócio, Prisma, montar o envelope à mão (a plataforma faz) |
@@ -145,7 +148,7 @@ export class ErpConexaoController {
 - O ouvinte fica em `infra/` do módulo que **reage** e chama um caso de uso do próprio módulo.
 - Todo ouvinte é **idempotente**: receber o mesmo evento duas vezes não duplica efeito (use o id do evento ou do gateway).
 - Uma requisição = um caso de uso = uma transação. O caso de uso abre a transação pela porta `UnidadeDeTrabalho` (`plataforma/banco/unidade-de-trabalho.ts`): `await this.unidadeDeTrabalho.executar(async () => { ... })`. Os repositórios usam a transação aberta sem recebê-la por parâmetro.
-- Tarefa agendada é do módulo que tem o assunto (pg-boss garante execução única). Nunca uma tarefa para vários assuntos (o `features/cron` do legado é o contraexemplo).
+- Tarefa agendada é do módulo que tem o assunto (pg-boss garante execução única). Nunca uma tarefa para vários assuntos (o `features/cron` do legado é o contraexemplo). Para ligar ou desligar as tarefas do módulo no boot, estenda `TarefasAgendadasNoBoot` (`plataforma/agendador/tarefas-agendadas-no-boot.ts`): desligada, a agenda é **removida**, não só deixa de ser registrada.
 
 ---
 

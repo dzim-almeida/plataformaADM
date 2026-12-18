@@ -66,16 +66,32 @@ module.exports = {
       to: { pathNot: ['^src/modulos/$1/dominio/', '^src/plataforma/erros/erro-de-negocio\\.ts$'] },
     },
 
-    // 5. Aplicação não depende de infra nem de http; da plataforma, só das duas interfaces puras.
+    // 5. Aplicação não depende de infra nem de http; da plataforma, só das interfaces puras:
+    //    erro-de-negocio, unidade-de-trabalho e a pasta nucleo/ (ADR-007 da arquitetura).
     {
       name: 'aplicacao-sem-infra',
-      comment: 'Casos de uso dependem de portas (interfaces), nunca de infra/ ou http/. Da plataforma, só erro-de-negocio e unidade-de-trabalho.',
+      comment: 'Casos de uso dependem de portas (interfaces), nunca de infra/ ou http/. Da plataforma, só erro-de-negocio, unidade-de-trabalho e nucleo/.',
       severity: 'error',
       from: { path: '^src/modulos/[^/]+/aplicacao/' },
       to: {
         path: ['^src/modulos/[^/]+/(infra|http)/', '^src/plataforma/'],
-        pathNot: ['^src/plataforma/erros/erro-de-negocio\\.ts$', '^src/plataforma/banco/unidade-de-trabalho\\.ts$'],
+        pathNot: [
+          '^src/plataforma/erros/erro-de-negocio\\.ts$', //     o erro de negócio (arquivo sem imports)
+          '^src/plataforma/banco/unidade-de-trabalho\\.ts$', // a porta da transação
+          '^src/plataforma/nucleo/', //                        as portas comuns (Relogio, Diario...): ADR-007
+        ],
       },
+    },
+
+    // 5a. O nucleo/ da plataforma só tem interfaces e funções puras (ADR-007 da arquitetura).
+    //     É o que torna seguro a aplicação importá-lo (regra 5): ele não importa nada fora dele,
+    //     nem Nest, nem pacote, nem outro arquivo da plataforma.
+    {
+      name: 'nucleo-puro',
+      comment: 'src/plataforma/nucleo/ só importa o próprio nucleo/ (interfaces e funções puras; ADR-007).',
+      severity: 'error',
+      from: { path: '^src/plataforma/nucleo/' },
+      to: { pathNot: '^src/plataforma/nucleo/' },
     },
 
     // 6. O adaptador das rotas antigas fica fora do desenho: ninguém depende dele.
