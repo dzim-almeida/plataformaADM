@@ -24,6 +24,8 @@ import { configuracaoDeTeste } from '../src/plataforma/seguranca/testes/apoio'
 import {
   ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, BackupModule, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA,
 } from '../src/modulos/backup/backup.module'
+// O token da leitura da licença: o backup importa o módulo licenca (fase 2), que pediria o banco de verdade.
+import { LEITURA_DA_LICENCA } from '../src/modulos/licenca'
 import { ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, FiscalModule, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS } from '../src/modulos/fiscal/fiscal.module'
 
 // Uma rota achada nos controllers: o caminho completo, o carimbo de segurança e onde ela está no código.
@@ -90,6 +92,8 @@ async function descobrirRotasDosModulos() {
     .overrideProvider(LICENCAS_DO_BACKUP).useValue({})
     .overrideProvider(ARMAZENAMENTO_NA_NUVEM).useValue({})
     .overrideProvider(REGISTRO_DE_AUDITORIA).useValue({})
+    // Licença (o backup a importa desde a fase 2): a leitura também vira objeto vazio.
+    .overrideProvider(LEITURA_DA_LICENCA).useValue({})
     // Fiscal: as tabelas do Prisma (registros e numeração) idem.
     .overrideProvider(REGISTRO_DE_NOTAS).useValue({})
     .overrideProvider(REGISTRO_DE_EVENTOS).useValue({})

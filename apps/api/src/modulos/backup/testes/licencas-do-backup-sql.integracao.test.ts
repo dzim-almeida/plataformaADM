@@ -3,11 +3,19 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import type { BancoDeDados } from '../../../plataforma/banco/banco-de-dados'
 import { LicencasDoBackupSql } from '../infra/legado/licencas-do-backup-sql'
+// Só o tipo da leitura do módulo licenca, pela porta da frente (o SQL dela é testado no próprio módulo).
+import type { LeituraDaLicenca } from '../../licenca'
 import { abrirBanco, apagarSemeadas, semearLicenca, type LicencaSemeada } from './apoio-sql'
 
 let banco: BancoDeDados
 let licencas: LicencasDoBackupSql
 const semeadas: LicencaSemeada[] = []
+// Leitura da licença falsa: anota cada pergunta e responde true só para a máquina "VELHO".
+const perguntas: [string, string][] = []
+const leituraFalsa: LeituraDaLicenca = {
+  // Guarda a pergunta recebida e responde.
+  hwidRevogado: async (licencaId, hwid) => { perguntas.push([licencaId, hwid]); return hwid === 'VELHO' },
+}
 
 // Semeia e guarda para apagar no fim.
 async function semear(dados: Parameters<typeof semearLicenca>[1] = {}) {
@@ -18,7 +26,7 @@ async function semear(dados: Parameters<typeof semearLicenca>[1] = {}) {
 
 beforeAll(() => {
   banco = abrirBanco()
-  licencas = new LicencasDoBackupSql(banco)
+  licencas = new LicencasDoBackupSql(banco, leituraFalsa)
 })
 
 afterAll(async () => {
@@ -41,11 +49,16 @@ describe('LicencasDoBackupSql', () => {
     expect(await licencas.porId(randomUUID())).toBeNull()
   })
 
-  it('2. hwidRevogado verdadeiro e falso', async () => {
-    const l = await semear()
-    await banco.consultar('INSERT INTO public.licencas_hwids_revogados (id, "licencaId", hwid) VALUES ($1, $2, $3)', [randomUUID(), l.licencaId, 'VELHO'])
-    expect(await licencas.hwidRevogado(l.licencaId, 'VELHO')).toBe(true)
-    expect(await licencas.hwidRevogado(l.licencaId, 'NOVO')).toBe(false)
+  // Fase 2: o SQL do hwidRevogado mudou para o módulo licenca (testado em licenca/testes/licencas-sql.integracao.test.ts).
+  // Aqui conferimos que o backup repassa a pergunta intacta e devolve a resposta sem mexer.
+  it('2. hwidRevogado repassa ao módulo licenca (verdadeiro e falso)', async () => {
+    // Esvazia o caderno de perguntas.
+    perguntas.length = 0
+    // A máquina revogada → true; outra → false (respostas da leitura falsa).
+    expect(await licencas.hwidRevogado('LIC-1', 'VELHO')).toBe(true)
+    expect(await licencas.hwidRevogado('LIC-1', 'NOVO')).toBe(false)
+    // A licença e a máquina chegaram ao módulo licenca exatamente como pedidas, na ordem certa.
+    expect(perguntas).toEqual([['LIC-1', 'VELHO'], ['LIC-1', 'NOVO']])
   })
 
   it('3. assumirServidorSeVazio com null, com texto vazio e com valor (não troca)', async () => {

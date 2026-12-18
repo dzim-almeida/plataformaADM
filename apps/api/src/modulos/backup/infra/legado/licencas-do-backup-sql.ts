@@ -6,12 +6,17 @@
 // que ainda não migraram. Este é o único arquivo do backup que as conhece:
 // na fase 5 ele é trocado pelo index.ts da licença, e o resto não muda.
 //
+// Fase 2 do plano de refatoração: hwidRevogado já NÃO é SQL daqui; é pedido ao
+// módulo licenca, só pela porta da frente dele (modulos/licenca/index.ts).
+//
 // ⚠ EXCEÇÃO REGISTRADA (ADR-002 do backup): assumirServidorSeVazio GRAVA em
 // licencas."hwidServidor". Some quando a licença migrar (fase 5).
 // ============================================================================
 import type { BancoDeDados } from '../../../../plataforma/banco/banco-de-dados'
 import type { LicencaNoPainel, SituacaoDaLicenca } from '../../dominio/tipos'
 import type { LicencasDoBackup } from '../../aplicacao/portas/licencas-do-backup'
+// A leitura da licença vem do módulo licenca, SEMPRE pelo index.ts dele (o dependency-cruiser confere).
+import type { LeituraDaLicenca } from '../../../licenca'
 
 // O nome do cliente como o legado monta: nome da pessoa, razão social ou, na falta, o e-mail.
 // (Como o JOIN com PF e PJ é LEFT, a coluna que não existe vem null.)
@@ -23,7 +28,11 @@ const JUNTAR_CLIENTE = `JOIN public.clientes c ON c.id = l."clienteId"
 const VENCIMENTO = `(l."dataVencimento" AT TIME ZONE 'UTC') AS "dataVencimento"`
 
 export class LicencasDoBackupSql implements LicencasDoBackup {
-  constructor(private readonly banco: BancoDeDados) {}
+  // banco: para as leituras e a escrita que ainda são do backup; leituraDaLicenca: o que já é do módulo licenca.
+  constructor(
+    private readonly banco: BancoDeDados,
+    private readonly leituraDaLicenca: LeituraDaLicenca,
+  ) {}
 
   async porId(licencaId: string): Promise<SituacaoDaLicenca | null> {
     // A situação da licença e o nome do cliente numa consulta só.
@@ -36,12 +45,9 @@ export class LicencasDoBackupSql implements LicencasDoBackup {
     return linha ?? null
   }
 
-  async hwidRevogado(licencaId: string, hwid: string): Promise<boolean> {
-    const linhas = await this.banco.consultar(
-      `SELECT 1 FROM public.licencas_hwids_revogados WHERE "licencaId" = $1 AND hwid = $2 LIMIT 1`,
-      [licencaId, hwid],
-    )
-    return linhas.length > 0
+  hwidRevogado(licencaId: string, hwid: string): Promise<boolean> {
+    // Só repassa a pergunta ao módulo licenca (dono da tabela): a resposta é a mesma de antes.
+    return this.leituraDaLicenca.hwidRevogado(licencaId, hwid)
   }
 
   async assumirServidorSeVazio(licencaId: string, hwid: string): Promise<string | null> {

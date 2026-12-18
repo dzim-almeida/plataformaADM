@@ -8,6 +8,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { LegadoErpModule } from '../src/modulos/legado-erp/legado-erp.module'
 import { ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA } from '../src/modulos/backup/backup.module'
+// O token da leitura da licença: o backup importa o módulo licenca (fase 2), que pediria o banco de verdade.
+import { LEITURA_DA_LICENCA } from '../src/modulos/licenca'
 import {
   ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS,
 } from '../src/modulos/fiscal/fiscal.module'
@@ -69,6 +71,8 @@ beforeAll(async () => {
       [IDEMPOTENCIA_DO_ERP, idempotencia], [ASSINATURAS_DAS_NOTAS, assinaturas], [FICHA_FISCAL, fichas],
       // O backup também entra no app (o LegadoErpModule o traz): portas vazias, nenhuma rota dele é chamada aqui.
       [BACKUP_REPOSITORIO, {}], [LICENCAS_DO_BACKUP, {}], [ARMAZENAMENTO_NA_NUVEM, {}], [REGISTRO_DE_AUDITORIA, {}],
+      // A leitura do módulo licenca (que o backup importa desde a fase 2) também fica vazia.
+      [LEITURA_DA_LICENCA, {}],
     ],
   })
 })

@@ -12,6 +12,8 @@ import type { Logger } from 'pino'
 import { BancoDeDados } from '../../plataforma/banco/banco-de-dados'
 import { CONFIGURACAO, type Configuracao } from '../../plataforma/config/configuracao'
 import { LOGGER } from '../../plataforma/logs/logger'
+// O módulo licenca (só pela porta da frente): de lá vem a leitura das licenças que o backup usa.
+import { LEITURA_DA_LICENCA, LicencaModule, type LeituraDaLicenca } from '../licenca'
 import { BaixarPeloSuporte } from './aplicacao/baixar-pelo-suporte'
 import { ConferirMaquina } from './aplicacao/conferir-maquina'
 import { ConfirmarEnvio } from './aplicacao/confirmar-envio'
@@ -57,7 +59,12 @@ function casoDeUso<T>(Classe: new (...args: never[]) => T, dependencias: (symbol
 const portas: Provider[] = [
   { provide: RELOGIO, useClass: RelogioDoSistema },
   { provide: BACKUP_REPOSITORIO, useFactory: (banco: BancoDeDados) => new BackupRepositorioSql(banco), inject: [BancoDeDados] },
-  { provide: LICENCAS_DO_BACKUP, useFactory: (banco: BancoDeDados) => new LicencasDoBackupSql(banco), inject: [BancoDeDados] },
+  // As licenças do backup: o SQL que ainda é do backup + a leitura que já é do módulo licenca.
+  {
+    provide: LICENCAS_DO_BACKUP,
+    useFactory: (banco: BancoDeDados, leitura: LeituraDaLicenca) => new LicencasDoBackupSql(banco, leitura),
+    inject: [BancoDeDados, LEITURA_DA_LICENCA],
+  },
   {
     provide: REGISTRO_DE_AUDITORIA,
     useFactory: (banco: BancoDeDados, relogio: Relogio, logger: Logger) => new RegistroDeAuditoriaSql(banco, relogio, logger),
@@ -105,6 +112,8 @@ const tarefas: Provider[] = [
 const exportados = [ConferirMaquina, ConsultarStatus, SolicitarEnvio, ConfirmarEnvio, SolicitarRestauracao, MontarPainel, ListarEventos, BaixarPeloSuporte, MaquinaNaoRevogadaGuard]
 
 @Module({
+  // O LicencaModule entrega o LEITURA_DA_LICENCA pedido acima.
+  imports: [LicencaModule],
   controllers: [ErpBackupsController, BackupsController],
   providers: [...portas, ...casosDeUso, ...tarefas, MaquinaNaoRevogadaGuard],
   exports: exportados,
