@@ -15,6 +15,8 @@ import { SEGREDO_DO_ADMIN, configuracaoDeTeste, tokenDoAdmin, tokenDoErp } from 
 import {
   ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, BackupModule, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA, RELOGIO,
 } from '../backup.module'
+// O token da leitura da licença (fase 2), pela porta da frente do módulo licenca.
+import { LEITURA_DA_LICENCA } from '../../licenca'
 import { BackupRepositorioEmMemoria } from './em-memoria/backup-repositorio-em-memoria'
 import { ArmazenamentoEmMemoria, AuditoriaEmMemoria, LicencasEmMemoria, RelogioParado } from './em-memoria/outras-portas-em-memoria'
 import { umaLicenca, umaLicencaNoPainel, umRegistro } from './em-memoria/fabricas'
@@ -60,6 +62,9 @@ beforeAll(async () => {
     // Troca as portas de verdade (SQL e R2) pelas em memória.
     .overrideProvider(BACKUP_REPOSITORIO).useValue(repassar(() => repositorio))
     .overrideProvider(LICENCAS_DO_BACKUP).useValue(repassar(() => licencas))
+    // A leitura do módulo licenca (que o backup agora importa) também vai para as licenças em memória:
+    // sem isto o Nest pediria o banco de verdade, que este teste não sobe.
+    .overrideProvider(LEITURA_DA_LICENCA).useValue(repassar(() => licencas))
     .overrideProvider(ARMAZENAMENTO_NA_NUVEM).useValue(repassar(() => armazenamento))
     .overrideProvider(REGISTRO_DE_AUDITORIA).useValue(repassar(() => auditoria))
     .overrideProvider(RELOGIO).useValue(relogio)
