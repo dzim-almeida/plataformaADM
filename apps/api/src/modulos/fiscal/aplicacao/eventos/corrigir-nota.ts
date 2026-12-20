@@ -111,8 +111,8 @@ export class CorrigirNota {
       case 'RECUSADO_PELA_SEFAZ':
         // 784 (cupom) vira 409 pela tabela REJEICOES_DE_EVENTO; os outros, 422 CARTA_RECUSADA_PELA_SEFAZ.
         return traduzirRecusaDoEvento('CARTA_DE_CORRECAO', {
-          codigoSefaz: typeof erro.extras.codigoSefaz === 'string' ? erro.extras.codigoSefaz : null,
-          motivo: typeof erro.extras.motivo === 'string' ? erro.extras.motivo : null,
+          codigoSefaz: erro.extras.codigoSefaz ?? null, // o tipo já garante texto ou null; "?? null" cobre o campo ausente
+          motivo: erro.extras.motivo ?? null, //           idem para o motivo da Sefaz
         })
       case 'RECUSADO_ANTES_DA_SEFAZ':
         if (erro.extras.motivoLocal === 'NOTA_NAO_AUTORIZADA') return notaNaoAutorizada(ref, cnpj)

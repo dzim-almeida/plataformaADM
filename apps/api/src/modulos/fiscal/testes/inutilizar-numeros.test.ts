@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { InutilizarNumeros, type EntradaDaInutilizacao } from '../aplicacao/inutilizacao/inutilizar-numeros'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
-import { ErroDoProvedor, type DesfechoDoErro } from '../aplicacao/portas/erro-do-provedor'
+import { ErroDoProvedor, type DesfechoDoErro, type ExtrasDoErro } from '../aplicacao/portas/erro-do-provedor' // ExtrasDoErro: os extras com tipo (fase 5)
 import { ContadoresEmMemoria } from './em-memoria/contadores-em-memoria'
 import { EmissorEmMemoria } from './em-memoria/emissor-em-memoria'
 import { opcoesDeTeste, RelogioParado } from './em-memoria/portas-em-memoria'
@@ -35,7 +35,7 @@ const pedido = (mudar: Partial<EntradaDaInutilizacao> = {}): EntradaDaInutilizac
 })
 const inutilizar = (mudar: Partial<EntradaDaInutilizacao> = {}, opcoes = opcoesDeTeste({ anexarRegistro: true })) =>
   new InutilizarNumeros(emissor, notas, faixas, relogio, diario, opcoes).executar({ ...contexto, pedido: pedido(mudar) })
-const erro = (desfecho: DesfechoDoErro, status: number | null, extras: Record<string, unknown> = {}) =>
+const erro = (desfecho: DesfechoDoErro, status: number | null, extras: ExtrasDoErro = {}) =>
   new ErroDoProvedor(desfecho, 'texto da NotaBig', status, [], extras)
 
 describe('InutilizarNumeros', () => {

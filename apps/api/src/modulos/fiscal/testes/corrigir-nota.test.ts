@@ -5,7 +5,7 @@ import { CorrigirNota } from '../aplicacao/eventos/corrigir-nota'
 import { hashDoTexto } from '../aplicacao/eventos/hash-do-texto'
 import { ResultadoDoEvento } from '../aplicacao/eventos/resultado-do-evento'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
-import { ErroDoProvedor, type DesfechoDoErro } from '../aplicacao/portas/erro-do-provedor'
+import { ErroDoProvedor, type DesfechoDoErro, type ExtrasDoErro, type MotivoLocal } from '../aplicacao/portas/erro-do-provedor' // ExtrasDoErro: os extras com tipo (fase 5)
 import { EmissorEmMemoria, umaNota, umEvento } from './em-memoria/emissor-em-memoria'
 import { opcoesDeTeste } from './em-memoria/portas-em-memoria'
 import { RegistroDeEventosEmMemoria, umRegistroDeEvento } from './em-memoria/registro-de-eventos-em-memoria'
@@ -32,7 +32,7 @@ const corrigir = (correcao = TEXTO, opcoes = opcoesDeTeste({ anexarRegistro: tru
   new CorrigirNota(emissor, notas, eventos, new ConfirmarNota(notas, diario), new ResultadoDoEvento(eventos, diario), opcoes)
     .executar({ ...contexto, cnpj: CNPJ, ref: 'teste-0001', correcao })
 
-const erro = (desfecho: DesfechoDoErro, status: number | null, extras: Record<string, unknown> = {}) =>
+const erro = (desfecho: DesfechoDoErro, status: number | null, extras: ExtrasDoErro = {}) =>
   new ErroDoProvedor(desfecho, 'texto da NotaBig', status, [], extras)
 // Uma carta já registrada (fictícia) com a ordem e a sequência dadas.
 const cartaRegistrada = (ordem: number, sequencia: number | null = ordem) =>
@@ -135,7 +135,8 @@ describe('CorrigirNota', () => {
   })
 
   it('422 sem camada: não autorizada, certificado, cupom e texto desconhecido', async () => {
-    const casos: [string | undefined, string][] = [
+    // O 1º item é um MotivoLocal (ou undefined = texto desconhecido): um motivo escrito errado não compila.
+    const casos: [MotivoLocal | undefined, string][] = [
       ['NOTA_NAO_AUTORIZADA', 'NOTA_NAO_AUTORIZADA'], ['EMITENTE_SEM_CERTIFICADO', 'EMITENTE_SEM_CERTIFICADO'],
       ['CARTA_NAO_PERMITIDA_NO_CUPOM', 'CARTA_NAO_PERMITIDA_NO_CUPOM'], [undefined, 'EVENTO_RECUSADO_PELA_NOTABIG'],
     ]

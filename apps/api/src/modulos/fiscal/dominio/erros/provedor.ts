@@ -16,7 +16,8 @@ import { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
 export interface RecusaDoProvedor {
   readonly message: string //                                                   o texto do provedor, sem alterar
   readonly camposRecusados: readonly { campo: string; mensagem: string }[] //  os campos que ele apontou
-  readonly extras: Readonly<Record<string, unknown>> //                         dados a mais (ex.: a "camada" da recusa)
+  // Dos extras, o domínio só lê a "camada" (o tipo completo, ExtrasDoErro, mora na aplicação e cabe aqui).
+  readonly extras: { readonly camada?: string | null } //                        a camada da recusa ('conta', 'regras', 'sefaz' ou null)
 }
 
 // 503: a NotaBig respondeu algo que esta rota não espera (formato estranho, ou um desfecho

@@ -47,7 +47,7 @@ export class ConfirmarNota {
     switch (erro.desfecho) {
       case 'RECUSADO_PELA_SEFAZ': {
         // A Sefaz rejeitou ou denegou: a nota veio junto (a infra a traduziu e guardou nos extras).
-        const nota = erro.extras.nota as NotaDoProvedor | undefined
+        const nota = erro.extras.nota // já tipada em ExtrasDoErro (NotaDoProvedor ou undefined)
         if (nota) return this.aplicar(registro, nota, idDaRequisicao)
         return this.anotarChamada(registro, idDaRequisicao)
       }

@@ -114,7 +114,7 @@ export class InutilizarNumeros {
     const recusar = async (motivo: string, extras: MudancasDaInutilizacao = {}) => { await this.mudar(registro, 'RECUSADA', id, { motivo, ...extras, idDaRequisicao: id }) }
     switch (erro.desfecho) {
       case 'RECUSADO_PELA_SEFAZ': {
-        const sefaz = { codigoSefaz: texto(erro.extras.codigoSefaz), motivo: texto(erro.extras.motivo) }
+        const sefaz = { codigoSefaz: erro.extras.codigoSefaz ?? null, motivo: erro.extras.motivo ?? null } // texto ou null (o tipo já garante)
         const traduzido = traduzirRecusaDaInutilizacao(sefaz)
         if (traduzido === 'JA_INUTILIZADA') {
           // A faixa está inutilizada de fato (premissa DV-53): INUTILIZADA sem protocolo; resposta montada do pedido.
@@ -131,7 +131,7 @@ export class InutilizarNumeros {
         return { erro: traduzido }
       }
       case 'RECUSADO_ANTES_DA_SEFAZ': {
-        const numerosUsados = Array.isArray(erro.extras.numerosUsados) ? (erro.extras.numerosUsados as number[]) : []
+        const numerosUsados = erro.extras.numerosUsados ?? [] // a lista já vem tipada (number[]); ausente = lista vazia
         if (numerosUsados.length > 0) {
           await recusar('FAIXA_COM_NOTA_EMITIDA')
           return { erro: faixaComNotaEmitida(numerosUsados) }
@@ -181,6 +181,3 @@ export class InutilizarNumeros {
     return this.inutilizacoes.atualizar(registro.id, { ...campos, situacao: para })
   }
 }
-
-// Um texto ou null (nunca outro tipo).
-const texto = (valor: unknown): string | null => (typeof valor === 'string' ? valor : null)

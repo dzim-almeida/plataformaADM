@@ -41,8 +41,8 @@ export class ResultadoDoEvento {
     switch (erro.desfecho) {
       case 'RECUSADO_PELA_SEFAZ': {
         // A Sefaz recusou o evento: guarda o código e o motivo dela (ou o nosso código, no HTTP 501).
-        const codigoSefaz = typeof erro.extras.codigoSefaz === 'string' ? erro.extras.codigoSefaz : null
-        const motivo = typeof erro.extras.motivo === 'string' ? erro.extras.motivo : traduzido.codigo
+        const codigoSefaz = erro.extras.codigoSefaz ?? null //    texto da Sefaz ou null (o tipo ExtrasDoErro já garante)
+        const motivo = erro.extras.motivo ?? traduzido.codigo // sem motivo da Sefaz, fica o nosso código
         await this.mudarSituacao(evento, 'RECUSADO', idDaRequisicao, { codigoSefaz, motivo, protocolo: null })
         return
       }

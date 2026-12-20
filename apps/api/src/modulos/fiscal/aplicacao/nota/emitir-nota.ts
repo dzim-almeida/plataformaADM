@@ -119,7 +119,7 @@ export class EmitirNota {
       const traduzido = this.traduzir(erro, ref, cnpj)
       // FIS-07 §6.1.6: 539/206 num número que a PLATAFORMA alocou = o contador está atrás da realidade
       // (o número foi usado fora daqui). O contador NÃO avança sozinho (D-5): só avisa.
-      const rejeitada = erro.extras.nota as NotaDoProvedor | undefined
+      const rejeitada = erro.extras.nota // a nota rejeitada (NotaDoProvedor), quando a Sefaz recusou; senão undefined
       if (pedido.numero === undefined && rejeitada?.situacao === 'REJEITADA' && CODIGOS_QUE_QUEIMAM_O_NUMERO.includes((rejeitada.codigoSefaz ?? '').trim()))
         this.diario.aviso('fiscal: contador da série atrás da Sefaz: confira a semente com GET/PUT /v2/fiscal/numeracao', {
           cnpj: mascararCnpj(cnpj), serie: pedido.serie, numero: registro.numero, codigoSefaz: rejeitada.codigoSefaz,
@@ -142,7 +142,7 @@ export class EmitirNota {
   private traduzir(erro: ErroDoProvedor, ref: string, cnpj: string): ErroDeNegocio {
     switch (erro.desfecho) {
       case 'RECUSADO_PELA_SEFAZ': {
-        const nota = erro.extras.nota as NotaDoProvedor | undefined
+        const nota = erro.extras.nota // a nota que veio na recusa da Sefaz (já tipada em ExtrasDoErro)
         // REJEITADA: o código da Sefaz decide entre a rejeição comum (422) e o número queimado (409, dominio/erros.ts).
         // O registro NÃO muda por causa disto: ele vira REJEITADA no ConfirmarNota, como sempre.
         if (nota?.situacao === 'REJEITADA') return traduzirRejeicaoDaSefaz(nota)

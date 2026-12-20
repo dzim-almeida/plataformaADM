@@ -98,8 +98,8 @@ export class CancelarNota {
         // HTTP 501 da NotaBig (sem código nem motivo da Sefaz) → mensagem curta; senão, pela tabela.
         if (erro.extras.prazoEncerrado === true) return prazoDeCancelamentoEncerrado(null)
         return traduzirRecusaDoEvento('CANCELAMENTO', {
-          codigoSefaz: typeof erro.extras.codigoSefaz === 'string' ? erro.extras.codigoSefaz : null,
-          motivo: typeof erro.extras.motivo === 'string' ? erro.extras.motivo : null,
+          codigoSefaz: erro.extras.codigoSefaz ?? null, // o tipo já garante texto ou null; "?? null" cobre o campo ausente
+          motivo: erro.extras.motivo ?? null, //           idem para o motivo da Sefaz
         })
       case 'RECUSADO_ANTES_DA_SEFAZ':
         // Os 422 "sem camada" reconhecidos pelo texto (premissa D-9). Os motivos de carta não valem aqui.
