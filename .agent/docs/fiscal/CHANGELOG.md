@@ -2,6 +2,25 @@
 
 > Acumulado, mais recente no topo. Uma entrada por spec concluída (ou por mudança de comportamento na trilha leve). Skill `doc` §7.2.
 
+## 2026-12-20 — Fase 4 da refatoração: estrutura do módulo reorganizada (sem mudança de comportamento)
+
+**Módulos afetados:** fiscal (só ele; os testes de `apps/api/testes/` mudaram só a linha de import dos tokens)
+**Onde:** apps/api/src/modulos/fiscal
+**Estado:** pronta. Nenhuma rota, resposta, código de erro, mensagem ou `openapi.json` mudou.
+
+### Alterado
+- `dominio/erros.ts` (513 linhas) → `dominio/erros/`, um arquivo por assunto, com `index.ts` que reexporta tudo.
+- `ErroDoProvedor`, `DesfechoDoErro` e `CampoRecusado` → `aplicacao/portas/erro-do-provedor.ts`; `traduzirErroDoProvedor` e `ComoTraduzir` → `aplicacao/erros-do-provedor.ts`. As funções de recusa do domínio recebem o tipo estrutural `RecusaDoProvedor` (o domínio não importa mais nada da infra).
+- `Contexto` → `aplicacao/contexto.ts`.
+- `http/esquemas.ts` (386 linhas) → `http/esquemas/`, um arquivo por recurso. O CNPJ do pedido de nota usa `PADRAO_DO_CNPJ` de `dominio/cnpj.ts` (mesma expressão e mensagens).
+- `infra/notabig/cliente-http.ts` (312 linhas) → `infra/notabig/cliente-http/`; a parte repetida entre `enviar()` e `baixar()` (configuração, cabeçalhos, URL, tempo máximo, regra do 5xx, linha de INCERTO) mora num lugar só.
+- Tokens das portas (inclusive o `DIARIO`) → `tokens.ts`.
+- `aplicacao/` agrupada por assunto: `nota/`, `eventos/`, `inutilizacao/`, `numeracao/`, `certificado/`, `arquivos/`, `token/`, `tarefas/` e `erp/`.
+- Nenhum arquivo de produção do fiscal passa de 300 linhas (o maior, `mapper-resposta.ts`, tem 234).
+
+### Verificação (2026-12-20)
+- `npm run test:api` com PostgreSQL local descartável: **113 arquivos, 1212 testes verdes** (os mesmos da linha de base); `typecheck`, `fronteiras` e `openapi:conferir` limpos em cada commit.
+
 ## 2026-12-15 — FIS-11 Produção: emitir NF-e de verdade pela NotaBig e portões da virada revistos
 
 **Módulos afetados:** fiscal; `plataforma/config` (validação e uma trava de boot)

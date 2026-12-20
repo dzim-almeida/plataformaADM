@@ -32,14 +32,17 @@ As rotas `/v2/fiscal/*` são **só do admin** (`@RotaDoAdmin()`: 401 sem token, 
 
 ## Arquivos principais
 
-- `infra/notabig/cliente-http.ts` — o único lugar que fala HTTP com a NotaBig (`enviar` para JSON, `baixar` para bytes; `statusDevolvidos`; sem retentativa; log sem segredo)
+- `infra/notabig/cliente-http/` — o único lugar que fala HTTP com a NotaBig (`cliente.ts`: `enviar` para JSON, `baixar` para bytes; `montar-pedido.ts`: cabeçalhos, URL, tempo máximo e a regra do 5xx com `statusDevolvidos`; `ler-resposta.ts`; `linha-de-log.ts`: log sem segredo; sem retentativa)
 - `infra/notabig/mapper-erros.ts` e `mapper-resposta.ts` — os únicos que conhecem os nomes da NotaBig
 - `dominio/nota.ts`, `evento.ts`, `inutilizacao.ts`, `numeracao.ts`, `arquivo.ts` — regras puras (situações sem regressão, alocação do número, buracos, nome de arquivo seguro)
-- `dominio/erros.ts` — todos os códigos e as tabelas de rejeição da Sefaz (`REJEICOES_COM_NUMERO_QUEIMADO`, `REJEICOES_DE_EVENTO`, `REJEICOES_DA_INUTILIZACAO`)
-- `aplicacao/emitir-nota.ts`, `confirmar-nota.ts` — "registrar antes, confirmar depois" (E2) com gravação condicional (D-12 da 07)
-- `aplicacao/cancelar-nota.ts`, `corrigir-nota.ts`, `inutilizar-numeros.ts`, `baixar-arquivo.ts`, `numeracao/*`, `tarefas/reconciliar-notas-pendentes.ts`
+- `dominio/erros/` — todos os códigos, um arquivo por assunto (`nota`, `eventos`, `inutilizacao`, `numeracao`, `certificado`, `arquivos`, `erp`, `provedor`), e as tabelas de rejeição da Sefaz (`REJEICOES_COM_NUMERO_QUEIMADO`, `REJEICOES_DE_EVENTO`, `REJEICOES_DA_INUTILIZACAO`)
+- `aplicacao/portas/erro-do-provedor.ts` (`ErroDoProvedor`, o que a infra lança) e `aplicacao/erros-do-provedor.ts` (`traduzirErroDoProvedor`)
+- `tokens.ts` — os tokens (Symbol) de todas as portas; os testes trocam as implementações por eles
+- `aplicacao/nota/emitir-nota.ts`, `confirmar-nota.ts` — "registrar antes, confirmar depois" (E2) com gravação condicional (D-12 da 07)
+- `aplicacao/eventos/*`, `inutilizacao/*`, `arquivos/*`, `numeracao/*`, `certificado/*`, `token/*`, `tarefas/*`; `aplicacao/erp/*` reúne o que só existe para o ERP (rotas `/v2/erp/fiscal` e a ponte das rotas antigas)
 - `infra/legado/licencas-do-fiscal-sql.ts` — **o único** arquivo que lê as tabelas da licença e a ficha fiscal (só `SELECT`; vira `licenca.obterDireitos` na fase 5)
-- `http/erp-fiscal.guard.ts`, `http/emitente-do-erp.ts`, `aplicacao/resolver-emitente.ts` — quem é o emitente da chamada do ERP
+- `http/erp-fiscal.guard.ts`, `http/emitente-do-erp.ts`, `aplicacao/erp/resolver-emitente.ts` — quem é o emitente da chamada do ERP
+- `http/esquemas/` — os schemas Zod, um arquivo por recurso (o `index.ts` lista os nomes que os controllers usam)
 - `infra/prisma/*` — os repositórios (alocação com `SELECT ... FOR UPDATE` em `registro-de-notas-prisma.ts`)
 - `infra/tarefas-agendadas.ts` — liga/remove a agenda da reconciliação no boot
 
