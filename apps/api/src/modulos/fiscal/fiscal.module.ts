@@ -16,6 +16,8 @@ import { DiarioPino } from '../../plataforma/logs/diario-pino' // o diário comu
 import { LOGGER } from '../../plataforma/logs/logger'
 import { casoDeUso } from '../../plataforma/montagem/caso-de-uso' // o atalho comum para registrar um caso de uso (ADR-007)
 import { RelogioDoSistema } from '../../plataforma/tempo/relogio-do-sistema' // o relógio de verdade, único para todos os módulos (ADR-007)
+// O módulo licenca (só pela porta da frente): de lá vem a leitura "hwid revogado" que o fiscal usa.
+import { LEITURA_DA_LICENCA, LicencaModule, type LeituraDaLicenca } from '../licenca'
 import { AssinarUrlDeArquivo } from './aplicacao/arquivos/assinar-url-de-arquivo'
 import { AtivarEmissaoDoErp } from './aplicacao/erp/ativar-emissao-do-erp'
 import { BaixarArquivo } from './aplicacao/arquivos/baixar-arquivo'
@@ -110,8 +112,13 @@ const portas: Provider[] = [
   { provide: REGISTRO_DE_INUTILIZACOES, useClass: RegistroDeInutilizacoesPrisma },
   // O contador de números de cada série, em fiscal.numeracao (FIS-07 parte a).
   { provide: NUMERACAO, useClass: NumeracaoPrisma },
-  // A licença e a ficha fiscal, lidas (só leitura) das tabelas do legado (FIS-09). Na fase 5 vira licenca.obterDireitos.
-  { provide: LICENCAS_DO_FISCAL, useFactory: (banco: BancoDeDados) => new LicencasDoFiscalSql(banco), inject: [BancoDeDados] },
+  // A licença e a ficha fiscal, lidas (só leitura) das tabelas do legado (FIS-09).
+  // O SQL que ainda é do fiscal + a leitura "hwid revogado", que já é do módulo licenca (fase 5 da refatoração).
+  {
+    provide: LICENCAS_DO_FISCAL, //                                                                        a porta que os casos de uso pedem
+    useFactory: (banco: BancoDeDados, leitura: LeituraDaLicenca) => new LicencasDoFiscalSql(banco, leitura), // cria o adaptador com as duas peças
+    inject: [BancoDeDados, LEITURA_DA_LICENCA], //                                                           o banco e a leitura do módulo licenca
+  },
   // FIS-13: as respostas por chave de idempotência e as assinaturas das notas, nas tabelas novas do schema "fiscal".
   { provide: IDEMPOTENCIA_DO_ERP, useClass: IdempotenciaDoErpPrisma },
   { provide: ASSINATURAS_DAS_NOTAS, useClass: AssinaturasDasNotasPrisma },
@@ -162,6 +169,8 @@ const casosDeUso: Provider[] = [
 ]
 
 @Module({
+  // O LicencaModule entrega o LEITURA_DA_LICENCA pedido acima.
+  imports: [LicencaModule],
   controllers: [
     EuController, CertificadosController, NfeController, ArquivosController, EventosController, InutilizacaoController, NumeracaoController,
     // As rotas do ERP (FIS-09): /v2/erp/fiscal/*.

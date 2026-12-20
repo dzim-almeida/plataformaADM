@@ -17,6 +17,8 @@ import { conferirRotasNoBoot } from '../../../../plataforma/seguranca/conferir-r
 import { SegurancaModule } from '../../../../plataforma/seguranca/seguranca.module'
 import { configuracaoDeTeste, tokenDoAdmin } from '../../../../plataforma/seguranca/testes/apoio'
 import { FiscalModule } from '../../fiscal.module'
+// O token da leitura do módulo licenca (pela porta da frente): sem banco, ele também é trocado.
+import { LEITURA_DA_LICENCA } from '../../../licenca'
 // Os tokens (nomes únicos) das portas do fiscal, para trocar as implementações nos testes.
 import {
   ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS,
@@ -50,6 +52,9 @@ function trocasPadrao(): Troca[] {
     [NUMERACAO, new NumeracaoEmMemoria(notas, faixas)],
     // FIS-09: a leitura da licença (SQL do legado) também fica em memória; os testes das rotas do ERP trocam por uma com licenças.
     [LICENCAS_DO_FISCAL, new LicencasDoFiscalEmMemoria()],
+    // Fase 5 da refatoração: o FiscalModule importa o LicencaModule, cuja leitura usa o banco. Como a porta
+    // LICENCAS_DO_FISCAL já está em memória (acima), ninguém chama esta leitura: um objeto vazio basta.
+    [LEITURA_DA_LICENCA, {}],
     // FIS-13: idempotência, assinaturas e ficha da ponte das rotas antigas também ficam em memória (sem PostgreSQL).
     [IDEMPOTENCIA_DO_ERP, new IdempotenciaEmMemoria()],
     [ASSINATURAS_DAS_NOTAS, new AssinaturasEmMemoria()],
