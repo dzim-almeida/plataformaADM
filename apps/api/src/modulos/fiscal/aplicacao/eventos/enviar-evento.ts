@@ -44,14 +44,14 @@ export type RegrasDoEvento = {
 }
 
 // Os motivos do 422 "sem camada" que valem para TODOS os eventos, nesta ordem (a mesma de antes).
-// Recebem a ref e o CNPJ porque a mensagem da nota não autorizada cita os dois.
-const MOTIVOS_COMUNS: Partial<Record<MotivoLocal, (ref: string, cnpj: string) => ErroDeNegocio>> = {
-  NOTA_NAO_AUTORIZADA: (ref, cnpj) => notaNaoAutorizada(ref, cnpj), // a nota ainda não foi autorizada → 409
+// Não recebem nada: desde a decisão E-1 nenhuma dessas mensagens cita a ref ou o CNPJ.
+const MOTIVOS_COMUNS: Partial<Record<MotivoLocal, () => ErroDeNegocio>> = {
+  NOTA_NAO_AUTORIZADA: () => notaNaoAutorizada(), //                   a nota ainda não foi autorizada → 409
   EMITENTE_SEM_CERTIFICADO: () => emitenteSemCertificado(), //         a empresa não tem certificado na NotaBig → 409
 }
 
 // A tabela §4.3 da FIS-05: do erro da NotaBig para o nosso código, com o que é próprio de cada evento.
-export function traduzirErroDoEvento(erro: ErroDoProvedor, ref: string, cnpj: string, regras: RegrasDoEvento): ErroDeNegocio {
+export function traduzirErroDoEvento(erro: ErroDoProvedor, regras: RegrasDoEvento): ErroDeNegocio {
   switch (erro.desfecho) {
     case 'RECUSADO_PELA_SEFAZ':
       // Primeiro o caso especial do evento (se houver); "??" segue para a tabela comum quando ele devolve null.
@@ -63,7 +63,7 @@ export function traduzirErroDoEvento(erro: ErroDoProvedor, ref: string, cnpj: st
       // Os 422 "sem camada" reconhecidos pelo texto (premissa D-9): primeiro os comuns, depois os do evento.
       const motivo = erro.extras.motivoLocal // um MotivoLocal ou undefined (texto não reconhecido)
       const comum = motivo ? MOTIVOS_COMUNS[motivo] : undefined // a função do motivo comum, se for um deles
-      if (comum) return comum(ref, cnpj) // ex.: NOTA_NAO_AUTORIZADA
+      if (comum) return comum() // ex.: NOTA_NAO_AUTORIZADA
       const proprio = motivo ? regras.motivosProprios?.[motivo] : undefined // a função do motivo próprio deste evento
       if (proprio) return proprio() // ex.: LIMITE_DE_CARTAS_ATINGIDO, só na carta
       return eventoRecusadoPelaNotabig(erro) // texto desconhecido (ou motivo que não vale aqui): recusa genérica com o texto da NotaBig
@@ -115,7 +115,7 @@ export async function enviarEvento<R extends { nota: NotaDoProvedor }>(pecas: Pe
     resposta = await envio.chamar() // a chamada à NotaBig, sem retentativa
   } catch (erro) {
     if (!(erro instanceof ErroDoProvedor)) throw erro // bug ou falha do banco: sobe como está (500)
-    const traduzido = traduzirErroDoEvento(erro, ref, cnpj, envio.regras) // o nosso erro, pela tabela §4.3
+    const traduzido = traduzirErroDoEvento(erro, envio.regras) // o nosso erro, pela tabela §4.3
     await pecas.resultado.erro(evento, erro, traduzido, idDaRequisicao) // grava no registro do EVENTO; a nota NÃO muda (D-5)
     throw traduzido // quem chamou recebe o nosso erro (o controller o transforma na resposta HTTP)
   }

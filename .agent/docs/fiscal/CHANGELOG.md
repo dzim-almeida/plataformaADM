@@ -2,6 +2,21 @@
 
 > Acumulado, mais recente no topo. Uma entrada por spec concluída (ou por mudança de comportamento na trilha leve). Skill `doc` §7.2.
 
+## 2026-12-20 — Fase 6 da refatoração (E-1): duas mensagens de erro sem a rota da API
+
+**Módulos afetados:** fiscal (só o texto de duas mensagens); `legado-erp` sem mudança
+**Onde:** apps/api/src/modulos/fiscal/dominio/erros/
+**Estado:** pronta. Código, tipo e status dos dois erros iguais; rotas, respostas do ERP e `openapi.json` sem mudança.
+
+### Alterado
+- `NOTA_NAO_AUTORIZADA` (409): "Só dá para cancelar ou corrigir uma nota autorizada. ~~Consulte a situação em GET /v2/fiscal/nfe/`<ref>`?cnpj=`<cnpj>`.~~"
+- `NOTA_SEM_ARQUIVO_AUTORIZADO` (409): "Esta nota ainda não tem XML autorizado (ela está processando, foi rejeitada ou denegada). ~~Consulte a situação em GET /v2/fiscal/nfe/`<ref>`?cnpj=`<cnpj>`.~~"
+- `consultaDaNota` saiu de `dominio/erros/comum.ts`; `notaNaoAutorizada()`, `notaSemArquivoAutorizado()` e `traduzirErroDoEvento()` não recebem mais `ref` e `cnpj`.
+- O ERP antigo não via esses textos (a tradução do `legado-erp` usa "Nota fiscal nao autorizada" e "Arquivo não encontrado.").
+
+### Pendente
+- Duas mensagens ainda citam rota, sem decisão do dono: `dominio/erros/nota.ts` ("POST /v2/fiscal/certificados") e `dominio/erros/numeracao.ts` ("PUT /v2/fiscal/numeracao/…").
+
 ## 2026-12-20 — Fase 5 da refatoração: peças comuns, licença pelo index.ts, extras com tipo e fluxo comum dos eventos (sem mudança de comportamento)
 
 **Módulos afetados:** fiscal (os testes de montagem do módulo passaram a trocar também o `LEITURA_DA_LICENCA`); usa `plataforma/` e o `index.ts` da `licenca` sem mudá-los

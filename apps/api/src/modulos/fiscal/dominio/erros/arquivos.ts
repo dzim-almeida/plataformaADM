@@ -4,14 +4,13 @@
 
 // ErroDeNegocio: o erro com código que a plataforma transforma em resposta HTTP.
 import { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
-// consultaDaNota: monta o "GET /v2/fiscal/nfe/..." que a mensagem indica para consultar a nota.
-import { consultaDaNota } from './comum'
 
 // 409: a NotaBig não tem o XML autorizado desta nota (ela está processando, foi rejeitada ou denegada).
-export function notaSemArquivoAutorizado(ref: string, cnpj: string): ErroDeNegocio {
+// A mensagem não cita rota da API (decisão E-1 do dono, 20/12/2026): quem chama pode não ser o painel.
+export function notaSemArquivoAutorizado(): ErroDeNegocio {
+  // Mesmo código, mesmo tipo (409 CONFLITO); só o texto ficou sem o trecho "Consulte a situação em GET ...".
   return new ErroDeNegocio('NOTA_SEM_ARQUIVO_AUTORIZADO',
-    'Esta nota ainda não tem XML autorizado (ela está processando, foi rejeitada ou denegada). '
-    + `Consulte a situação em ${consultaDaNota(ref, cnpj)}.`, 'CONFLITO')
+    'Esta nota ainda não tem XML autorizado (ela está processando, foi rejeitada ou denegada).', 'CONFLITO')
 }
 
 // 409: o evento existe, mas a Sefaz não devolveu o comprovante dele (sem comprovante, não há arquivo).

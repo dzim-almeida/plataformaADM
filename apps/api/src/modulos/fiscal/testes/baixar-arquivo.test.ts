@@ -50,12 +50,12 @@ describe('BaixarArquivo', () => {
     }
   })
 
-  it('1. 409 muda com o arquivo: NOTA_SEM_ARQUIVO_AUTORIZADO (com a orientação) ou EVENTO_SEM_COMPROVANTE; detalhes null', async () => {
+  it('1. 409 muda com o arquivo: NOTA_SEM_ARQUIVO_AUTORIZADO (sem citar rota, decisão E-1) ou EVENTO_SEM_COMPROVANTE; detalhes null', async () => {
     arquivos.erro = erro('EM_ANDAMENTO', 409)
     for (const qual of DA_NOTA) {
       const e = await falha(qual)
       expect(e).toMatchObject({ codigo: 'NOTA_SEM_ARQUIVO_AUTORIZADO', tipo: 'CONFLITO', detalhes: null })
-      expect(e.message).toContain(`GET /v2/fiscal/nfe/teste-0001?cnpj=${CNPJ}`)
+      expect(e.message).not.toContain('/v2/') // a mensagem não cita mais nenhuma rota da API (decisão E-1)
     }
     for (const qual of DE_EVENTO) expect(await falha(qual), qual.tipo).toMatchObject({ codigo: 'EVENTO_SEM_COMPROVANTE', tipo: 'CONFLITO' })
   })

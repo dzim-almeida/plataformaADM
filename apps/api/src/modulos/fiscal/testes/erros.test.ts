@@ -156,8 +156,8 @@ describe('traduzirRecusaDoEvento (tabela REJEICOES_DE_EVENTO)', () => {
   it('HTTP 501 (sem código da Sefaz) → mensagem curta; demais mensagens exatas da §4.3', () => {
     expect(prazoDeCancelamentoEncerrado(null).message).toBe('A Sefaz recusou o cancelamento: o prazo para cancelar esta nota acabou. A nota continua autorizada.')
     expect(resumo(limiteDeCartasAtingido())).toEqual({ codigo: 'LIMITE_DE_CARTAS_ATINGIDO', tipo: 'CONFLITO', detalhes: null, mensagem: 'Esta nota já tem 20 cartas de correção, o limite da Sefaz.' })
-    expect(notaNaoAutorizada('andre/1', '11222333000181').message).toBe(
-      'Só dá para cancelar ou corrigir uma nota autorizada. Consulte a situação em GET /v2/fiscal/nfe/andre%2F1?cnpj=11222333000181.')
+    // Decisão E-1 (20/12/2026): a mensagem não cita mais a rota GET /v2/fiscal/nfe/... .
+    expect(notaNaoAutorizada().message).toBe('Só dá para cancelar ou corrigir uma nota autorizada.')
     expect(cartaAnteriorSemResposta()).toMatchObject({ codigo: 'CARTA_ANTERIOR_SEM_RESPOSTA', tipo: 'CONFLITO' })
     expect(eventoEmProcessamento()).toMatchObject({ codigo: 'EVENTO_EM_PROCESSAMENTO', tipo: 'CONFLITO' })
     const recusa = eventoRecusadoPelaNotabig(new ErroDoProvedor('RECUSADO_ANTES_DA_SEFAZ', 'texto da NotaBig', 422, [{ campo: 'correcao', mensagem: 'curta' }]))
@@ -168,9 +168,10 @@ describe('traduzirRecusaDoEvento (tabela REJEICOES_DE_EVENTO)', () => {
 // ── Arquivos da nota (fiscal FIS-06 §4.3) ──
 describe('erros dos arquivos', () => {
   it('códigos, tipos e mensagens', () => {
-    expect(resumo(notaSemArquivoAutorizado('andre-0001', '11222333000181'))).toEqual({
+    // Decisão E-1 (20/12/2026): a mensagem não cita mais a rota GET /v2/fiscal/nfe/... .
+    expect(resumo(notaSemArquivoAutorizado())).toEqual({
       codigo: 'NOTA_SEM_ARQUIVO_AUTORIZADO', tipo: 'CONFLITO', detalhes: null,
-      mensagem: 'Esta nota ainda não tem XML autorizado (ela está processando, foi rejeitada ou denegada). Consulte a situação em GET /v2/fiscal/nfe/andre-0001?cnpj=11222333000181.',
+      mensagem: 'Esta nota ainda não tem XML autorizado (ela está processando, foi rejeitada ou denegada).',
     })
     expect(cancelamentoNaoEncontrado()).toMatchObject({ codigo: 'CANCELAMENTO_NAO_ENCONTRADO', tipo: 'NAO_ENCONTRADO' })
     expect(cartaNaoEncontrada(7).message).toBe('Esta nota não existe ou não tem a carta de correção de sequência 7.')
