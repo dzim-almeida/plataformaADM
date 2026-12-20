@@ -9,7 +9,7 @@
 // ============================================================================
 import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common'
 import type { Request } from 'express'
-import { ConferirMaquina } from '../aplicacao/conferir-maquina'
+import { ConferirMaquina } from '../aplicacao/licenca-do-servidor'
 
 @Injectable() // deixa o Nest criar o guard e entregar o caso de uso no construtor
 export class MaquinaNaoRevogadaGuard implements CanActivate {

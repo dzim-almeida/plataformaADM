@@ -14,7 +14,7 @@
 // ============================================================================
 import type { BancoDeDados } from '../../../../plataforma/banco/banco-de-dados'
 import type { LicencaNoPainel, SituacaoDaLicenca } from '../../dominio/tipos'
-import type { LicencasDoBackup } from '../../aplicacao/portas/licencas-do-backup'
+import type { LicencasDoBackup } from '../../aplicacao/portas'
 // A leitura da licença vem do módulo licenca, SEMPRE pelo index.ts dele (o dependency-cruiser confere).
 import type { LeituraDaLicenca } from '../../../licenca'
 

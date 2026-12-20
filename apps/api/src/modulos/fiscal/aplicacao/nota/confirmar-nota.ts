@@ -13,7 +13,7 @@
 // nota que a consulta manual acabou de gravar AUTORIZADA. Se outra gravação
 // chegou antes, relê UMA vez e decide de novo com a situação atual.
 // ============================================================================
-import { mascararCnpj } from '../../dominio/cnpj'
+import { mascararCnpj } from '../../dominio/pedido'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
 import type { ErroDoProvedor } from '../portas/erro-do-provedor'
 import { podeIrPara, type SituacaoDoRegistro } from '../../dominio/nota'

@@ -6,11 +6,10 @@
 // z: a biblioteca Zod, que descreve o formato esperado de cada campo.
 import { z } from 'zod'
 // PADRAO_DO_CNPJ: a regra do CNPJ (14 dígitos), num lugar só, no domínio.
-import { PADRAO_DO_CNPJ } from '../../dominio/cnpj'
+import { PADRAO_DO_CNPJ, TAMANHO_MAXIMO_DA_REF } from '../../dominio/pedido'
 // MENSAGEM_DO_CNPJ: o texto do erro do CNPJ, o mesmo que o caso de uso usa ao conferir de novo.
 import { MENSAGEM_DO_CNPJ } from '../../dominio/erros'
 // TAMANHO_MAXIMO_DA_REF: quantos caracteres a ref pode ter (regra do domínio).
-import { TAMANHO_MAXIMO_DA_REF } from '../../dominio/referencia'
 
 // A mensagem de campo que faltou (ou veio null), igual em todas as rotas.
 export const OBRIGATORIO = 'Campo obrigatório.'

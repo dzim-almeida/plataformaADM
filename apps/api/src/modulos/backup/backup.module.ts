@@ -10,20 +10,19 @@
 import { Module, type Provider } from '@nestjs/common'
 import type { Logger } from 'pino'
 import { BancoDeDados } from '../../plataforma/banco/banco-de-dados'
-import { DiarioPino } from '../../plataforma/logs/diario-pino' // o diário comum (pino), que recebe o nome do módulo (ADR-007)
-import { LOGGER } from '../../plataforma/logs/logger'
+import { DiarioPino, LOGGER } from '../../plataforma/logs/logger' // o logger da API e o diário comum (pino), que recebe o nome do módulo (ADR-007)
 import { casoDeUso } from '../../plataforma/montagem/caso-de-uso' // o atalho comum para registrar um caso de uso (ADR-007)
 import type { Relogio } from '../../plataforma/nucleo/relogio' // a porta comum do relógio (ADR-007)
 import { RelogioDoSistema } from '../../plataforma/tempo/relogio-do-sistema' // o relógio de verdade, único para todos os módulos (ADR-007)
 // O módulo licenca (só pela porta da frente): de lá vem a leitura das licenças que o backup usa.
 import { LEITURA_DA_LICENCA, LicencaModule, type LeituraDaLicenca } from '../licenca'
 import { BaixarPeloSuporte } from './aplicacao/baixar-pelo-suporte'
-import { ConferirMaquina } from './aplicacao/conferir-maquina'
+import { ConferirMaquina } from './aplicacao/licenca-do-servidor'
 import { ConfirmarEnvio } from './aplicacao/confirmar-envio'
 import { ConsultarStatus } from './aplicacao/consultar-status'
 import { ListarEventos } from './aplicacao/listar-eventos'
 import { MontarPainel } from './aplicacao/montar-painel'
-import type { OpcoesDoBackup } from './aplicacao/opcoes-do-backup'
+import type { OpcoesDoBackup } from './aplicacao/portas'
 // As variáveis de ambiente do backup (e só elas), entregues pela plataforma com este token (decisão E-2).
 import { CONFIGURACAO_DO_BACKUP, type ConfiguracaoDoBackup } from './config'
 import { SolicitarEnvio } from './aplicacao/solicitar-envio'

@@ -3,7 +3,7 @@
 // Só LÊ a ficha local: nunca chama a NotaBig. O adaptador monta o texto das pendências.
 // ============================================================================
 import type { OpcoesDoFiscal } from '../opcoes-do-fiscal'
-import type { FichaDaLoja, FichaFiscal } from '../portas/ficha-fiscal'
+import type { FichaDaLoja, FichaFiscal } from '../portas/loja-no-legado'
 
 export type ConfigParaOErpAntigo = {
   ficha: FichaDaLoja | null //         null = a licença não tem ficha fiscal

@@ -18,11 +18,11 @@
 // Os erros de negócio que a carta usa (os comuns aos eventos estão em enviar-evento.ts).
 import { cartaAnteriorSemResposta, cartaNaoPermitidaNoCupom, eventoEmProcessamento, limiteDeCartasAtingido } from '../../dominio/erros'
 import { MAXIMO_DE_CARTAS } from '../../dominio/evento'
-import { MODELO } from '../../dominio/tipo-documento'
+import { MODELO } from '../../dominio/pedido'
 import type { ConfirmarNota } from '../nota/confirmar-nota'
 // A peça comum dos eventos: chamar a NotaBig, traduzir o erro, gravar o resultado e relançar.
 import { enviarEvento, type RegrasDoEvento } from './enviar-evento'
-import { hashDoTexto } from './hash-do-texto'
+import { hashDoTexto } from '../hashes'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../contexto'

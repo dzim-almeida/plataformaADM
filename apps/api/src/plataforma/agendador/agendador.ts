@@ -6,12 +6,15 @@
 // PostgreSQL (schema "pgboss") e garante que cada disparo rode UMA vez, mesmo
 // com dois processos da API no ar.
 // ============================================================================
-import { Inject, Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common'
+import { Global, Inject, Injectable, Module, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common'
 import { PgBoss } from 'pg-boss' // pacote só-ESM; funciona no nosso CommonJS (acordo F10)
 import type { Logger } from 'pino'
 import { CONFIGURACAO, type Configuracao } from '../config/configuracao'
 import { LOGGER } from '../logs/logger'
 
+// ----------------------------------------------------------------------------
+// Parte 1. A porta Agendador e a implementação com pg-boss.
+// ----------------------------------------------------------------------------
 // Uma tarefa agendada: um nome único, quando roda e o que faz.
 export interface TarefaAgendada {
   // Nome com o prefixo do módulo, para dois módulos nunca disputarem a mesma fila (ex.: 'backup.rotina-diaria').
@@ -103,3 +106,14 @@ export class AgendadorPgBoss implements Agendador, OnModuleInit, OnModuleDestroy
     await this.boss.stop({ graceful: true, timeout: 30_000 })
   }
 }
+
+// ----------------------------------------------------------------------------
+// Parte 2. O módulo global que entrega o AGENDADOR (antes em agendador.module.ts).
+// ----------------------------------------------------------------------------
+// Entrega o Agendador (pg-boss) a quem pedir AGENDADOR.
+@Global()
+@Module({
+  providers: [AgendadorPgBoss, { provide: AGENDADOR, useExisting: AgendadorPgBoss }],
+  exports: [AGENDADOR],
+})
+export class AgendadorModule {}

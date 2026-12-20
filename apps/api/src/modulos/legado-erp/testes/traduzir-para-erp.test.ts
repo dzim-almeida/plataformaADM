@@ -1,7 +1,7 @@
 // Testes da tradução das respostas e dos erros para o formato antigo (fiscal FIS-13 §10.B, casos 20 a 22 e 28).
 import { describe, it, expect } from 'vitest'
 import { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
-import { statusPorTipo } from '../../../plataforma/http/status-por-tipo'
+import { statusPorTipo } from '../../../plataforma/http/filtro-de-erros' // a tabela tipo → status mora no arquivo do filtro
 import type { NotaDoErp } from '../../fiscal'
 import {
   erroDocumentoNaoSuportado, erroFranquiaIndisponivel, notaDoCancelamento, paraErroAntigo, paraRespostaDaAtivacao, paraRespostaDaCarta,

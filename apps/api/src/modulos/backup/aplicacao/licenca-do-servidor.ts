@@ -3,12 +3,14 @@
 // (legado com LIC-05: carregarLicenca + exigirServidorAtual + trialJaTemFull).
 // Ficam aqui para a ordem das checagens ser escrita uma vez só.
 // ============================================================================
-import { licencaNaoEncontrada, naoEhOServidor } from '../dominio/erros'
-import { conferirMaquina } from '../dominio/servidor-atual'
+import { conferirMaquina } from '../dominio/direito-ao-backup'
+import { licencaNaoEncontrada, maquinaRevogadaNoToken, naoEhOServidor } from '../dominio/erros'
 import type { SituacaoDaLicenca } from '../dominio/tipos'
-import type { BackupRepositorio } from './portas/backup-repositorio'
-import type { LicencasDoBackup } from './portas/licencas-do-backup'
+import type { BackupRepositorio, LicencasDoBackup } from './portas'
 
+// ----------------------------------------------------------------------------
+// Parte 1. Carregar a licença e exigir que a máquina seja o servidor atual.
+// ----------------------------------------------------------------------------
 // Carrega a licença (404 se não existe) e exige que a máquina seja o servidor atual.
 // Licença antiga sem servidor ganha esta máquina como servidor (ADR-002).
 export async function carregarLicencaDoServidor(
@@ -34,4 +36,23 @@ export async function carregarLicencaDoServidor(
 export async function trialJaTemFull(repositorio: BackupRepositorio, licenca: SituacaoDaLicenca): Promise<boolean> {
   if (!licenca.isTrial) return false
   return Boolean(await repositorio.ultimoFullConfirmadoOuRemovido(licenca.id))
+}
+
+// ----------------------------------------------------------------------------
+// Parte 2. ConferirMaquina: recusar a máquina revogada (antes em conferir-maquina.ts).
+// ----------------------------------------------------------------------------
+// ============================================================================
+// Caso de uso: recusar a máquina revogada (acordo D-07; LIC-05, guard do ERP).
+//
+// Roda ANTES de tudo nas rotas do ERP (pelo guard do módulo, SPEC-03), como o
+// guard do legado: uma máquina trocada recebe 401 mesmo que o corpo esteja errado.
+// ============================================================================
+export class ConferirMaquina {
+  // As portas chegam pelo construtor: o caso de uso não cria nada sozinho.
+  constructor(private readonly licencas: LicencasDoBackup) {}
+
+  async executar(entrada: { licencaId: string; hwid: string | null }): Promise<void> {
+    // Token sem hwid não é revogação: a regra do backup recusa depois (BACKUP_HWID_AUSENTE).
+    if (entrada.hwid && (await this.licencas.hwidRevogado(entrada.licencaId, entrada.hwid))) throw maquinaRevogadaNoToken()
+  }
 }

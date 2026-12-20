@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { ConfirmarNota } from '../aplicacao/nota/confirmar-nota'
 import { CorrigirNota } from '../aplicacao/eventos/corrigir-nota'
-import { hashDoTexto } from '../aplicacao/eventos/hash-do-texto'
+import { hashDoTexto } from '../aplicacao/hashes'
 import { ResultadoDoEvento } from '../aplicacao/eventos/resultado-do-evento'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
 import { ErroDoProvedor, type DesfechoDoErro, type ExtrasDoErro, type MotivoLocal } from '../aplicacao/portas/erro-do-provedor' // ExtrasDoErro: os extras com tipo (fase 5)

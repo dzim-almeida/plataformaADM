@@ -11,8 +11,7 @@
 import { Module, type Provider } from '@nestjs/common'
 import type { Logger } from 'pino'
 import { BancoDeDados } from '../../plataforma/banco/banco-de-dados'
-import { DiarioPino } from '../../plataforma/logs/diario-pino' // o diário comum (pino), que recebe o nome do módulo (ADR-007)
-import { LOGGER } from '../../plataforma/logs/logger'
+import { DiarioPino, LOGGER } from '../../plataforma/logs/logger' // o logger da API e o diário comum (pino), que recebe o nome do módulo (ADR-007)
 import { casoDeUso } from '../../plataforma/montagem/caso-de-uso' // o atalho comum para registrar um caso de uso (ADR-007)
 import { RelogioDoSistema } from '../../plataforma/tempo/relogio-do-sistema' // o relógio de verdade, único para todos os módulos (ADR-007)
 // O módulo licenca (só pela porta da frente): de lá vem a leitura "hwid revogado" que o fiscal usa.
@@ -64,8 +63,8 @@ import { ClienteHttpNotabig } from './infra/notabig/cliente-http'
 import { CofreNotabig } from './infra/notabig/cofre-notabig'
 import { EmissorNotabig } from './infra/notabig/emissor-notabig'
 import { TokenNotabig } from './infra/notabig/token-notabig'
-import { AssinaturasDasNotasPrisma } from './infra/prisma/assinaturas-das-notas-prisma'
-import { IdempotenciaDoErpPrisma } from './infra/prisma/idempotencia-do-erp-prisma'
+import { AssinaturasDasNotasPrisma } from './infra/prisma/travas-do-erp-prisma'
+import { IdempotenciaDoErpPrisma } from './infra/prisma/travas-do-erp-prisma'
 import { NumeracaoPrisma } from './infra/prisma/numeracao-prisma'
 import { RegistroDeEventosPrisma } from './infra/prisma/registro-de-eventos-prisma'
 import { RegistroDeInutilizacoesPrisma } from './infra/prisma/registro-de-inutilizacoes-prisma'

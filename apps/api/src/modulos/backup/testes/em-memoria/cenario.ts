@@ -2,7 +2,7 @@
 // começar com um "mundo" limpo: cenario({ licencas: [...], registros: [...] }).
 import type { LicencaNoPainel, RegistroDeBackup, SituacaoDaLicenca } from '../../dominio/tipos'
 import { BaixarPeloSuporte } from '../../aplicacao/baixar-pelo-suporte'
-import { ConferirMaquina } from '../../aplicacao/conferir-maquina'
+import { ConferirMaquina } from '../../aplicacao/licenca-do-servidor'
 import { ConfirmarEnvio } from '../../aplicacao/confirmar-envio'
 import { ConsultarStatus } from '../../aplicacao/consultar-status'
 import { ListarEventos } from '../../aplicacao/listar-eventos'

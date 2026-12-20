@@ -15,7 +15,7 @@
 import { randomUUID } from 'node:crypto'
 import type { BancoDeDados } from '../../../../plataforma/banco/banco-de-dados'
 import type { RegistroDeBackup, StatusDoBackup, TipoDeBackup } from '../../dominio/tipos'
-import type { BackupRepositorio, CicloSuperado, NovoRegistro } from '../../aplicacao/portas/backup-repositorio'
+import type { BackupRepositorio, CicloSuperado, NovoRegistro } from '../../aplicacao/portas'
 
 // Um parâmetro de data: chega como texto ISO em UTC ("...Z") e vira "timestamp sem fuso" em UTC.
 const EM_UTC = (n: number) => `($${n}::timestamptz AT TIME ZONE 'UTC')`

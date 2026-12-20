@@ -10,7 +10,7 @@
 //    para depois dela (se a faixa passa do próximo número).
 // 4. Chama a NotaBig (sem retentativa) e aplica o resultado ao registro da faixa.
 // ============================================================================
-import { exigirAmbienteLiberado, type Ambiente } from '../../dominio/ambiente'
+import { exigirAmbienteLiberado, exigirModeloLiberado, mascararCnpj, type Ambiente, type Modelo } from '../../dominio/pedido'
 // Os erros de negócio do fiscal (dominio/erros/ tem um arquivo por assunto e um index.ts que reexporta tudo).
 import {
   ambienteNaoLiberadoPelaNotabig, anoInvalido, emitenteSemCertificado, faixaComNotaEmitida, faixaJaInutilizadaEmParte,
@@ -23,8 +23,6 @@ import { traduzirErroDoProvedor } from '../erros-do-provedor'
 import {
   anoAtualEmSaoPaulo, cruzamento, faixasSeCruzam, inutilizacaoPodeIrPara, type SituacaoDaInutilizacao,
 } from '../../dominio/inutilizacao'
-import { exigirModeloLiberado, type Modelo } from '../../dominio/tipo-documento'
-import { mascararCnpj } from '../../dominio/cnpj'
 import type { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).

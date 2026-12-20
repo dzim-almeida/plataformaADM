@@ -1,5 +1,5 @@
 // Junta os casos de uso que saem pela porta da frente do módulo (../index.ts).
-export { ConferirMaquina } from './conferir-maquina'
+export { ConferirMaquina } from './licenca-do-servidor'
 export { ConsultarStatus, type StatusDoBackup } from './consultar-status'
 export { SolicitarEnvio, type PedidoDeEnvio, type RespostaDoEnvio } from './solicitar-envio'
 export { ConfirmarEnvio, type RespostaDaConfirmacao } from './confirmar-envio'

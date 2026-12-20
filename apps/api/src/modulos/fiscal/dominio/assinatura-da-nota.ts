@@ -6,7 +6,7 @@
 // (fiscal-franquia.service.ts), para a mesma venda dar o mesmo hash antes e depois da troca.
 //
 // Este arquivo é domínio (puro): só monta o TEXTO. O hash (que usa node:crypto) fica em
-// aplicacao/hash-da-assinatura.ts (aprendizado fiscal/learn/2026-12-13).
+// aplicacao/hashes.ts (aprendizado fiscal/learn/2026-12-13).
 // ============================================================================
 
 // Campos que mudam a cada envio da mesma nota: ficam FORA da assinatura.

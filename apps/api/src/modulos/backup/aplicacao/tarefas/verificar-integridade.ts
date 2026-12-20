@@ -6,8 +6,7 @@
 // só apareceria no dia da restauração. Aqui ele aparece no diário no dia seguinte.
 // NÃO conserta nada de propósito: o que se quer é alguém saber.
 // ============================================================================
-import type { ArmazenamentoNaNuvem } from '../portas/armazenamento-na-nuvem'
-import type { BackupRepositorio } from '../portas/backup-repositorio'
+import type { ArmazenamentoNaNuvem, BackupRepositorio } from '../portas'
 import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (plataforma/nucleo, ADR-007)
 
 export class VerificarIntegridade {

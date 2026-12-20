@@ -11,7 +11,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Logger } from 'pino'
 import type { BancoDeDados } from '../../../../plataforma/banco/banco-de-dados'
-import type { EntradaDeAuditoria, RegistroDeAuditoria } from '../../aplicacao/portas/registro-de-auditoria'
+import type { EntradaDeAuditoria, RegistroDeAuditoria } from '../../aplicacao/portas'
 import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 export class RegistroDeAuditoriaSql implements RegistroDeAuditoria {

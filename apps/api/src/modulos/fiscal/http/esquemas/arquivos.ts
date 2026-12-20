@@ -7,7 +7,7 @@ import { createZodDto } from 'nestjs-zod'
 // z: a biblioteca Zod, que descreve o formato esperado de cada campo.
 import { z } from 'zod'
 // TAMANHO_MAXIMO_DA_REF: quantos caracteres a ref pode ter (regra do domínio).
-import { TAMANHO_MAXIMO_DA_REF } from '../../dominio/referencia'
+import { TAMANHO_MAXIMO_DA_REF } from '../../dominio/pedido'
 // mensagemDaRef: o texto do erro da ref, o mesmo das outras rotas.
 import { mensagemDaRef } from './comum'
 

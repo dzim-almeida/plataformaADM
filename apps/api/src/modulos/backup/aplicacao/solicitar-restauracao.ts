@@ -10,10 +10,8 @@ import { cortarNoPrimeiroBuraco } from '../dominio/corrente'
 import { erroDoBloqueio, motivoDeBloqueio } from '../dominio/direito-ao-backup'
 import { backupNaoDisponivel, correnteSemFull, naoConfigurado, nenhumBackupNoCiclo } from '../dominio/erros'
 import { carregarLicencaDoServidor } from './licenca-do-servidor'
-import type { ArmazenamentoNaNuvem } from './portas/armazenamento-na-nuvem'
-import type { BackupRepositorio } from './portas/backup-repositorio'
+import type { ArmazenamentoNaNuvem, BackupRepositorio, LicencasDoBackup } from './portas'
 import type { Diario } from '../../../plataforma/nucleo/diario' // a porta comum do diário (plataforma/nucleo, ADR-007)
-import type { LicencasDoBackup } from './portas/licencas-do-backup'
 import type { Relogio } from '../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 export class SolicitarRestauracao {

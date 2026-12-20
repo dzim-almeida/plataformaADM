@@ -1,7 +1,7 @@
 // Testes da tradução das mensagens do Zod para PT-BR (PLAT-03 §10.1).
 import { describe, it, expect } from 'vitest'
 import { z } from 'zod'
-import { traduzirErrosDoZod } from '../traduzir-erros-do-zod'
+import { traduzirErrosDoZod } from '../filtro-de-erros'
 
 // Roda o schema e devolve só os problemas (issues) encontrados.
 function problemas(schema: z.ZodType, valor: unknown) {

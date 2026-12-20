@@ -14,8 +14,7 @@
 // "numero" passou a opcional. Sem ele, o número sai do contador da série, na
 // MESMA transação que cria o registro (o número nunca vira buraco à toa).
 // ============================================================================
-import { exigirAmbienteLiberado } from '../../dominio/ambiente'
-import { mascararCnpj } from '../../dominio/cnpj'
+import { exigirAmbienteLiberado, exigirModeloLiberado, mascararCnpj } from '../../dominio/pedido'
 // Os erros de negócio do fiscal (dominio/erros/ tem um arquivo por assunto e um index.ts que reexporta tudo).
 import {
   ambienteNaoLiberadoPelaNotabig, CODIGOS_QUE_QUEIMAM_O_NUMERO, emitenteSemCertificado, notaDenegadaPelaSefaz,
@@ -27,7 +26,6 @@ import { ErroDoProvedor } from '../portas/erro-do-provedor'
 // traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
 import { traduzirErroDoProvedor } from '../erros-do-provedor'
 import { situacaoAntesDeEnviar } from '../../dominio/nota'
-import { exigirModeloLiberado } from '../../dominio/tipo-documento'
 import type { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
 import type { ConfirmarNota } from './confirmar-nota'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'

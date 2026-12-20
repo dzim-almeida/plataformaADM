@@ -11,13 +11,79 @@ import { Reflector } from '@nestjs/core'
 import type { Request, Response } from 'express'
 import { ZodValidationException } from 'nestjs-zod'
 import type { Logger } from 'pino'
-import type { ZodError } from 'zod'
-import { ErroDeNegocio } from '../erros/erro-de-negocio'
+import { z, type ZodError } from 'zod' // "z" traz os tradutores do Zod; ZodError é só o tipo
+import { ErroDeNegocio, type TipoDeErro } from '../erros/erro-de-negocio'
 import { LOGGER } from '../logs/logger'
 import { ErroNoFormatoLegado, ehFormatoLegado } from './formato-legado.decorator'
-import { statusPorTipo } from './status-por-tipo'
-import { traduzirErrosDoZod } from './traduzir-erros-do-zod'
 
+// ----------------------------------------------------------------------------
+// Parte 1. Tabela tipo do erro de negócio → status HTTP (antes em status-por-tipo.ts).
+// ----------------------------------------------------------------------------
+// Tabela "tipo do erro de negócio → status HTTP" (acordo da plataforma D-08).
+// Fica SÓ aqui: o domínio diz o que aconteceu; a plataforma decide o status.
+
+// "Record<TipoDeErro, number>" obriga a ter uma linha para cada tipo: se alguém criar
+// um tipo novo em erro-de-negocio.ts e esquecer daqui, o compilador acusa.
+export const statusPorTipo: Record<TipoDeErro, number> = {
+  REQUISICAO_INVALIDA: 400,
+  NAO_AUTENTICADO: 401,
+  PROIBIDO: 403,
+  NAO_ENCONTRADO: 404,
+  CONFLITO: 409,
+  ENTRADA_INVALIDA: 422,
+  ERP_DESATUALIZADO: 426,
+  LIMITE_EXCEDIDO: 429,
+  INDISPONIVEL: 503,
+}
+
+// ----------------------------------------------------------------------------
+// Parte 2. Problemas do Zod em PT-BR (antes em traduzir-erros-do-zod.ts).
+// ----------------------------------------------------------------------------
+// ============================================================================
+// Traduz os problemas que o Zod encontrou para [{ campo, mensagem }] em PT-BR
+// (acordo da plataforma D-09).
+//
+// NUNCA use z.config(...) para ligar o português no projeto todo: isso mudaria
+// também as mensagens das rotas antigas, que o legado-erp valida com os schemas
+// do legado e precisam continuar em inglês (iguais às do legado).
+// ============================================================================
+
+// Os "tradutores" que já vêm dentro do Zod. Usamos o ptBR (português do Brasil):
+// desde o Zod 4.6 o "pt" virou português de Portugal ("Demasiado pequeno..."), PLAT-12.
+const portugues = z.locales.ptBR()
+const ingles = z.locales.en() // usado só para saber se a mensagem é a padrão (em inglês)
+
+// O tipo do "problema" que o Zod entrega, e o tipo que o tradutor dele espera.
+type Problema = z.core.$ZodIssue
+type EntradaDoTradutor = Parameters<typeof portugues.localeError>[0]
+
+export interface CampoInvalido {
+  campo: string
+  mensagem: string
+}
+
+// O tradutor pode devolver texto ou { message }; esta função aceita os dois.
+function textoDe(resultado: string | { message: string } | undefined | null): string {
+  if (typeof resultado === 'string') return resultado
+  return resultado?.message ?? 'Valor inválido'
+}
+
+export function traduzirErrosDoZod(problemas: readonly Problema[]): CampoInvalido[] {
+  return problemas.map(problema => {
+    const entrada = problema as unknown as EntradaDoTradutor
+    const padraoEmIngles = textoDe(ingles.localeError(entrada))
+    // Mensagem padrão do Zod → traduz. Mensagem escrita no schema
+    // (ex.: 'Arquivo pequeno demais para ser um backup válido.') → fica como está.
+    const mensagem = problema.message === padraoEmIngles ? textoDe(portugues.localeError(entrada)) : problema.message
+    // "tamanhoBytes" ou "cliente.cnpj"; vazio quando o problema é o corpo inteiro.
+    const campo = problema.path.map(String).join('.') || '(corpo)'
+    return { campo, mensagem }
+  })
+}
+
+// ----------------------------------------------------------------------------
+// Parte 3. O filtro em si, que usa as duas partes acima.
+// ----------------------------------------------------------------------------
 // O que o filtro decidiu, antes de escolher o formato.
 interface Decisao {
   status: number

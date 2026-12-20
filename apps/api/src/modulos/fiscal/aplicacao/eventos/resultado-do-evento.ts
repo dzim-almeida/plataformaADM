@@ -7,7 +7,7 @@
 // ERRO de evento muda o registro da nota (D-5): no 422 da Sefaz o corpo pode
 // trazer código e motivo da recusa do EVENTO, não os da autorização (DV-42).
 // ============================================================================
-import { mascararCnpj } from '../../dominio/cnpj'
+import { mascararCnpj } from '../../dominio/pedido'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
 import type { ErroDoProvedor } from '../portas/erro-do-provedor'
 import { eventoPodeIrPara, type SituacaoDoEvento } from '../../dominio/evento'

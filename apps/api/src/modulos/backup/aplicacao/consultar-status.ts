@@ -9,9 +9,7 @@ import { cicloAtual, inicioDoDiaEmSaoPaulo } from '../dominio/ciclo'
 import { EVENTOS_NO_STATUS, MINUTOS_DO_LOCK, TAMANHO_MAXIMO_BYTES } from '../dominio/constantes'
 import { motivoDeBloqueio } from '../dominio/direito-ao-backup'
 import { carregarLicencaDoServidor, trialJaTemFull } from './licenca-do-servidor'
-import type { OpcoesDoBackup } from './opcoes-do-backup'
-import type { BackupRepositorio } from './portas/backup-repositorio'
-import type { LicencasDoBackup } from './portas/licencas-do-backup'
+import type { BackupRepositorio, LicencasDoBackup, OpcoesDoBackup } from './portas'
 import type { Relogio } from '../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 export class ConsultarStatus {

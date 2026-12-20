@@ -5,7 +5,7 @@ import { FiscalModule, configuracaoDoFiscal } from './modulos/fiscal'
 import { LegadoErpModule } from './modulos/legado-erp'
 // O módulo licenca (embrião da fase 2: por enquanto só leitura das tabelas do legado).
 import { LicencaModule } from './modulos/licenca'
-import { AgendadorModule } from './plataforma/agendador/agendador.module'
+import { AgendadorModule } from './plataforma/agendador/agendador'
 import { BancoModule } from './plataforma/banco/banco.module'
 import { ConfigModule } from './plataforma/config/config.module'
 import type { ParteDaConfiguracao } from './plataforma/config/configuracao' // o tipo de uma parte da configuração
