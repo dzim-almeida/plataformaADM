@@ -20,7 +20,13 @@ import { FiltroDoFiscalLegado } from './filtro-do-fiscal-legado'
 import { notaDoCancelamento, paraRespostaDaCarta, paraResultadoDaInutilizacao, paraResultadoNota, temArquivos } from './traduzir-para-erp'
 import { traduzirPedido } from './traduzir-pedido'
 import { urlsDaCarta, urlsDaNota } from './urls-dos-arquivos'
-import { confirmouDuplicidade, validarFiscalComoOLegado } from './validar-fiscal-como-o-legado'
+// A validação comum das rotas antigas e o formato de erro do fiscal ('Estrutura JSON inválida' + { campo, mensagem }).
+import { ERRO_DO_FISCAL, validarComoOLegado } from '../comum/validar-como-o-legado'
+
+// "X-Confirmar-Duplicidade: sim|true|1" (como o legado). Morava no arquivo de validação do fiscal,
+// que virou a peça comum; só este controller usa, então veio para cá sem mudar nada.
+const confirmouDuplicidade = (valor?: string): boolean =>
+  ['sim', 'true', '1'].includes(String(valor ?? '').trim().toLowerCase()) // tira espaços e ignora maiúsculas
 
 @Controller('erp/fiscal/nfe')
 @FormatoLegado() //                    sem { data } e erro no formato antigo
@@ -39,7 +45,7 @@ export class NfeLegadoController {
   // O cabeçalho X-Idempotency-Key é opcional; vazio conta como ausente (como o legado).
   private chave(req: Request, valor?: string): string | undefined {
     if (valor === undefined || valor.trim() === '') return undefined
-    return validarFiscalComoOLegado(chaveIdempotenciaSchema, valor, req.url)
+    return validarComoOLegado(chaveIdempotenciaSchema, valor, req.url, ERRO_DO_FISCAL) // erro no formato antigo do fiscal
   }
 
   // POST sem @HttpCode responde 201, como no legado.
@@ -52,7 +58,7 @@ export class NfeLegadoController {
     @Headers('x-idempotency-key') chaveDoCabecalho?: string,
     @Headers('x-confirmar-duplicidade') confirmar?: string,
   ) {
-    const dados = validarFiscalComoOLegado(emitirNotaSchema, corpo, req.url)
+    const dados = validarComoOLegado(emitirNotaSchema, corpo, req.url, ERRO_DO_FISCAL) // erro no formato antigo do fiscal
     const chaveDeIdempotencia = this.chave(req, chaveDoCabecalho)
     const nota = await this.emitir.executar({
       ...contextoDoErp(req, emitente), licencaId: emitente.licencaId, cnpj: emitente.cnpj, ambiente: emitente.ambiente, ref: dados.ref,
@@ -65,7 +71,7 @@ export class NfeLegadoController {
   @Get('consultar')
   @RotaDoErpLegada()
   async consultarNota(@Req() req: Request, @EmitenteDoErp() emitente: EmitenteDoErp, @Query('ref') refDaQuery: unknown) {
-    const ref = validarFiscalComoOLegado(refNotaSchema, refDaQuery, req.url)
+    const ref = validarComoOLegado(refNotaSchema, refDaQuery, req.url, ERRO_DO_FISCAL) // erro no formato antigo do fiscal
     const { nota: daNotaBig } = await this.consultar.executar({ ...contextoDoErp(req, emitente), cnpj: emitente.cnpj, ref })
     const nota = daNotabig(daNotaBig, emitente.ambiente)
     return paraResultadoNota(nota, urlsDaNota(req, this.assinador, { licencaId: emitente.licencaId, ref, com: temArquivos(nota.situacao) }))
@@ -74,7 +80,7 @@ export class NfeLegadoController {
   @Post('cancelar')
   @RotaDoErpLegada()
   async cancelarNota(@Req() req: Request, @EmitenteDoErp() emitente: EmitenteDoErp, @Body() corpo: unknown) {
-    const dados = validarFiscalComoOLegado(cancelarNotaSchema, corpo, req.url)
+    const dados = validarComoOLegado(cancelarNotaSchema, corpo, req.url, ERRO_DO_FISCAL) // erro no formato antigo do fiscal
     const resultado = await this.cancelar.executar({ ...contextoDoErp(req, emitente), cnpj: emitente.cnpj, ref: dados.ref, justificativa: dados.justificativa })
     const nota = notaDoCancelamento(resultado, emitente.ambiente)
     return paraResultadoNota(nota, urlsDaNota(req, this.assinador, { licencaId: emitente.licencaId, ref: dados.ref, com: temArquivos(nota.situacao) }))
@@ -88,7 +94,7 @@ export class NfeLegadoController {
     @Body() corpo: unknown,
     @Headers('x-idempotency-key') chaveDoCabecalho?: string,
   ) {
-    const dados = validarFiscalComoOLegado(inutilizarSchema, corpo, req.url)
+    const dados = validarComoOLegado(inutilizarSchema, corpo, req.url, ERRO_DO_FISCAL) // erro no formato antigo do fiscal
     const chaveDeIdempotencia = this.chave(req, chaveDoCabecalho)
     const ano = dados.ano === undefined || dados.ano === '' ? null : Number(dados.ano)
     // Um ano preenchido que não é número inteiro é recusado: ignorá-lo inutilizaria a faixa no ano errado (evento irreversível).
@@ -105,7 +111,7 @@ export class NfeLegadoController {
   @Post('carta-correcao')
   @RotaDoErpLegada()
   async cartaDeCorrecao(@Req() req: Request, @EmitenteDoErp() emitente: EmitenteDoErp, @Body() corpo: unknown) {
-    const dados = validarFiscalComoOLegado(cartaCorrecaoSchema, corpo, req.url)
+    const dados = validarComoOLegado(cartaCorrecaoSchema, corpo, req.url, ERRO_DO_FISCAL) // erro no formato antigo do fiscal
     const carta = await this.corrigir.executar({ ...contextoDoErp(req, emitente), cnpj: emitente.cnpj, ambiente: emitente.ambiente, ref: dados.ref, correcao: dados.correcao })
     return paraRespostaDaCarta(carta, urlsDaCarta(req, this.assinador, { licencaId: emitente.licencaId, ref: dados.ref, sequencia: carta.situacao === 'AUTORIZADA' ? carta.sequencia : null }))
   }
