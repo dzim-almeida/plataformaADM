@@ -14,6 +14,7 @@ O Plano de Refatoração (§7) pede um lugar onde ficam as decisões do projeto.
 | [ADR-004](../../.agent/docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md) | Testes de contrato do Portão A cumpridos por módulo | Aceita (2026-12-01) |
 | [ADR-005](../../.agent/docs/_arquitetura/adr/ADR-005-DOCKER-DEPOIS-DO-LEGADO.md) | Docker: avaliar depois que o legado sair | Proposta (2026-12-01) |
 | [ADR-006](../../.agent/docs/_arquitetura/adr/ADR-006-MIGRACOES-ANTIGAS-ARQUIVADAS.md) | Migrações antigas do legado arquivadas; histórico recomeça numa base única | Aceita (2026-12-01) |
+| [ADR-007](../../.agent/docs/_arquitetura/adr/ADR-007-NUCLEO-DA-PLATAFORMA.md) | Peças comuns na plataforma: `plataforma/nucleo/` liberada para a aplicação, regra `nucleo-puro` | Aceita (2026-12-18) |
 
 ## Decisões por módulo
 

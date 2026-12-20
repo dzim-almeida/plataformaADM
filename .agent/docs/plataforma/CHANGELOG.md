@@ -1,5 +1,23 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-18 — Peças comuns na plataforma (refatoração da `/v2`, fase 1; ADR-007)
+
+**Módulos afetados:** plataforma (nenhum módulo muda nesta fase)
+**Onde:** `apps/api/src/plataforma/{nucleo,tempo,montagem}/`, `logs/diario-pino.ts`, `agendador/tarefas-agendadas-no-boot.ts`, `apps/api/.dependency-cruiser.cjs`, `apps/api/testes/fronteiras/`
+
+### Adicionado
+- `plataforma/nucleo/`: só interfaces puras. `Relogio` (`agora`, `esperar`) e `Diario` (`info`, `aviso`, `erro`, com dados opcionais), cobrindo o que backup e fiscal usam.
+- `plataforma/tempo/relogio-do-sistema.ts` e `plataforma/logs/diario-pino.ts`: uma implementação de cada; o `DiarioPino` recebe o nome do módulo.
+- `plataforma/montagem/caso-de-uso.ts`: o atalho `casoDeUso` dos `*.module.ts`.
+- `plataforma/agendador/tarefas-agendadas-no-boot.ts`: classe base `TarefasAgendadasNoBoot` (grupo ligado → registra; desligado → **remove** a agenda; aviso opcional no diário).
+- Regra `nucleo-puro` no dependency-cruiser e `nucleo/` liberado na `aplicacao-sem-infra` ([ADR-007](../_arquitetura/adr/ADR-007-NUCLEO-DA-PLATAFORMA.md)); casos 6 e 11 do `testes/fronteiras.test.ts`.
+
+### Motivo
+- As peças estavam copiadas em backup e fiscal, e as cópias já tinham divergido (revisão da estrutura da `/v2`, decisão 1). Os módulos passam a usá-las nas fases 3 (backup) e 4 (fiscal).
+
+### Verificação (resultado real, 2026-12-18)
+- `test:unidade` 82 arquivos / 779 testes; `fronteiras` sem violação (371 módulos); `typecheck` ok; `openapi:conferir` "em dia"; `npm run test:api` com PostgreSQL 16 local: 112 arquivos / 1209 testes.
+
 ## 2026-12-14 — Prisma 7.10.1 e `npm audit` verde de novo
 
 **Módulos afetados:** plataforma (dependências); o legado também usa a CLI do Prisma da raiz
