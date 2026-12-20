@@ -2,11 +2,16 @@
 // LicencasDoFiscal lendo as tabelas do LEGADO (fiscal FIS-09 §5 e §6.B.2).
 //
 // ⚠ ESTE É O ÚNICO ARQUIVO DO FISCAL QUE CONHECE AS TABELAS DA LICENÇA.
-// As tabelas licencas, licencas_hwids_revogados, planos, modulos, plano_modulos,
+// As tabelas licencas, planos, modulos, plano_modulos,
 // licencas_modulos_extras e empresas_fiscal_config são de OUTROS módulos
 // (licenca, catalogo, o próprio legado fiscal), que ainda não migraram.
 // Na fase 5 este arquivo é trocado por licenca.obterDireitos (e a ficha, pelo
 // novo módulo fiscal), e nenhum caso de uso muda.
+//
+// Fase 5 da refatoração: hwidRevogado já NÃO é SQL daqui; é pedido ao módulo
+// licenca, só pela porta da frente dele (modulos/licenca/index.ts), do mesmo
+// jeito que o backup faz. As outras consultas (licença, módulos e ficha) seguem
+// aqui até o módulo licenca oferecer obterDireitos.
 //
 // SÓ LEITURA: só há SELECT aqui. Nenhuma escrita no schema public.
 // Datas: as colunas são "timestamp" SEM fuso, gravadas em UTC pelo Prisma. Lidas direto,
@@ -16,9 +21,15 @@
 import type { BancoDeDados } from '../../../../plataforma/banco/banco-de-dados'
 import type { LicencaFiscal } from '../../dominio/direito-fiscal'
 import type { LicencasDoFiscal } from '../../aplicacao/portas/licencas-do-fiscal'
+// A leitura da licença vem do módulo licenca, SEMPRE pelo index.ts dele (o dependency-cruiser confere).
+import type { LeituraDaLicenca } from '../../../licenca'
 
 export class LicencasDoFiscalSql implements LicencasDoFiscal {
-  constructor(private readonly banco: BancoDeDados) {}
+  // banco: para as leituras que ainda são do fiscal; leituraDaLicenca: o que já é do módulo licenca.
+  constructor(
+    private readonly banco: BancoDeDados, //                 o PostgreSQL (consultas da licença, dos módulos e da ficha)
+    private readonly leituraDaLicenca: LeituraDaLicenca, // a porta de leitura do módulo licenca (hwid revogado)
+  ) {}
 
   async porId(licencaId: string): Promise<LicencaFiscal | null> {
     // 1. A licença: status, vencimento, e os ids que ligam ao plano e ao cliente.
@@ -65,11 +76,9 @@ export class LicencasDoFiscalSql implements LicencasDoFiscal {
     }
   }
 
-  async hwidRevogado(licencaId: string, hwid: string): Promise<boolean> {
-    const linhas = await this.banco.consultar(
-      `SELECT 1 FROM public.licencas_hwids_revogados WHERE "licencaId" = $1 AND hwid = $2 LIMIT 1`,
-      [licencaId, hwid],
-    )
-    return linhas.length > 0
+  // Esta máquina (hwid) foi revogada para esta licença? (servidor trocado)
+  hwidRevogado(licencaId: string, hwid: string): Promise<boolean> {
+    // Só repassa a pergunta ao módulo licenca (dono da tabela): a resposta é a mesma de antes.
+    return this.leituraDaLicenca.hwidRevogado(licencaId, hwid)
   }
 }

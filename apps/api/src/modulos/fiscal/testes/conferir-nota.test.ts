@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { ConferirNota } from '../aplicacao/nota/conferir-nota'
 import type { PedidoDeNota } from '../aplicacao/portas/emissor-fiscal'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
-import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
+import { ErroDoProvedor, type CamadaDaRecusa } from '../aplicacao/portas/erro-do-provedor' // CamadaDaRecusa: as camadas conhecidas (fase 5)
 import { EmissorEmMemoria, umaConferencia } from './em-memoria/emissor-em-memoria'
 import { opcoesDeTeste } from './em-memoria/portas-em-memoria'
 
@@ -40,7 +40,7 @@ describe('ConferirNota', () => {
     ['regras', 'NOTA_RECUSADA_NAS_REGRAS', 'A nota não passou nas regras da Sefaz conferidas pela NotaBig.'],
     [null, 'NOTA_RECUSADA_NA_CONFERENCIA', 'A NotaBig recusou a nota: dados inválidos'],
   ])('4. recusa antes da Sefaz, camada %s → %s (422) com a lista de campos', async (camada, codigo, mensagem) => {
-    emissor.erroDaConferencia = new ErroDoProvedor('RECUSADO_ANTES_DA_SEFAZ', 'dados inválidos', 422, campos, { camada })
+    emissor.erroDaConferencia = new ErroDoProvedor('RECUSADO_ANTES_DA_SEFAZ', 'dados inválidos', 422, campos, { camada: camada as CamadaDaRecusa | null }) // a tabela do it.each guarda texto solto; aqui é uma das camadas
     await expect(conferir()).rejects.toMatchObject({ codigo, mensagem, tipo: 'ENTRADA_INVALIDA', detalhes: campos })
   })
 

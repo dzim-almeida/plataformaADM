@@ -5,7 +5,7 @@ import { ConfirmarNota } from '../aplicacao/nota/confirmar-nota'
 import { hashDoTexto } from '../aplicacao/eventos/hash-do-texto'
 import { ResultadoDoEvento } from '../aplicacao/eventos/resultado-do-evento'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
-import { ErroDoProvedor, type DesfechoDoErro } from '../aplicacao/portas/erro-do-provedor'
+import { ErroDoProvedor, type DesfechoDoErro, type ExtrasDoErro } from '../aplicacao/portas/erro-do-provedor' // ExtrasDoErro: os extras com tipo (fase 5)
 import { EmissorEmMemoria, umaNota, umEvento } from './em-memoria/emissor-em-memoria'
 import { opcoesDeTeste } from './em-memoria/portas-em-memoria'
 import { RegistroDeEventosEmMemoria, umRegistroDeEvento } from './em-memoria/registro-de-eventos-em-memoria'
@@ -36,7 +36,7 @@ const cancelar = (opcoes = opcoesDeTeste({ anexarRegistro: true }), justificativ
 const autorizada = () => umRegistro({ situacao: 'AUTORIZADA', codigoSefaz: '100', motivo: 'Autorizado o uso da NF-e', protocolo: PROTOCOLO_DA_AUTORIZACAO, chave: '3'.repeat(44) })
 
 // Um erro da NotaBig com o desfecho, o status e os extras escolhidos.
-const erro = (desfecho: DesfechoDoErro, status: number | null, extras: Record<string, unknown> = {}, mensagem = 'texto da NotaBig') =>
+const erro = (desfecho: DesfechoDoErro, status: number | null, extras: ExtrasDoErro = {}, mensagem = 'texto da NotaBig') =>
   new ErroDoProvedor(desfecho, mensagem, status, [], extras)
 
 describe('CancelarNota', () => {

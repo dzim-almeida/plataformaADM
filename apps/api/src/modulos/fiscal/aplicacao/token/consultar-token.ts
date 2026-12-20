@@ -14,7 +14,7 @@ import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fisc
 import type { ConsultaDoToken, IdentidadeDoToken } from '../portas/consulta-do-token'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../contexto'
-import type { Relogio } from '../portas/relogio'
+import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio, que vale para todos os módulos (ADR-007)
 
 // Um dia em milissegundos (24 h × 60 min × 60 s × 1000 ms).
 const UM_DIA_MS = 86_400_000

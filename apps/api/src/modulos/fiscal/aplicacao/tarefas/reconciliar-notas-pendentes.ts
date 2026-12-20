@@ -20,10 +20,10 @@ import type { OpcoesDoFiscal } from '../opcoes-do-fiscal'
 import type { ConsultaDoToken } from '../portas/consulta-do-token'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../contexto'
-import type { Diario } from '../portas/diario'
+import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (log), que vale para todos os módulos (ADR-007)
 import type { EmissorFiscal } from '../portas/emissor-fiscal'
 import type { RegistroDaNota, RegistroDeNotas } from '../portas/registro-de-notas'
-import type { Relogio } from '../portas/relogio'
+import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio, que vale para todos os módulos (ADR-007)
 
 // O que aconteceu com UMA nota (a tabela §6.3.3).
 export type DesfechoDaNota = 'ATUALIZADA' | 'SEM_MUDANCA' | 'NAO_ENCONTRADA' | 'LIMITE' | 'CREDENCIAL' | 'SEM_RESPOSTA' | 'INESPERADA'

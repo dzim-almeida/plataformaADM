@@ -4,11 +4,19 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import type { BancoDeDados } from '../../../plataforma/banco/banco-de-dados'
 import { LicencasDoFiscalSql } from '../infra/legado/licencas-do-fiscal-sql'
+// Só o tipo da leitura do módulo licenca, pela porta da frente (o SQL dela é testado no próprio módulo).
+import type { LeituraDaLicenca } from '../../licenca'
 import { abrirBanco, apagarSemeadas, semearLicencaFiscal, type Semeada } from './apoio/licencas-sql'
 
 let banco: BancoDeDados
 let licencas: LicencasDoFiscalSql
 const semeadas: Semeada[] = []
+// Leitura da licença falsa: anota cada pergunta e responde true só para o par (licença "LIC-A", máquina "VELHO").
+const perguntas: [string, string][] = []
+const leituraFalsa: LeituraDaLicenca = {
+  // Guarda a pergunta recebida e responde.
+  hwidRevogado: async (licencaId, hwid) => { perguntas.push([licencaId, hwid]); return licencaId === 'LIC-A' && hwid === 'VELHO' },
+}
 
 // Semeia e guarda para apagar no fim.
 async function semear(dados: Parameters<typeof semearLicencaFiscal>[1] = {}) {
@@ -19,7 +27,7 @@ async function semear(dados: Parameters<typeof semearLicencaFiscal>[1] = {}) {
 
 beforeAll(() => {
   banco = abrirBanco()
-  licencas = new LicencasDoFiscalSql(banco)
+  licencas = new LicencasDoFiscalSql(banco, leituraFalsa) // o banco descartável + a leitura falsa da licença
 })
 afterAll(async () => {
   await apagarSemeadas(banco, semeadas)
@@ -49,13 +57,15 @@ describe('LicencasDoFiscalSql', () => {
     expect(licenca!.modulos).toContain('NFE') // o identificador que a regra do domínio procura, sem sufixo
   })
 
-  it('15. hwidRevogado: verdadeiro só para o par licença + hwid', async () => {
-    const a = await semear()
-    const b = await semear()
-    await banco.consultar('INSERT INTO public.licencas_hwids_revogados (id, "licencaId", hwid) VALUES ($1, $2, $3)', [randomUUID(), a.licencaId, 'VELHO'])
-    expect(await licencas.hwidRevogado(a.licencaId, 'VELHO')).toBe(true)
-    expect(await licencas.hwidRevogado(a.licencaId, 'NOVO')).toBe(false) //  outro hwid da mesma licença
-    expect(await licencas.hwidRevogado(b.licencaId, 'VELHO')).toBe(false) // o mesmo hwid, em outra licença
+  // Fase 5 da refatoração: o SQL do hwidRevogado mudou para o módulo licenca (testado em licenca/testes/licencas-sql.integracao.test.ts).
+  // Aqui conferimos que o fiscal repassa a pergunta intacta e devolve a resposta sem mexer.
+  it('15. hwidRevogado repassa ao módulo licenca (verdadeiro só para o par licença + hwid)', async () => {
+    perguntas.length = 0 // esvazia o caderno de perguntas
+    expect(await licencas.hwidRevogado('LIC-A', 'VELHO')).toBe(true) //  o par revogado
+    expect(await licencas.hwidRevogado('LIC-A', 'NOVO')).toBe(false) //  outro hwid da mesma licença
+    expect(await licencas.hwidRevogado('LIC-B', 'VELHO')).toBe(false) // o mesmo hwid, em outra licença
+    // A licença e a máquina chegaram ao módulo licenca exatamente como pedidas, na ordem certa.
+    expect(perguntas).toEqual([['LIC-A', 'VELHO'], ['LIC-A', 'NOVO'], ['LIC-B', 'VELHO']])
   })
 
   it('16. a ficha vem pelo clienteId da licença; cliente sem ficha → empresa null', async () => {

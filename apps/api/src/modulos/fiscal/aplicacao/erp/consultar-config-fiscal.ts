@@ -8,7 +8,7 @@
 // ============================================================================
 import type { LicencaFiscal } from '../../dominio/direito-fiscal'
 import type { OpcoesDoFiscal } from '../opcoes-do-fiscal'
-import type { Relogio } from '../portas/relogio'
+import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio, que vale para todos os módulos (ADR-007)
 
 // Os códigos que impedem emitir. O ERP decide o que mostrar por eles.
 export type PendenciaDoFiscal =

@@ -8,26 +8,35 @@
 //    cancelamento: repetir é seguro.
 // 3. Sucesso: evento REGISTRADO e a nota passa a CANCELADA (pelo ConfirmarNota).
 //    Erro: só o evento muda; a nota NÃO (D-5).
+//
+// Os passos 2 e 3 (e a tradução do erro) são a peça comum enviar-evento.ts
+// (fase 5 da refatoração): aqui ficam só a gravação ANTES e o que é próprio
+// do cancelamento (o 501 "fora do prazo", a permissão e a mensagem).
 // ============================================================================
-import {
-  emitenteSemCertificado, eventoEmProcessamento, eventoRecusadoPelaNotabig, notaNaoAutorizada, notaNaoEncontrada,
-  prazoDeCancelamentoEncerrado, respostaInesperadaDaNotabig, traduzirRecusaDoEvento,
-} from '../../dominio/erros'
-// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
-import { ErroDoProvedor } from '../portas/erro-do-provedor'
-// traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
-import { traduzirErroDoProvedor } from '../erros-do-provedor'
+// Os erros de negócio que só o cancelamento usa (os comuns aos eventos estão em enviar-evento.ts).
+import { eventoEmProcessamento, prazoDeCancelamentoEncerrado } from '../../dominio/erros'
 import { situacaoAntesDeEnviarOEvento } from '../../dominio/evento'
-import type { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
 import type { ConfirmarNota } from '../nota/confirmar-nota'
+// A peça comum dos eventos: chamar a NotaBig, traduzir o erro, gravar o resultado e relançar.
+import { enviarEvento, type RegrasDoEvento } from './enviar-evento'
 import { hashDoTexto } from './hash-do-texto'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../contexto'
-import type { EmissorFiscal, EventoDoProvedor, NotaCancelada, NotaDoProvedor } from '../portas/emissor-fiscal'
+import type { EmissorFiscal, EventoDoProvedor, NotaDoProvedor } from '../portas/emissor-fiscal'
 import type { RegistroDeEventos, RegistroDoEvento } from '../portas/registro-de-eventos'
 import type { RegistroDaNota, RegistroDeNotas } from '../portas/registro-de-notas'
 import type { ResultadoDoEvento } from './resultado-do-evento'
+
+// O que é próprio do cancelamento na tradução do erro (tabela §4.3 da FIS-05).
+const REGRAS_DO_CANCELAMENTO: RegrasDoEvento = {
+  tipo: 'CANCELAMENTO', //       a tabela de rejeições da Sefaz do cancelamento
+  permissao: 'nfe:cancelar', //  a permissão citada no 403
+  mensagemSemResposta: 'O cancelamento pode ter sido registrado na Sefaz. Repita o MESMO pedido: se ele já foi registrado, a NotaBig devolve o cancelamento.',
+  // HTTP 501 da NotaBig (sem código nem motivo da Sefaz) → mensagem curta; senão (null), a tabela comum.
+  antesDaTabelaDaSefaz: erro => (erro.extras.prazoEncerrado === true ? prazoDeCancelamentoEncerrado(null) : null),
+  // Sem motivos próprios: os de carta (limite, cupom) NÃO valem aqui e caem na recusa genérica.
+}
 
 // O que o cancelamento devolve ao controller.
 export type ResultadoDoCancelamento = {
@@ -69,53 +78,21 @@ export class CancelarNota {
       evento = await this.eventos.atualizar(evento.id, { situacao: 'ENVIANDO', hashDoTexto: hash, idDaRequisicao })
     } // REGISTRADO: não grava; a NotaBig devolve o mesmo cancelamento (jaEstavaCancelada: true).
 
-    let resposta: NotaCancelada
-    try {
-      resposta = await this.emissor.cancelar({ ...entrada, cnpj, ref })
-    } catch (erro) {
-      if (!(erro instanceof ErroDoProvedor)) throw erro
-      const traduzido = this.traduzir(erro, ref, cnpj)
-      await this.resultado.erro(evento, erro, traduzido, idDaRequisicao) // a nota NÃO muda (D-5)
-      throw traduzido
-    }
-
-    // Sucesso: o evento fica REGISTRADO e a nota vira CANCELADA (AUTORIZADA → CANCELADA é permitido).
-    const eventoFinal = await this.resultado.registrado(evento, resposta.cancelamento, idDaRequisicao)
-    const notaFinal = await this.confirmar.aplicar(nota, resposta.nota, idDaRequisicao)
+    // Chama a NotaBig pela peça comum: no erro ela traduz, grava no evento e relança; no sucesso,
+    // o evento fica REGISTRADO e a nota vira CANCELADA (AUTORIZADA → CANCELADA é permitido).
+    const pecas = { resultado: this.resultado, confirmar: this.confirmar } // as duas peças que o fluxo comum usa
+    const enviado = await enviarEvento(pecas, {
+      ref, cnpj, idDaRequisicao, evento, nota, //                  quem é e os nossos dois registros
+      chamar: () => this.emissor.cancelar({ ...entrada, cnpj, ref }), // a chamada à NotaBig
+      eventoDaResposta: resposta => resposta.cancelamento, //      o evento está no campo "cancelamento" da resposta
+      regras: REGRAS_DO_CANCELAMENTO, //                           o que muda na tradução do erro
+    })
     return {
-      nota: resposta.nota,
-      jaEstavaCancelada: resposta.jaEstavaCancelada,
-      cancelamento: resposta.cancelamento,
-      registro: this.opcoes.anexarRegistro ? notaFinal : null,
-      evento: this.opcoes.anexarRegistro ? eventoFinal : null,
-    }
-  }
-
-  // Tabela §4.3 da FIS-05 (cancelamento): do erro da NotaBig para o nosso código.
-  private traduzir(erro: ErroDoProvedor, ref: string, cnpj: string): ErroDeNegocio {
-    switch (erro.desfecho) {
-      case 'RECUSADO_PELA_SEFAZ':
-        // HTTP 501 da NotaBig (sem código nem motivo da Sefaz) → mensagem curta; senão, pela tabela.
-        if (erro.extras.prazoEncerrado === true) return prazoDeCancelamentoEncerrado(null)
-        return traduzirRecusaDoEvento('CANCELAMENTO', {
-          codigoSefaz: typeof erro.extras.codigoSefaz === 'string' ? erro.extras.codigoSefaz : null,
-          motivo: typeof erro.extras.motivo === 'string' ? erro.extras.motivo : null,
-        })
-      case 'RECUSADO_ANTES_DA_SEFAZ':
-        // Os 422 "sem camada" reconhecidos pelo texto (premissa D-9). Os motivos de carta não valem aqui.
-        if (erro.extras.motivoLocal === 'NOTA_NAO_AUTORIZADA') return notaNaoAutorizada(ref, cnpj)
-        if (erro.extras.motivoLocal === 'EMITENTE_SEM_CERTIFICADO') return emitenteSemCertificado()
-        return eventoRecusadoPelaNotabig(erro)
-      case 'NAO_ENCONTRADO':
-        return notaNaoEncontrada()
-      case 'EM_ANDAMENTO':
-        return respostaInesperadaDaNotabig() // 409 "ref em mais de um CNPJ": não deveria acontecer (D-1)
-      default:
-        return traduzirErroDoProvedor(erro, {
-          quando404: notaNaoEncontrada(),
-          permissao: 'nfe:cancelar',
-          mensagemSemResposta: 'O cancelamento pode ter sido registrado na Sefaz. Repita o MESMO pedido: se ele já foi registrado, a NotaBig devolve o cancelamento.',
-        })
+      nota: enviado.resposta.nota, //                                  a nota como a NotaBig devolveu
+      jaEstavaCancelada: enviado.resposta.jaEstavaCancelada, //        true quando o pedido foi repetido
+      cancelamento: enviado.resposta.cancelamento, //                  código, motivo e protocolo do evento
+      registro: this.opcoes.anexarRegistro ? enviado.registro : null, // só com FISCAL_ANEXAR_REGISTRO=true
+      evento: this.opcoes.anexarRegistro ? enviado.evento : null, //    idem
     }
   }
 }

@@ -7,7 +7,10 @@
 // e os "extras" que cada spec pede. Assim nenhum dado do pedido (certificado,
 // senha, destinatário) vaza para o log ou para a resposta por engano.
 // ============================================================================
-import { ErroDoProvedor, type CampoRecusado, type DesfechoDoErro } from '../../aplicacao/portas/erro-do-provedor'
+// ErroDoProvedor e os tipos dele; ExtrasDoErro, MotivoLocal e CamadaDaRecusa dão nome e tipo a cada extra (fase 5).
+import {
+  ErroDoProvedor, type CamadaDaRecusa, type CampoRecusado, type DesfechoDoErro, type ExtrasDoErro, type MotivoLocal,
+} from '../../aplicacao/portas/erro-do-provedor'
 import type { RespostaDaNotabig } from './cliente-http'
 import { lerNota } from './mapper-resposta'
 
@@ -82,7 +85,7 @@ function erroDo422(resposta: RespostaDaNotabig, idDaRequisicao: string): ErroDoP
   const corpo = ehObjeto(resposta.corpo) ? resposta.corpo : {}
   const mensagem = mensagemDoCorpo(corpo)
   const errors = camposDeErrors(corpo)
-  const novo = (desfecho: DesfechoDoErro, campos: CampoRecusado[], extras: Record<string, unknown>) =>
+  const novo = (desfecho: DesfechoDoErro, campos: CampoRecusado[], extras: ExtrasDoErro) => // extras com tipo fechado: um campo errado não compila
     new ErroDoProvedor(desfecho, mensagem, resposta.status, campos, extras, idDaRequisicao, resposta.segundosParaEsperar)
 
   if (corpo.camada === 'conta')
@@ -113,13 +116,13 @@ function semAcento(texto: string): string {
 // não manda um código por causa (N1). Os fragmentos são PREMISSA (DV-26): as frases exatas não
 // estão no repositório. Se mudarem, ajuste SÓ esta tabela. Texto desconhecido não ganha motivoLocal
 // e vira a recusa genérica (nada se perde: a mensagem da NotaBig vai junto).
-const FRAGMENTOS: { todos: string[]; motivoLocal: string }[] = [
+const FRAGMENTOS: { todos: string[]; motivoLocal: MotivoLocal }[] = [ // MotivoLocal: só os motivos da lista fechada
   { todos: ['numero', 'usad'], motivoLocal: 'NUMERO_JA_USADO' },
   { todos: ['certificado'], motivoLocal: 'EMITENTE_SEM_CERTIFICADO' },
   { todos: ['producao'], motivoLocal: 'AMBIENTE_NAO_LIBERADO' },
 ]
 
-function motivoLocalPeloTexto(mensagem: string): { motivoLocal?: string } {
+function motivoLocalPeloTexto(mensagem: string): { motivoLocal?: MotivoLocal } { // devolve o motivo reconhecido (ou nada)
   const texto = semAcento(mensagem)
   const achado = FRAGMENTOS.find(fragmento => fragmento.todos.every(pedaco => texto.includes(pedaco)))
   return achado ? { motivoLocal: achado.motivoLocal } : {}
@@ -130,7 +133,7 @@ function motivoLocalPeloTexto(mensagem: string): { motivoLocal?: string } {
 // Os 422 "sem camada" dos EVENTOS, reconhecidos PELO TEXTO (premissa D-9, no padrão da DV-26).
 // Cada linha: TODOS os pedaços precisam aparecer. "cupom" e "784" são duas linhas (vale um OU outro).
 // Quem decide se o motivo vale para o tipo de evento (ex.: cupom só na carta) é o caso de uso.
-const FRAGMENTOS_DE_EVENTO: { todos: string[]; motivoLocal: string }[] = [
+const FRAGMENTOS_DE_EVENTO: { todos: string[]; motivoLocal: MotivoLocal }[] = [ // MotivoLocal: só os da lista fechada
   { todos: ['nao', 'autorizad'], motivoLocal: 'NOTA_NAO_AUTORIZADA' },
   { todos: ['certificado'], motivoLocal: 'EMITENTE_SEM_CERTIFICADO' },
   { todos: ['cupom'], motivoLocal: 'CARTA_NAO_PERMITIDA_NO_CUPOM' },
@@ -141,6 +144,13 @@ const FRAGMENTOS_DE_EVENTO: { todos: string[]; motivoLocal: string }[] = [
 // Um texto ou null (nunca outro tipo), para ler código e motivo da Sefaz com segurança.
 const textoOuNulo = (valor: unknown): string | null => (typeof valor === 'string' ? valor : null)
 
+// A camada do corpo, só se for uma das conhecidas (senão null). Hoje só a inutilização com
+// "numeros_usados" guarda a camada que vier; nenhum caso de uso a lê nesse caminho.
+function camadaConhecida(valor: unknown): CamadaDaRecusa | null {
+  // Compara com cada um dos três textos; depois das comparações o compilador já sabe que o valor é uma CamadaDaRecusa.
+  return valor === 'conta' || valor === 'regras' || valor === 'sefaz' ? valor : null
+}
+
 // O 422 de um EVENTO. Diferente da emissão, a nota no corpo é dispensável (a nota não muda, D-5):
 // com camada "sefaz", o código e o motivo da Sefaz são lidos (premissa DV-42):
 // 1. do objeto "cancelamento" ou "carta_correcao" do corpo, se existir;
@@ -148,7 +158,7 @@ const textoOuNulo = (valor: unknown): string | null => (typeof valor === 'string
 function erroDo422DoEvento(resposta: RespostaDaNotabig, idDaRequisicao: string): ErroDoProvedor {
   const corpo = ehObjeto(resposta.corpo) ? resposta.corpo : {}
   const mensagem = mensagemDoCorpo(corpo)
-  const novo = (desfecho: DesfechoDoErro, campos: CampoRecusado[], extras: Record<string, unknown>) =>
+  const novo = (desfecho: DesfechoDoErro, campos: CampoRecusado[], extras: ExtrasDoErro) => // extras com tipo fechado: um campo errado não compila
     new ErroDoProvedor(desfecho, mensagem, resposta.status, campos, extras, idDaRequisicao, resposta.segundosParaEsperar)
 
   if (corpo.camada === 'sefaz') {
@@ -165,7 +175,7 @@ function erroDo422DoEvento(resposta: RespostaDaNotabig, idDaRequisicao: string):
 // ── Inutilização (fiscal FIS-07 §6.2.3) ──────────────────────────────────────────
 
 // Os 422 "sem camada" da inutilização reconhecidos pelo texto (premissa, como a DV-26).
-const FRAGMENTOS_DA_INUTILIZACAO: { todos: string[]; motivoLocal: string }[] = [
+const FRAGMENTOS_DA_INUTILIZACAO: { todos: string[]; motivoLocal: MotivoLocal }[] = [ // MotivoLocal: só os da lista fechada
   { todos: ['certificado'], motivoLocal: 'EMITENTE_SEM_CERTIFICADO' },
   { todos: ['producao'], motivoLocal: 'AMBIENTE_NAO_LIBERADO' },
 ]
@@ -177,11 +187,11 @@ const FRAGMENTOS_DA_INUTILIZACAO: { todos: string[]; motivoLocal: string }[] = [
 function erroDo422DaInutilizacao(resposta: RespostaDaNotabig, idDaRequisicao: string): ErroDoProvedor {
   const corpo = ehObjeto(resposta.corpo) ? resposta.corpo : {}
   const mensagem = mensagemDoCorpo(corpo)
-  const novo = (desfecho: DesfechoDoErro, campos: CampoRecusado[], extras: Record<string, unknown>) =>
+  const novo = (desfecho: DesfechoDoErro, campos: CampoRecusado[], extras: ExtrasDoErro) => // extras com tipo fechado: um campo errado não compila
     new ErroDoProvedor(desfecho, mensagem, resposta.status, campos, extras, idDaRequisicao, resposta.segundosParaEsperar)
 
   const usados = Array.isArray(corpo.numeros_usados) ? corpo.numeros_usados.filter((n): n is number => Number.isInteger(n)) : []
-  if (usados.length > 0) return novo('RECUSADO_ANTES_DA_SEFAZ', [], { camada: textoOuNulo(corpo.camada), numerosUsados: usados })
+  if (usados.length > 0) return novo('RECUSADO_ANTES_DA_SEFAZ', [], { camada: camadaConhecida(corpo.camada), numerosUsados: usados })
   if (corpo.camada === 'sefaz')
     return novo('RECUSADO_PELA_SEFAZ', [], { camada: 'sefaz', codigoSefaz: textoOuNulo(corpo.codigo_sefaz), motivo: textoOuNulo(corpo.motivo) })
   const texto = semAcento(mensagem)

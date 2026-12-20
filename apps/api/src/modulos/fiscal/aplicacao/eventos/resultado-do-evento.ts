@@ -12,7 +12,7 @@ import { mascararCnpj } from '../../dominio/cnpj'
 import type { ErroDoProvedor } from '../portas/erro-do-provedor'
 import { eventoPodeIrPara, type SituacaoDoEvento } from '../../dominio/evento'
 import type { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
-import type { Diario } from '../portas/diario'
+import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (log), que vale para todos os módulos (ADR-007)
 import type { EventoDoProvedor } from '../portas/emissor-fiscal'
 import type { MudancasDoEvento, RegistroDeEventos, RegistroDoEvento } from '../portas/registro-de-eventos'
 
@@ -41,8 +41,8 @@ export class ResultadoDoEvento {
     switch (erro.desfecho) {
       case 'RECUSADO_PELA_SEFAZ': {
         // A Sefaz recusou o evento: guarda o código e o motivo dela (ou o nosso código, no HTTP 501).
-        const codigoSefaz = typeof erro.extras.codigoSefaz === 'string' ? erro.extras.codigoSefaz : null
-        const motivo = typeof erro.extras.motivo === 'string' ? erro.extras.motivo : traduzido.codigo
+        const codigoSefaz = erro.extras.codigoSefaz ?? null //    texto da Sefaz ou null (o tipo ExtrasDoErro já garante)
+        const motivo = erro.extras.motivo ?? traduzido.codigo // sem motivo da Sefaz, fica o nosso código
         await this.mudarSituacao(evento, 'RECUSADO', idDaRequisicao, { codigoSefaz, motivo, protocolo: null })
         return
       }

@@ -6,7 +6,7 @@ import type { OpcoesDoFiscal } from '../../aplicacao/opcoes-do-fiscal'
 import type { ConsultaDoToken, IdentidadeDoToken } from '../../aplicacao/portas/consulta-do-token'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../../aplicacao/contexto'
-import type { Relogio } from '../../aplicacao/portas/relogio'
+import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio (ADR-007)
 
 // Relógio parado numa data escolhida pelo teste. As esperas (FIS-07) não esperam de verdade:
 // ficam anotadas em "esperas" (em milissegundos), para o teste contar.

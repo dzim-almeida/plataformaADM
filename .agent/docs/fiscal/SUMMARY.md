@@ -2,7 +2,7 @@
 
 > Reescrito (não acumulado) ao concluir uma spec avulsa ou a última spec de uma série (skill `doc` §7.1).
 
-_Última atualização: 2026-12-15 (FIS-11; produção pela configuração e portões da virada revistos)_
+_Última atualização: 2026-12-20 (fase 5 da refatoração: peças comuns da plataforma, licença pelo index.ts, ExtrasDoErro e fluxo comum dos eventos)_
 
 ## Onde o módulo está
 
@@ -36,15 +36,16 @@ As rotas `/v2/fiscal/*` são **só do admin** (`@RotaDoAdmin()`: 401 sem token, 
 - `infra/notabig/mapper-erros.ts` e `mapper-resposta.ts` — os únicos que conhecem os nomes da NotaBig
 - `dominio/nota.ts`, `evento.ts`, `inutilizacao.ts`, `numeracao.ts`, `arquivo.ts` — regras puras (situações sem regressão, alocação do número, buracos, nome de arquivo seguro)
 - `dominio/erros/` — todos os códigos, um arquivo por assunto (`nota`, `eventos`, `inutilizacao`, `numeracao`, `certificado`, `arquivos`, `erp`, `provedor`), e as tabelas de rejeição da Sefaz (`REJEICOES_COM_NUMERO_QUEIMADO`, `REJEICOES_DE_EVENTO`, `REJEICOES_DA_INUTILIZACAO`)
-- `aplicacao/portas/erro-do-provedor.ts` (`ErroDoProvedor`, o que a infra lança) e `aplicacao/erros-do-provedor.ts` (`traduzirErroDoProvedor`)
+- `aplicacao/portas/erro-do-provedor.ts` (`ErroDoProvedor`, o que a infra lança, com os extras tipados em `ExtrasDoErro` e o `MotivoLocal` fechado) e `aplicacao/erros-do-provedor.ts` (`traduzirErroDoProvedor`)
+- `aplicacao/eventos/enviar-evento.ts` — o fluxo comum do cancelamento e da carta (chamar, traduzir, gravar o resultado, relançar)
 - `tokens.ts` — os tokens (Symbol) de todas as portas; os testes trocam as implementações por eles
 - `aplicacao/nota/emitir-nota.ts`, `confirmar-nota.ts` — "registrar antes, confirmar depois" (E2) com gravação condicional (D-12 da 07)
 - `aplicacao/eventos/*`, `inutilizacao/*`, `arquivos/*`, `numeracao/*`, `certificado/*`, `token/*`, `tarefas/*`; `aplicacao/erp/*` reúne o que só existe para o ERP (rotas `/v2/erp/fiscal` e a ponte das rotas antigas)
-- `infra/legado/licencas-do-fiscal-sql.ts` — **o único** arquivo que lê as tabelas da licença e a ficha fiscal (só `SELECT`; vira `licenca.obterDireitos` na fase 5)
+- `infra/legado/licencas-do-fiscal-sql.ts` — **o único** arquivo que lê as tabelas da licença e a ficha fiscal (só `SELECT`); o `hwidRevogado` já vem do módulo `licenca` pelo `index.ts` dele, o resto vira `licenca.obterDireitos` quando a licença migrar
 - `http/erp-fiscal.guard.ts`, `http/emitente-do-erp.ts`, `aplicacao/erp/resolver-emitente.ts` — quem é o emitente da chamada do ERP
 - `http/esquemas/` — os schemas Zod, um arquivo por recurso (o `index.ts` lista os nomes que os controllers usam)
 - `infra/prisma/*` — os repositórios (alocação com `SELECT ... FOR UPDATE` em `registro-de-notas-prisma.ts`)
-- `infra/tarefas-agendadas.ts` — liga/remove a agenda da reconciliação no boot
+- `infra/tarefas-agendadas.ts` — liga/remove as agendas da reconciliação e da vigia do token no boot (estende `TarefasAgendadasNoBoot` da plataforma); relógio, diário e `casoDeUso` também vêm de `plataforma/`
 
 ## Como usar / integrar
 

@@ -9,7 +9,7 @@
 import { exigirDireitoFiscal, type LicencaFiscal } from '../../dominio/direito-fiscal'
 import { licencaFiscalNaoEncontrada, maquinaRevogadaNoToken } from '../../dominio/erros'
 import type { LicencasDoFiscal } from '../portas/licencas-do-fiscal'
-import type { Relogio } from '../portas/relogio'
+import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio, que vale para todos os módulos (ADR-007)
 
 // O emitente resolvido. "cnpj" e "ambiente" são null só quando a rota não exige módulo nem ficha
 // (a rota de config): sem ficha não há CNPJ para mostrar.

@@ -2,6 +2,21 @@
 
 > Acumulado, mais recente no topo. Uma entrada por spec concluída (ou por mudança de comportamento na trilha leve). Skill `doc` §7.2.
 
+## 2026-12-20 — Fase 5 da refatoração: peças comuns, licença pelo index.ts, extras com tipo e fluxo comum dos eventos (sem mudança de comportamento)
+
+**Módulos afetados:** fiscal (os testes de montagem do módulo passaram a trocar também o `LEITURA_DA_LICENCA`); usa `plataforma/` e o `index.ts` da `licenca` sem mudá-los
+**Onde:** apps/api/src/modulos/fiscal
+**Estado:** pronta. Nenhuma rota, resposta, código de erro, mensagem, status ou `openapi.json` mudou. Nomes das tarefas no pg-boss, crons, limites e linhas de log iguais.
+
+### Alterado
+- **Peças da plataforma (ADR-007):** `Relogio` e `Diario` de `plataforma/nucleo/`, `RelogioDoSistema` de `plataforma/tempo/`, `DiarioPino` de `plataforma/logs/` (com o nome `'fiscal'`), `casoDeUso` de `plataforma/montagem/`. `TarefasAgendadasDoFiscal` estende `TarefasAgendadasNoBoot` (dois grupos: reconciliação e vigia do token). Apagados `aplicacao/portas/relogio.ts`, `aplicacao/portas/diario.ts`, `infra/relogio-do-sistema.ts`, `infra/diario-pino.ts` e o `casoDeUso` local.
+- **Licença:** `infra/legado/licencas-do-fiscal-sql.ts` pede o `hwidRevogado` ao módulo `licenca` (só pelo `index.ts`); a porta `LicencasDoFiscal` e o `LicencaFiscal` não mudam. O `FiscalModule` importa o `LicencaModule`.
+- **`ExtrasDoErro`:** os extras do `ErroDoProvedor` têm tipo fechado (`CamadaDaRecusa`, `MotivoLocal` com os 6 motivos, `RespostaDaSefazNoErro`, `nota`, `prazoEncerrado`, `numerosUsados`, `arquivoCorrompido`). Sem leituras com `typeof erro.extras.x` nem `as` nos casos de uso. Um motivo escrito errado não compila (`testes/extras-do-erro.test.ts`). Único efeito interno: na inutilização com `numeros_usados`, a camada guardada nos extras é só uma das conhecidas (ou `null`); ninguém a lê nesse caminho.
+- **Fluxo comum dos eventos:** `aplicacao/eventos/enviar-evento.ts` (`enviarEvento` e `traduzirErroDoEvento`). `cancelar-nota.ts` e `corrigir-nota.ts` passam só o que muda (`RegrasDoEvento`). Os casos de uso do ERP antigo não repetiam o trecho e ficaram como estavam.
+
+### Verificação (2026-12-20)
+- `npm run test:api` com PostgreSQL local descartável verde em cada commit (unidade 785 e integração 433; o teste novo de tipo é o +2 da unidade); `typecheck`, `fronteiras` e `openapi:conferir` limpos.
+
 ## 2026-12-20 — Fase 4 da refatoração: estrutura do módulo reorganizada (sem mudança de comportamento)
 
 **Módulos afetados:** fiscal (só ele; os testes de `apps/api/testes/` mudaram só a linha de import dos tokens)

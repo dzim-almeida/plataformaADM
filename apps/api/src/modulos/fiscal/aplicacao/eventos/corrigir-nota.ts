@@ -10,27 +10,38 @@
 // - ficou ENVIANDO e o texto é OUTRO → 409, sem chamar (duas cartas "no escuro"
 //   deixariam incerto qual ficou valendo);
 // - nos outros casos → carta nova, com a próxima "ordem".
+//
+// A chamada à NotaBig, a tradução do erro e a gravação do resultado são a peça
+// comum enviar-evento.ts (fase 5 da refatoração): aqui fica o que é próprio da
+// carta (cupom, limite de 20, escolha da linha, permissão e mensagem).
 // ============================================================================
-import {
-  cartaAnteriorSemResposta, cartaNaoPermitidaNoCupom, emitenteSemCertificado, eventoEmProcessamento, eventoRecusadoPelaNotabig,
-  limiteDeCartasAtingido, notaNaoAutorizada, notaNaoEncontrada, respostaInesperadaDaNotabig, traduzirRecusaDoEvento,
-} from '../../dominio/erros'
-// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
-import { ErroDoProvedor } from '../portas/erro-do-provedor'
-// traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
-import { traduzirErroDoProvedor } from '../erros-do-provedor'
+// Os erros de negócio que a carta usa (os comuns aos eventos estão em enviar-evento.ts).
+import { cartaAnteriorSemResposta, cartaNaoPermitidaNoCupom, eventoEmProcessamento, limiteDeCartasAtingido } from '../../dominio/erros'
 import { MAXIMO_DE_CARTAS } from '../../dominio/evento'
 import { MODELO } from '../../dominio/tipo-documento'
-import type { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
 import type { ConfirmarNota } from '../nota/confirmar-nota'
+// A peça comum dos eventos: chamar a NotaBig, traduzir o erro, gravar o resultado e relançar.
+import { enviarEvento, type RegrasDoEvento } from './enviar-evento'
 import { hashDoTexto } from './hash-do-texto'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../contexto'
-import type { EmissorFiscal, EventoDoProvedor, NotaCorrigida, NotaDoProvedor } from '../portas/emissor-fiscal'
+import type { EmissorFiscal, EventoDoProvedor, NotaDoProvedor } from '../portas/emissor-fiscal'
 import type { RegistroDeEventos, RegistroDoEvento } from '../portas/registro-de-eventos'
 import type { RegistroDaNota, RegistroDeNotas } from '../portas/registro-de-notas'
 import type { ResultadoDoEvento } from './resultado-do-evento'
+
+// O que é próprio da carta na tradução do erro (tabela §4.3 da FIS-05).
+const REGRAS_DA_CARTA: RegrasDoEvento = {
+  tipo: 'CARTA_DE_CORRECAO', // 784 (cupom) vira 409 pela tabela REJEICOES_DE_EVENTO; os outros, 422 CARTA_RECUSADA_PELA_SEFAZ
+  permissao: 'nfe:corrigir', // a permissão citada no 403
+  mensagemSemResposta: 'A carta pode ter sido registrada na Sefaz. Repita o pedido com o MESMO texto para confirmar.',
+  // Os motivos do 422 "sem camada" que só valem na carta (depois dos comuns: não autorizada e sem certificado).
+  motivosProprios: {
+    LIMITE_DE_CARTAS_ATINGIDO: () => limiteDeCartasAtingido(), //      já há 20 cartas → 409
+    CARTA_NAO_PERMITIDA_NO_CUPOM: () => cartaNaoPermitidaNoCupom(), // NFC-e não aceita carta → 409
+  },
+}
 
 // O que a carta devolve ao controller.
 export type ResultadoDaCarta = {
@@ -83,53 +94,20 @@ export class CorrigirNota {
       if (evento === null) throw eventoEmProcessamento()
     }
 
-    // 5. Chama a NotaBig.
-    let resposta: NotaCorrigida
-    try {
-      resposta = await this.emissor.corrigir({ ...entrada, cnpj, ref })
-    } catch (erro) {
-      if (!(erro instanceof ErroDoProvedor)) throw erro
-      const traduzido = this.traduzir(erro, ref, cnpj)
-      await this.resultado.erro(evento, erro, traduzido, idDaRequisicao) // a nota NÃO muda (D-5)
-      throw traduzido
-    }
-
-    // 6. Sucesso: evento REGISTRADO (com a sequência, se veio) e a nota continua AUTORIZADA (só atualiza).
-    const eventoFinal = await this.resultado.registrado(evento, resposta.carta, idDaRequisicao)
-    const notaFinal = await this.confirmar.aplicar(nota, resposta.nota, idDaRequisicao)
+    // 5. Chama a NotaBig pela peça comum: no erro ela traduz, grava na carta e relança (a nota NÃO muda, D-5).
+    // 6. No sucesso: carta REGISTRADA (com a sequência, se veio) e a nota continua AUTORIZADA (só atualiza).
+    const pecas = { resultado: this.resultado, confirmar: this.confirmar } // as duas peças que o fluxo comum usa
+    const enviado = await enviarEvento(pecas, {
+      ref, cnpj, idDaRequisicao, evento, nota, //                  quem é e os nossos dois registros
+      chamar: () => this.emissor.corrigir({ ...entrada, cnpj, ref }), // a chamada à NotaBig
+      eventoDaResposta: resposta => resposta.carta, //             o evento está no campo "carta" da resposta
+      regras: REGRAS_DA_CARTA, //                                  o que muda na tradução do erro
+    })
     return {
-      nota: resposta.nota,
-      carta: resposta.carta,
-      registro: this.opcoes.anexarRegistro ? notaFinal : null,
-      evento: this.opcoes.anexarRegistro ? eventoFinal : null,
-    }
-  }
-
-  // Tabela §4.3 da FIS-05 (carta): do erro da NotaBig para o nosso código.
-  private traduzir(erro: ErroDoProvedor, ref: string, cnpj: string): ErroDeNegocio {
-    switch (erro.desfecho) {
-      case 'RECUSADO_PELA_SEFAZ':
-        // 784 (cupom) vira 409 pela tabela REJEICOES_DE_EVENTO; os outros, 422 CARTA_RECUSADA_PELA_SEFAZ.
-        return traduzirRecusaDoEvento('CARTA_DE_CORRECAO', {
-          codigoSefaz: typeof erro.extras.codigoSefaz === 'string' ? erro.extras.codigoSefaz : null,
-          motivo: typeof erro.extras.motivo === 'string' ? erro.extras.motivo : null,
-        })
-      case 'RECUSADO_ANTES_DA_SEFAZ':
-        if (erro.extras.motivoLocal === 'NOTA_NAO_AUTORIZADA') return notaNaoAutorizada(ref, cnpj)
-        if (erro.extras.motivoLocal === 'EMITENTE_SEM_CERTIFICADO') return emitenteSemCertificado()
-        if (erro.extras.motivoLocal === 'LIMITE_DE_CARTAS_ATINGIDO') return limiteDeCartasAtingido()
-        if (erro.extras.motivoLocal === 'CARTA_NAO_PERMITIDA_NO_CUPOM') return cartaNaoPermitidaNoCupom()
-        return eventoRecusadoPelaNotabig(erro)
-      case 'NAO_ENCONTRADO':
-        return notaNaoEncontrada()
-      case 'EM_ANDAMENTO':
-        return respostaInesperadaDaNotabig()
-      default:
-        return traduzirErroDoProvedor(erro, {
-          quando404: notaNaoEncontrada(),
-          permissao: 'nfe:corrigir',
-          mensagemSemResposta: 'A carta pode ter sido registrada na Sefaz. Repita o pedido com o MESMO texto para confirmar.',
-        })
+      nota: enviado.resposta.nota, //                                  a nota como a NotaBig devolveu
+      carta: enviado.resposta.carta, //                                sequência, código, motivo e protocolo da carta
+      registro: this.opcoes.anexarRegistro ? enviado.registro : null, // só com FISCAL_ANEXAR_REGISTRO=true
+      evento: this.opcoes.anexarRegistro ? enviado.evento : null, //    idem
     }
   }
 }

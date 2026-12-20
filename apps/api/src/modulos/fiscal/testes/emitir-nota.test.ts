@@ -5,7 +5,7 @@ import { EmitirNota } from '../aplicacao/nota/emitir-nota'
 import type { OpcoesDoFiscal } from '../aplicacao/opcoes-do-fiscal'
 import type { PedidoDeNota } from '../aplicacao/portas/emissor-fiscal'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
-import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
+import { ErroDoProvedor, type MotivoLocal } from '../aplicacao/portas/erro-do-provedor' // MotivoLocal: a lista fechada de motivos (fase 5)
 import { EmissorEmMemoria, umaNota } from './em-memoria/emissor-em-memoria'
 import { opcoesDeTeste } from './em-memoria/portas-em-memoria'
 import { DiarioEmMemoria, RegistroDeNotasEmMemoria, umRegistro } from './em-memoria/registro-de-notas-em-memoria'
@@ -108,7 +108,8 @@ describe('EmitirNota', () => {
   })
 
   it('3c. 422 número usado, sem certificado e produção (por texto) → RECUSADA e 409', async () => {
-    const casos: [string, string, string, string][] = [
+    // O 1º item de cada caso é um MotivoLocal: um motivo escrito errado aqui não compila.
+    const casos: [MotivoLocal, string, string, string][] = [
       ['NUMERO_JA_USADO', 'O número 1 da série 1 já foi usado.', 'NUMERO_JA_USADO', 'O número 1 da série 1 já foi usado.'],
       ['EMITENTE_SEM_CERTIFICADO', 'CNPJ sem certificado ativo.', 'EMITENTE_SEM_CERTIFICADO',
         'O CNPJ emitente não tem certificado ativo na NotaBig. Envie o certificado (POST /v2/fiscal/certificados) e tente de novo.'],
