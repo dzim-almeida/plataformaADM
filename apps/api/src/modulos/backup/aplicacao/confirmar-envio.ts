@@ -8,7 +8,7 @@
 import { arquivoAusente, envioNaoEncontrado, naoConfigurado, tamanhoDivergente } from '../dominio/erros'
 import type { ArmazenamentoNaNuvem } from './portas/armazenamento-na-nuvem'
 import type { BackupRepositorio } from './portas/backup-repositorio'
-import type { Relogio } from './portas/relogio'
+import type { Relogio } from '../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 export class ConfirmarEnvio {
   constructor(

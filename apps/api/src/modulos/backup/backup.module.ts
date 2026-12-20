@@ -11,7 +11,11 @@ import { Module, type Provider } from '@nestjs/common'
 import type { Logger } from 'pino'
 import { BancoDeDados } from '../../plataforma/banco/banco-de-dados'
 import { CONFIGURACAO, type Configuracao } from '../../plataforma/config/configuracao'
+import { DiarioPino } from '../../plataforma/logs/diario-pino' // o diário comum (pino), que recebe o nome do módulo (ADR-007)
 import { LOGGER } from '../../plataforma/logs/logger'
+import { casoDeUso } from '../../plataforma/montagem/caso-de-uso' // o atalho comum para registrar um caso de uso (ADR-007)
+import type { Relogio } from '../../plataforma/nucleo/relogio' // a porta comum do relógio (ADR-007)
+import { RelogioDoSistema } from '../../plataforma/tempo/relogio-do-sistema' // o relógio de verdade, único para todos os módulos (ADR-007)
 // O módulo licenca (só pela porta da frente): de lá vem a leitura das licenças que o backup usa.
 import { LEITURA_DA_LICENCA, LicencaModule, type LeituraDaLicenca } from '../licenca'
 import { BaixarPeloSuporte } from './aplicacao/baixar-pelo-suporte'
@@ -21,7 +25,6 @@ import { ConsultarStatus } from './aplicacao/consultar-status'
 import { ListarEventos } from './aplicacao/listar-eventos'
 import { MontarPainel } from './aplicacao/montar-painel'
 import type { OpcoesDoBackup } from './aplicacao/opcoes-do-backup'
-import type { Relogio } from './aplicacao/portas/relogio'
 import { SolicitarEnvio } from './aplicacao/solicitar-envio'
 import { SolicitarRestauracao } from './aplicacao/solicitar-restauracao'
 import { AplicarRetencao } from './aplicacao/tarefas/aplicar-retencao'
@@ -34,26 +37,14 @@ import { BackupsController } from './http/backups.controller'
 import { ErpBackupsController } from './http/erp-backups.controller'
 import { MaquinaNaoRevogadaGuard } from './http/maquina-nao-revogada.guard'
 import { ArmazenamentoR2 } from './infra/armazenamento-r2'
-import { DiarioPino } from './infra/diario-pino'
 import { BackupRepositorioSql } from './infra/legado/backup-repositorio-sql'
 import { LicencasDoBackupSql } from './infra/legado/licencas-do-backup-sql'
 import { RegistroDeAuditoriaSql } from './infra/legado/registro-de-auditoria-sql'
-import { RelogioDoSistema } from './infra/relogio-do-sistema'
-import { DIARIO, TarefasAgendadasDoBackup } from './infra/tarefas-agendadas'
-
-// Os tokens das portas do backup.
-export const BACKUP_REPOSITORIO = Symbol('BackupRepositorio')
-export const LICENCAS_DO_BACKUP = Symbol('LicencasDoBackup')
-export const ARMAZENAMENTO_NA_NUVEM = Symbol('ArmazenamentoNaNuvem')
-export const REGISTRO_DE_AUDITORIA = Symbol('RegistroDeAuditoria')
-export const RELOGIO = Symbol('Relogio')
-export const OPCOES_DO_BACKUP = Symbol('OpcoesDoBackup')
-
-// Atalho: "para criar <Classe>, chame new Classe(...) com estas dependências, nesta ordem".
-// (A ordem de "dependencias" é a ordem dos parâmetros do construtor.)
-function casoDeUso<T>(Classe: new (...args: never[]) => T, dependencias: (symbol | Function)[]): Provider {
-  return { provide: Classe, useFactory: (...portas: never[]) => new Classe(...portas), inject: dependencias }
-}
+import { TarefasAgendadasDoBackup } from './infra/tarefas-agendadas'
+// Os tokens das portas do backup (um Symbol por porta), todos em tokens.ts.
+import {
+  ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, DIARIO, LICENCAS_DO_BACKUP, OPCOES_DO_BACKUP, REGISTRO_DE_AUDITORIA, RELOGIO,
+} from './tokens'
 
 // As portas → implementações de verdade (os testes trocam estas por versões em memória).
 const portas: Provider[] = [
@@ -76,7 +67,8 @@ const portas: Provider[] = [
     inject: [CONFIGURACAO, LOGGER, RELOGIO],
   },
   // O diário das tarefas escreve no log da API (pino).
-  { provide: DIARIO, useFactory: (logger: Logger) => new DiarioPino(logger), inject: [LOGGER] },
+  // "'backup'" é o nome do módulo que o DiarioPino carimba em toda linha ({ modulo: 'backup' }, como antes).
+  { provide: DIARIO, useFactory: (logger: Logger) => new DiarioPino(logger, 'backup'), inject: [LOGGER] },
   {
     provide: OPCOES_DO_BACKUP,
     useFactory: (config: Configuracao): OpcoesDoBackup => ({ limiteDiario: config.BACKUP_LIMITE_DIARIO }),

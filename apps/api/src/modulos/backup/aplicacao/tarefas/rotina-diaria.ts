@@ -11,7 +11,7 @@
 // ordem entre filas diferentes (SPEC-04 §7.1). Uma etapa que falha vai para o
 // diário e NÃO impede as seguintes (no legado cada uma tinha o próprio try/catch).
 // ============================================================================
-import type { Diario } from '../portas/diario'
+import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (plataforma/nucleo, ADR-007)
 
 // O que a rotina precisa de cada etapa: um "executar", com ou sem simulação.
 export interface EtapaDaRotina {

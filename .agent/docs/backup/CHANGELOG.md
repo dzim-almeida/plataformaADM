@@ -1,5 +1,22 @@
 # Backup — Histórico de alterações
 
+## 2026-12-20 — Backup e `legado-erp` usam as peças comuns da plataforma (refatoração da `/v2`, fase 3; ADR-007)
+
+**Módulos afetados:** backup, legado-erp (sem mudança de comportamento)
+**Onde:** `apps/api/src/modulos/backup/`, `apps/api/src/modulos/legado-erp/{backup,comum,fiscal}/`, testes em `apps/api/testes/`
+
+### Alterado
+- `Relogio` e `Diario` vêm de `plataforma/nucleo/`; `RelogioDoSistema` de `plataforma/tempo/`; `DiarioPino` de `plataforma/logs/` (com o nome `'backup'`); `casoDeUso` de `plataforma/montagem/`.
+- `TarefasAgendadasDoBackup` estende `TarefasAgendadasNoBoot`. Nomes no pg-boss (`backup.fechar-envios-pendurados`, `backup.rotina-diaria`), crons e linhas do diário iguais.
+- Tokens das portas (inclusive `DIARIO`) em `backup/tokens.ts`; `backup.module.ts`, a infra e os testes importam de lá.
+- `legado-erp`: `erp-backup-legado.controller.ts` usa o `@LicencaDoErp()` da plataforma no lugar do `doToken`; as duas validações "como o legado" viram `legado-erp/comum/validar-como-o-legado.ts`, que recebe o formato do erro (`ERRO_DO_BACKUP` ou `ERRO_DO_FISCAL`). `confirmouDuplicidade` foi para o `nfe-legado.controller.ts`, único que usa.
+
+### Removido
+- `backup/aplicacao/portas/{relogio,diario}.ts`, `backup/infra/{relogio-do-sistema,diario-pino}.ts`, o `casoDeUso` local do `backup.module.ts`, `legado-erp/backup/validar-como-o-legado.ts` e `legado-erp/fiscal/validar-fiscal-como-o-legado.ts`.
+
+### Verificação (resultado real, 2026-12-20)
+- `test:unidade` 83 arquivos / 783 testes; `fronteiras` sem violação (373 módulos); `typecheck` ok; `openapi:conferir` "em dia"; `npm run test:api` com PostgreSQL 16 local: 114 arquivos / 1216 testes (contratos do backup e do fiscal verdes); `mutacao -- backup`: 32 de 32.
+
 ## 2026-12-03 — Teste de mutação do backup vira script do projeto
 
 **Módulos afetados:** backup (testes)

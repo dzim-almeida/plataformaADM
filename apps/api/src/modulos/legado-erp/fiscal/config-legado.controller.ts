@@ -13,7 +13,8 @@ import { AtivarEmissaoDoErp, ConsultarConfigDoErpAntigo, EnviarCertificadoDoErp,
 import { ativarEmissaoSchema, cadastrarCscSchema, enviarCertificadoSchema } from './esquemas-do-legado'
 import { FiltroDoFiscalLegado } from './filtro-do-fiscal-legado'
 import { erroDocumentoNaoSuportado, paraRespostaDaAtivacao, paraRespostaDaConfig, paraRespostaDoCertificado } from './traduzir-para-erp'
-import { validarFiscalComoOLegado } from './validar-fiscal-como-o-legado'
+// A validação comum das rotas antigas e o formato de erro do fiscal ('Estrutura JSON inválida' + { campo, mensagem }).
+import { ERRO_DO_FISCAL, validarComoOLegado } from '../comum/validar-como-o-legado'
 
 // O que todo caso de uso recebe: quem pediu (a licença) e o id da requisição (convertido para UUID, como nas rotas de nota).
 // Aqui não há emitente (nem sempre há ficha): CNPJ e ambiente vão vazios, só a licença importa.
@@ -43,7 +44,7 @@ export class ConfigLegadoController {
   @Post('certificado')
   @RotaDoErpLegada()
   async enviarCertificado(@Req() req: Request, @Body() corpo: unknown) {
-    const dados = validarFiscalComoOLegado(enviarCertificadoSchema, corpo, req.url)
+    const dados = validarComoOLegado(enviarCertificadoSchema, corpo, req.url, ERRO_DO_FISCAL) // erro no formato antigo do fiscal
     const enviado = await this.certificado.executar({ ...contextoDaLicenca(req), licencaId: req.erp!.licencaId, arquivoBase64: dados.arquivo_base64, senha: dados.senha })
     return paraRespostaDoCertificado(enviado)
   }
@@ -51,7 +52,7 @@ export class ConfigLegadoController {
   @Post('ativacao')
   @RotaDoErpLegada()
   async ativar(@Req() req: Request, @Body() corpo: unknown) {
-    const dados = validarFiscalComoOLegado(ativarEmissaoSchema, corpo, req.url)
+    const dados = validarComoOLegado(ativarEmissaoSchema, corpo, req.url, ERRO_DO_FISCAL) // erro no formato antigo do fiscal
     // Como o legado: o CNPJ do emitente precisa ter 14 dígitos (senão, 400 com este código e esta frase).
     if (dados.emitente.cnpj.replace(/\D/g, '').length !== 14)
       throw new ErroNoFormatoLegado(400, { statusCode: 400, path: req.url, message: 'O CNPJ da empresa não foi informado em Dados da Empresa.', codigo: 'EMITENTE_SEM_CNPJ' })
@@ -68,7 +69,7 @@ export class ConfigLegadoController {
   @Post('csc')
   @RotaDoErpLegada()
   cadastrarCsc(@Req() req: Request, @Body() corpo: unknown): never {
-    validarFiscalComoOLegado(cadastrarCscSchema, corpo, req.url)
+    validarComoOLegado(cadastrarCscSchema, corpo, req.url, ERRO_DO_FISCAL) // erro no formato antigo do fiscal
     const antigo = erroDocumentoNaoSuportado(req.url)
     throw new ErroNoFormatoLegado(antigo.status, antigo.corpo)
   }
