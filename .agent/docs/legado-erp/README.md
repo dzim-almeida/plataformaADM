@@ -34,6 +34,7 @@ A lista de referência das rotas que o ERP chama é `docs/erp-portas-de-entrada.
 
 - **Responder igual.** Inclusive formatos estranhos do legado (`{ msg, data }`, erro em `mensagem`, objeto puro). Não "melhore" a resposta.
 - **Sem regra de negócio.** Se precisa decidir algo, a decisão é do módulo, exposta no `index.ts` dele.
+- **Validação num lugar só.** Corpo, cabeçalho e query das rotas antigas passam por `comum/validar-como-o-legado.ts`, com o formato de erro do assunto (`ERRO_DO_BACKUP`, `ERRO_DO_FISCAL`). Assunto novo com formato diferente ganha uma constante nova ali, não uma cópia da função.
 - **Duplicadas apontam para o mesmo tradutor** (`/licenca/conectar` e `/erp/conectar`).
 - **Aceita chamada sem `X-ERP-Versao`** (o ERP antigo não manda), mas registra a chamada por rota para o indicador "chamadas às rotas antigas".
 - **Nenhuma rota vira no nginx sem o teste de contrato dela verde.**

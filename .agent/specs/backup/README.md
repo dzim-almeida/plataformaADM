@@ -62,8 +62,8 @@ As specs 02 a 04 andam sem a LIC-05 (já escritas com a regra dela). A 01 e a 05
 | `apps/api/src/modulos/backup/dominio/` | 02 |
 | `apps/api/src/modulos/backup/aplicacao/` | 02 (e `tarefas/rotina-diaria.ts` na 04) |
 | `apps/api/src/modulos/backup/infra/legado/`, `infra/armazenamento-r2.ts` | 03 |
-| `apps/api/src/modulos/backup/infra/tarefas-agendadas.ts`, `infra/diario-pino.ts` | 04 |
-| `apps/api/src/modulos/backup/http/`, `backup.module.ts`, `index.ts` | 03 |
+| `apps/api/src/modulos/backup/infra/tarefas-agendadas.ts` (o `DiarioPino` mora em `plataforma/logs/` desde a fase 3 da refatoração) | 04 |
+| `apps/api/src/modulos/backup/http/`, `backup.module.ts`, `tokens.ts`, `index.ts` | 03 |
 | `apps/api/src/modulos/legado-erp/backup/`, `legado-erp.module.ts` | 05 |
 | `apps/api/src/modulos/legado-erp/testes/contrato/backup/` | 01 (gravações), 05 (teste do adaptador) |
 | `apps/server/src/features/cron/cron.service.ts` | 06, 08 |
