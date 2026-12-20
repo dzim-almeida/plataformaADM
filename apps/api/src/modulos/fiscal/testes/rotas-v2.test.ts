@@ -6,6 +6,7 @@ import { Global, Module, type INestApplication, type MiddlewareConsumer, type Ne
 import { Test } from '@nestjs/testing'
 import { AGENDADOR } from '../../../plataforma/agendador/agendador'
 import { CONFIGURACAO } from '../../../plataforma/config/configuracao'
+import { CONFIGURACAO_DO_FISCAL } from '../config' // o token das variáveis do fiscal (decisão E-2)
 import { HttpModule } from '../../../plataforma/http/http.module'
 import { LOGGER } from '../../../plataforma/logs/logger'
 import { RegistroDeRequisicaoMiddleware } from '../../../plataforma/logs/registro-de-requisicao.middleware'
@@ -52,10 +53,11 @@ async function subirApp(configFiscal: Record<string, unknown>) {
   @Module({
     providers: [
       { provide: CONFIGURACAO, useValue: config }, { provide: LOGGER, useValue: log.logger },
+      { provide: CONFIGURACAO_DO_FISCAL, useValue: config }, // o mesmo objeto como variáveis do fiscal (ele lê só as chaves dele)
       // FIS-07: a tarefa de reconciliação pede o agendador no boot; aqui um falso, sem pg-boss.
       { provide: AGENDADOR, useValue: { registrar: async () => {}, remover: async () => {} } },
     ],
-    exports: [CONFIGURACAO, LOGGER, AGENDADOR],
+    exports: [CONFIGURACAO, CONFIGURACAO_DO_FISCAL, LOGGER, AGENDADOR],
   })
   class BaseDeTeste implements NestModule {
     configure(consumidor: MiddlewareConsumer) { consumidor.apply(RegistroDeRequisicaoMiddleware).forRoutes('{*caminho}') }

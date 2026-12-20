@@ -9,6 +9,8 @@
 | Bloqueia     | [FIS-06](./SPEC-06-ARQUIVOS-DA-NOTA-FISCAL.md) **parte B** (arquivos de eventos), só na verificação real |
 | Referência   | OpenAPI da NotaBig (cópia de referência com dados fictícios em `docs/fiscal-v2/notabig-openapi-referencia.yml` da `feat/plataforma`): `POST /nfe/{ref}/cancelamento`, `POST /nfe/{ref}/carta-correcao`, schemas `PedidoCancelamento`, `NotaCancelada`, `PedidoCartaCorrecao`, `NotaCartaCorrecao`, `Evento`, `RecusaSefaz`; plano [`09`](../../../../docs/fiscal-v2/09-plano-primeira-entrega-notabig.md) §6; [`10`](../../../../docs/fiscal-v2/10-pendencias-e-divergencias-notabig.md) §1.2 (P10) e §4 (N1, N3); regra [`api-contract`](../../../rules/api-contract.md); skill [`migration`](../../../skills/migration/SKILL.md) |
 
+> **Revisão 2 (2026-12-20):** decisão E-1 do dono (refatoração, fase 6): a mensagem de `NOTA_NAO_AUTORIZADA` (§4.3) perdeu o trecho "Consulte a situação em GET /v2/fiscal/nfe/`<ref>`?cnpj=`<cnpj>`." e passou a ser só "Só dá para cancelar ou corrigir uma nota autorizada.". Código, tipo e status (409) não mudaram; o ERP antigo recebe o texto fixo do `legado-erp`, que não mudou.
+
 > **Revisão 1 (2026-12-13) — implementação (decisões aprovadas pelo usuário; desvios registrados aqui em vez de edição silenciosa):**
 > - **Aprovadas** as decisões D-1 a D-10 (em especial **D-3**: guardar só o hash do texto; **D-6**: 200 em vez de 201).
 > - **Migração:** `apps/api/prisma/migrations/20261213181254_fiscal_evento_da_nota/` (gerada com `migrate dev --create-only` em banco descartável e revisada: só os dois `CREATE TYPE`, o `CREATE TABLE`, os dois índices e a FK `ON DELETE RESTRICT`; nada no `public`, nenhum `ALTER` em `fiscal.nota`). Comentário de cabeçalho acrescentado.

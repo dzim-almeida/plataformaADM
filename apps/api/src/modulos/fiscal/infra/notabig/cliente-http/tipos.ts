@@ -2,8 +2,8 @@
 // Os tipos do cliente HTTP da NotaBig: o que um adaptador pede e o que recebe de volta
 // (fiscal FIS-01 §6.4; FIS-05 §6.6; FIS-06 §6.2). Só tipos: nenhum código roda aqui.
 // ============================================================================
-// Configuracao: o objeto tipado com as variáveis de ambiente (só a plataforma lê o process.env).
-import type { Configuracao } from '../../../../../plataforma/config/configuracao'
+// ConfiguracaoDoFiscal: as variáveis de ambiente do fiscal, já conferidas (só a plataforma lê o process.env; decisão E-2).
+import type { ConfiguracaoDoFiscal } from '../../../config'
 
 // O pedido que um adaptador quer fazer.
 export interface PedidoParaANotabig {
@@ -44,4 +44,4 @@ export type RespostaDeArquivo =
   | ({ tipo: 'ERRO' } & RespostaDaNotabig)
 
 // O pedaço da configuração que o cliente usa.
-export type ConfiguracaoDoCliente = Pick<Configuracao, 'NOTABIG_URL_BASE' | 'NOTABIG_TOKEN' | 'NOTABIG_CHAVE_TESTE' | 'NOTABIG_TIMEOUT_MS'>
+export type ConfiguracaoDoCliente = Pick<ConfiguracaoDoFiscal, 'NOTABIG_URL_BASE' | 'NOTABIG_TOKEN' | 'NOTABIG_CHAVE_TESTE' | 'NOTABIG_TIMEOUT_MS'>

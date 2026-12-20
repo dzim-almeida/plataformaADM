@@ -11,6 +11,8 @@ import { chavesDeTeste, SEGREDO_DO_ADMIN_DE_TESTE } from '../../../../testes/con
 import { AGENDADOR } from '../../../plataforma/agendador/agendador'
 import { BancoModule } from '../../../plataforma/banco/banco.module'
 import { CONFIGURACAO } from '../../../plataforma/config/configuracao'
+import { configuracaoDoBackup } from '../../backup' // a parte da configuração do backup (pelo index.ts); ".token" é o nome das variáveis dele
+import { configuracaoDoFiscal } from '../../fiscal' // a parte da configuração do fiscal (pelo index.ts); ".token" é o nome das variáveis dele
 import { HttpModule } from '../../../plataforma/http/http.module'
 import { LOGGER, criarLogger } from '../../../plataforma/logs/logger'
 import { conferirRotasNoBoot } from '../../../plataforma/seguranca/conferir-rotas-no-boot'
@@ -45,11 +47,13 @@ export async function subirAdaptador(opcoes: { urlDoBanco: string; bucket: Armaz
   @Module({
     providers: [
       { provide: CONFIGURACAO, useValue: configuracao },
+      // O mesmo objeto também como variáveis do backup e do fiscal (decisão E-2): cada módulo lê só as chaves dele.
+      { provide: configuracaoDoBackup.token, useValue: configuracao }, { provide: configuracaoDoFiscal.token, useValue: configuracao },
       { provide: LOGGER, useValue: criarLogger({ LOG_NIVEL: 'fatal' }, new Writable({ write(_p, _c, fim) { fim() } })) },
       // Agendador que não faz nada: as tarefas do backup não interessam a estes testes.
       { provide: AGENDADOR, useValue: { registrar: async () => {}, remover: async () => {} } },
     ],
-    exports: [CONFIGURACAO, LOGGER, AGENDADOR],
+    exports: [CONFIGURACAO, configuracaoDoBackup.token, configuracaoDoFiscal.token, LOGGER, AGENDADOR],
   })
   class BaseDoAdaptador {}
 

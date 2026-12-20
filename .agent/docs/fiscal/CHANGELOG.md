@@ -2,6 +2,30 @@
 
 > Acumulado, mais recente no topo. Uma entrada por spec concluída (ou por mudança de comportamento na trilha leve). Skill `doc` §7.2.
 
+## 2026-12-20 — Fase 6 da refatoração (E-2): variáveis do fiscal no próprio módulo
+
+**Módulos afetados:** fiscal (sem mudança de comportamento)
+**Onde:** `apps/api/src/modulos/fiscal/config.ts`
+
+### Alterado
+- `config.ts` declara `NOTABIG_URL_BASE`, `NOTABIG_TOKEN`, `NOTABIG_CHAVE_TESTE`, `NOTABIG_TIMEOUT_MS`, `FISCAL_AMBIENTES_LIBERADOS`, `FISCAL_AVISO_VENCIMENTO_DIAS`, `FISCAL_ANEXAR_REGISTRO`, `FISCAL_URL_ASSINADA_SEGREDO`, `FISCAL_RECONCILIACAO_ATIVA` e `FISCAL_RECONCILIACAO_IDADE_MINIMA_MINUTOS` (nomes, padrões e mensagens iguais), e as quatro regras que cruzam variáveis, na mesma ordem (URL+token juntos; segredo das URLs assinadas; chave de teste x produção; idade mínima x `NOTABIG_TIMEOUT_MS`). O `index.ts` exporta a parte `configuracaoDoFiscal`.
+- `fiscal.module.ts`, `infra/tarefas-agendadas.ts` e `infra/notabig/cliente-http/tipos.ts` usam `CONFIGURACAO_DO_FISCAL` / `ConfiguracaoDoFiscal` no lugar de `CONFIGURACAO` / `Configuracao`.
+
+## 2026-12-20 — Fase 6 da refatoração (E-1): duas mensagens de erro sem a rota da API
+
+**Módulos afetados:** fiscal (só o texto de duas mensagens); `legado-erp` sem mudança
+**Onde:** apps/api/src/modulos/fiscal/dominio/erros/
+**Estado:** pronta. Código, tipo e status dos dois erros iguais; rotas, respostas do ERP e `openapi.json` sem mudança.
+
+### Alterado
+- `NOTA_NAO_AUTORIZADA` (409): "Só dá para cancelar ou corrigir uma nota autorizada. ~~Consulte a situação em GET /v2/fiscal/nfe/`<ref>`?cnpj=`<cnpj>`.~~"
+- `NOTA_SEM_ARQUIVO_AUTORIZADO` (409): "Esta nota ainda não tem XML autorizado (ela está processando, foi rejeitada ou denegada). ~~Consulte a situação em GET /v2/fiscal/nfe/`<ref>`?cnpj=`<cnpj>`.~~"
+- `consultaDaNota` saiu de `dominio/erros/comum.ts`; `notaNaoAutorizada()`, `notaSemArquivoAutorizado()` e `traduzirErroDoEvento()` não recebem mais `ref` e `cnpj`.
+- O ERP antigo não via esses textos (a tradução do `legado-erp` usa "Nota fiscal nao autorizada" e "Arquivo não encontrado.").
+
+### Pendente
+- Duas mensagens ainda citam rota, sem decisão do dono: `dominio/erros/nota.ts` ("POST /v2/fiscal/certificados") e `dominio/erros/numeracao.ts` ("PUT /v2/fiscal/numeracao/…").
+
 ## 2026-12-20 — Fase 5 da refatoração: peças comuns, licença pelo index.ts, extras com tipo e fluxo comum dos eventos (sem mudança de comportamento)
 
 **Módulos afetados:** fiscal (os testes de montagem do módulo passaram a trocar também o `LEITURA_DA_LICENCA`); usa `plataforma/` e o `index.ts` da `licenca` sem mudá-los

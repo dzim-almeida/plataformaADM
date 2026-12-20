@@ -34,12 +34,12 @@ export class BaixarArquivo {
       return await this.arquivos.baixar(entrada)
     } catch (erro) {
       if (!(erro instanceof ErroDoProvedor)) throw erro // bug ou falha do banco: sobe como está (500)
-      throw this.traduzir(erro, entrada.qual, entrada.ref, entrada.cnpj)
+      throw this.traduzir(erro, entrada.qual)
     }
   }
 
   // Tabela §4.3 da FIS-06. O 404 e o 409 mudam de sentido com o arquivo pedido.
-  private traduzir(erro: ErroDoProvedor, qual: QualArquivo, ref: string, cnpj: string): ErroDeNegocio {
+  private traduzir(erro: ErroDoProvedor, qual: QualArquivo): ErroDeNegocio {
     // O 500 "não confere com o sha256": a infra marcou nos extras. Vence qualquer desfecho.
     if (erro.extras.arquivoCorrompido === true) return arquivoCorrompidoNaNotabig()
     switch (erro.desfecho) {
@@ -50,7 +50,7 @@ export class BaixarArquivo {
       case 'EM_ANDAMENTO':
         // O mapper chama o 409 de "EM_ANDAMENTO"; nestas rotas o 409 quer dizer "não há arquivo".
         // (O outro 409, "ref em mais de um CNPJ", não acontece: o cnpj vai sempre.)
-        return ehArquivoDeEvento(qual) ? eventoSemComprovante() : notaSemArquivoAutorizado(ref, cnpj)
+        return ehArquivoDeEvento(qual) ? eventoSemComprovante() : notaSemArquivoAutorizado()
       case 'RECUSADO_ANTES_DA_SEFAZ':
       case 'RECUSADO_PELA_SEFAZ':
         return respostaInesperadaDaNotabig() // 422 não está no contrato destas rotas

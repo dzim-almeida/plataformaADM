@@ -11,7 +11,6 @@
 import { Module, type Provider } from '@nestjs/common'
 import type { Logger } from 'pino'
 import { BancoDeDados } from '../../plataforma/banco/banco-de-dados'
-import { CONFIGURACAO, type Configuracao } from '../../plataforma/config/configuracao'
 import { DiarioPino } from '../../plataforma/logs/diario-pino' // o diário comum (pino), que recebe o nome do módulo (ADR-007)
 import { LOGGER } from '../../plataforma/logs/logger'
 import { casoDeUso } from '../../plataforma/montagem/caso-de-uso' // o atalho comum para registrar um caso de uso (ADR-007)
@@ -19,6 +18,8 @@ import { RelogioDoSistema } from '../../plataforma/tempo/relogio-do-sistema' // 
 // O módulo licenca (só pela porta da frente): de lá vem a leitura "hwid revogado" que o fiscal usa.
 import { LEITURA_DA_LICENCA, LicencaModule, type LeituraDaLicenca } from '../licenca'
 import { AssinarUrlDeArquivo } from './aplicacao/arquivos/assinar-url-de-arquivo'
+// As variáveis de ambiente do fiscal (e só elas), entregues pela plataforma com este token (decisão E-2).
+import { CONFIGURACAO_DO_FISCAL, type ConfiguracaoDoFiscal } from './config'
 import { AtivarEmissaoDoErp } from './aplicacao/erp/ativar-emissao-do-erp'
 import { BaixarArquivo } from './aplicacao/arquivos/baixar-arquivo'
 import { CancelarNota } from './aplicacao/eventos/cancelar-nota'
@@ -83,20 +84,20 @@ const portas: Provider[] = [
   {
     // As opções que os casos de uso podem ver (eles não leem a configuração direto).
     provide: OPCOES_DO_FISCAL,
-    useFactory: (config: Configuracao): OpcoesDoFiscal => ({
+    useFactory: (config: ConfiguracaoDoFiscal): OpcoesDoFiscal => ({
       notabigConfigurada: Boolean(config.NOTABIG_URL_BASE && config.NOTABIG_TOKEN),
       ambientesLiberados: config.FISCAL_AMBIENTES_LIBERADOS,
       diasDeAviso: config.FISCAL_AVISO_VENCIMENTO_DIAS,
       anexarRegistro: config.FISCAL_ANEXAR_REGISTRO,
       idadeMinimaDaReconciliacaoMinutos: config.FISCAL_RECONCILIACAO_IDADE_MINIMA_MINUTOS,
     }),
-    inject: [CONFIGURACAO],
+    inject: [CONFIGURACAO_DO_FISCAL], // só as variáveis do fiscal, não a configuração inteira
   },
   // Um único cliente HTTP da NotaBig, dividido por todos os adaptadores.
   {
     provide: CLIENTE_NOTABIG,
-    useFactory: (config: Configuracao, logger: Logger) => new ClienteHttpNotabig(config, logger.child({ modulo: 'fiscal' })),
-    inject: [CONFIGURACAO, LOGGER],
+    useFactory: (config: ConfiguracaoDoFiscal, logger: Logger) => new ClienteHttpNotabig(config, logger.child({ modulo: 'fiscal' })), // URL, token e tempo máximo vêm das variáveis do fiscal
+    inject: [CONFIGURACAO_DO_FISCAL, LOGGER], // só as variáveis do fiscal
   },
   { provide: CONSULTA_DO_TOKEN, useFactory: (cliente: ClienteHttpNotabig) => new TokenNotabig(cliente), inject: [CLIENTE_NOTABIG] },
   { provide: EMISSOR_FISCAL, useFactory: (cliente: ClienteHttpNotabig) => new EmissorNotabig(cliente), inject: [CLIENTE_NOTABIG] },
@@ -126,7 +127,7 @@ const portas: Provider[] = [
   { provide: FICHA_FISCAL, useFactory: (banco: BancoDeDados) => new FichaFiscalSql(banco), inject: [BancoDeDados] },
   // FIS-13: o segredo que assina as URLs de arquivo. Vazio quando a NotaBig não está configurada
   // (a configuração já recusa o boot se a NotaBig estiver ligada e o segredo faltar).
-  { provide: SEGREDO_DA_URL_ASSINADA, useFactory: (config: Configuracao) => config.FISCAL_URL_ASSINADA_SEGREDO ?? '', inject: [CONFIGURACAO] },
+  { provide: SEGREDO_DA_URL_ASSINADA, useFactory: (config: ConfiguracaoDoFiscal) => config.FISCAL_URL_ASSINADA_SEGREDO ?? '', inject: [CONFIGURACAO_DO_FISCAL] }, // o segredo, das variáveis do fiscal
   // O diário dos casos de uso escreve no log da API (pino).
   // "'fiscal'" é o nome do módulo que o DiarioPino carimba em toda linha ({ modulo: 'fiscal' }, como antes).
   { provide: DIARIO, useFactory: (logger: Logger) => new DiarioPino(logger, 'fiscal'), inject: [LOGGER] },

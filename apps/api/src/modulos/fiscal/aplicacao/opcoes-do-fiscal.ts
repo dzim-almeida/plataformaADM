@@ -3,7 +3,7 @@
 //
 // Os casos de uso NÃO podem ler a configuração da plataforma (regra de
 // fronteira "aplicacao-sem-infra"). O fiscal.module.ts monta este objeto a
-// partir da Configuracao e o entrega por um token, como o OpcoesDoBackup.
+// partir da ConfiguracaoDoFiscal (config.ts) e o entrega por um token, como o OpcoesDoBackup.
 // ============================================================================
 import { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
 

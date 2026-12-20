@@ -1,5 +1,20 @@
 # Plataforma — Histórico de alterações
 
+## 2026-12-20 — Configuração por módulo (refatoração da `/v2`, fase 6; decisão E-2)
+
+**Módulos afetados:** plataforma, backup, fiscal (sem mudança de comportamento)
+**Onde:** `apps/api/src/plataforma/config/`, `apps/api/src/app.module.ts`, `main.ts`, `simular-rotina-do-backup.ts`
+
+### Alterado
+- `configuracao.ts` declara só `NODE_ENV`, `PORT`, `DATABASE_URL`, `JWT_SECRET`, `LICENCA_PUBLIC_KEY`, `CORS_ORIGINS`, `LOG_NIVEL` e `ERP_VERSAO_MINIMA` (`esquemaDaPlataforma`). O token `CONFIGURACAO` entrega só elas (mais `licencaChavePublicaPem`).
+- Novo `ParteDaConfiguracao` (token, esquema, `conferir` opcional) e `lerConfiguracaoCompleta(partes, ambiente)`: junta os esquemas num só, confere de uma vez (mesmas mensagens, mesma ordem: plataforma → backup → fiscal), roda as regras que cruzam variáveis de cada parte e devolve a cada parte só as chaves dela. `lerConfiguracao(partes, ambiente)` devolve só a da plataforma. Variável declarada em duas partes é erro de programação.
+- `ConfigModule` virou `ConfigModule.com(partes)` (módulo dinâmico global). A lista `PARTES_DA_CONFIGURACAO` mora no `app.module.ts` (fora da plataforma) e é a mesma no `main.ts` e na simulação do backup.
+- Peças comuns de variável (`obrigatoria`, `listaSeparadaPorVirgula`, `booleano`, `vazioViraAusente`, `textoOpcional`) em `config/variaveis.ts`.
+- Testes: os da plataforma ficam em `config/testes/configuracao.test.ts` (+4 da junção); os do backup e do fiscal foram para `modulos/{backup,fiscal}/testes/config.test.ts`. Ambiente válido comum em `config/testes/apoio.ts`.
+
+### Verificação (2026-12-20)
+- Mensagens do boot comparadas com o `dist/` do `develop` (b328c6f) em 9 combinações de variáveis inválidas: idênticas.
+
 ## 2026-12-18 — Peças comuns na plataforma (refatoração da `/v2`, fase 1; ADR-007)
 
 **Módulos afetados:** plataforma (nenhum módulo muda nesta fase)

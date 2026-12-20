@@ -13,4 +13,4 @@ O Vitest roda os arquivos de teste em paralelo. Todos os `*.integracao.test.ts` 
 - Na configuração, `z.literal('').transform(...).or(z.coerce.number()...)` faz o Zod devolver só "Invalid input" quando o número é inválido: a mensagem com o NOME da variável se perde. `z.preprocess(valor => valor === '' ? undefined : valor, esquema.default(x))` mantém a mensagem e trata a linha vazia do `.env` como "use o padrão".
 
 ## Como aplicar
-Teste de integração novo pode limpar as tabelas do módulo à vontade (roda sozinho). Variável nova com padrão: use o `vazioViraAusente` de `plataforma/config/configuracao.ts`.
+Teste de integração novo pode limpar as tabelas do módulo à vontade (roda sozinho). Variável nova com padrão: use o `vazioViraAusente` de `plataforma/config/variaveis.ts` (desde a fase 6, E-2; a variável mora em `modulos/fiscal/config.ts`).

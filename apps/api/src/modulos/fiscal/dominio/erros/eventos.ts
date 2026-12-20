@@ -7,8 +7,8 @@
 import { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
 // RecusaDoProvedor: o formato mínimo de uma recusa do provedor (o ErroDoProvedor da aplicação cabe nele).
 import type { RecusaDoProvedor } from './provedor'
-// consultaDaNota, daSefaz e RespostaDaSefaz: pedaços de mensagem que vários arquivos de erro usam.
-import { consultaDaNota, daSefaz, type RespostaDaSefaz } from './comum'
+// daSefaz e RespostaDaSefaz: pedaços de mensagem que vários arquivos de erro usam.
+import { daSefaz, type RespostaDaSefaz } from './comum'
 
 // O tipo do evento, repetido aqui (o domínio de erros não importa o de eventos, para não criar ciclo).
 type TipoDoEvento = 'CANCELAMENTO' | 'CARTA_DE_CORRECAO'
@@ -55,9 +55,10 @@ export function cartaAnteriorSemResposta(): ErroDeNegocio {
 }
 
 // 409: só nota autorizada pode ser cancelada ou corrigida.
-export function notaNaoAutorizada(ref: string, cnpj: string): ErroDeNegocio {
-  return new ErroDeNegocio('NOTA_NAO_AUTORIZADA',
-    `Só dá para cancelar ou corrigir uma nota autorizada. Consulte a situação em ${consultaDaNota(ref, cnpj)}.`, 'CONFLITO')
+// A mensagem não cita rota da API (decisão E-1 do dono, 20/12/2026): quem chama pode não ser o painel.
+export function notaNaoAutorizada(): ErroDeNegocio {
+  // Mesmo código, mesmo tipo (409 CONFLITO); só o texto ficou sem o trecho "Consulte a situação em GET ...".
+  return new ErroDeNegocio('NOTA_NAO_AUTORIZADA', 'Só dá para cancelar ou corrigir uma nota autorizada.', 'CONFLITO')
 }
 
 // 422: a NotaBig recusou o pedido por um motivo que a plataforma não reconhece pelo texto.

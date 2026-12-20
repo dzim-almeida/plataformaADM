@@ -5,14 +5,14 @@
 import 'reflect-metadata' // precisa vir antes de qualquer decorator do Nest
 import { NestFactory } from '@nestjs/core'
 import helmet from 'helmet'
-import { AppModule } from './app.module'
+import { AppModule, PARTES_DA_CONFIGURACAO } from './app.module' // o módulo raiz e as partes da configuração dos módulos
 import { lerConfiguracao } from './plataforma/config/configuracao'
 import { criarLogger, LoggerDoNest } from './plataforma/logs/logger'
 import { conferirRotasNoBoot } from './plataforma/seguranca/conferir-rotas-no-boot'
 
 async function iniciar() {
-  // 1º confere a configuração: se faltar algo, para AQUI, antes de abrir a porta.
-  const configuracao = lerConfiguracao()
+  // 1º confere a configuração (a da plataforma e a de cada módulo): se faltar algo, para AQUI, antes de abrir a porta.
+  const configuracao = lerConfiguracao(PARTES_DA_CONFIGURACAO)
   const logger = criarLogger(configuracao)
 
   // Cria o app usando o pino também para os logs internos do Nest.

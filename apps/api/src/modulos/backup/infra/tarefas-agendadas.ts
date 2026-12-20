@@ -14,7 +14,7 @@
 import { Inject, Injectable } from '@nestjs/common' // "Injectable" deixa o Nest criar a classe; "Inject" diz qual token entregar
 import { AGENDADOR, type Agendador } from '../../../plataforma/agendador/agendador' // a porta do agendador (pg-boss) e o token dela
 import { TarefasAgendadasNoBoot, type GrupoDeTarefas } from '../../../plataforma/agendador/tarefas-agendadas-no-boot' // a classe base comum
-import { CONFIGURACAO, type Configuracao } from '../../../plataforma/config/configuracao' // a configuração validada no boot
+import { CONFIGURACAO_DO_BACKUP, type ConfiguracaoDoBackup } from '../config' // as variáveis do backup, validadas no boot (decisão E-2)
 import type { Diario } from '../../../plataforma/nucleo/diario' // a porta comum do diário (ADR-007)
 import { FecharEnviosPendurados } from '../aplicacao/tarefas/fechar-envios-pendurados' // a tarefa dos envios esquecidos
 import { RotinaDiariaDoBackup } from '../aplicacao/tarefas/rotina-diaria' // a rotina da madrugada (4 limpezas em ordem)
@@ -30,7 +30,7 @@ export const TAREFA_ROTINA_DIARIA = { nome: 'backup.rotina-diaria', cron: '0 1 *
 export class TarefasAgendadasDoBackup extends TarefasAgendadasNoBoot {
   constructor(
     @Inject(AGENDADOR) agendador: Agendador, // onde as tarefas são registradas ou removidas
-    @Inject(CONFIGURACAO) private readonly config: Pick<Configuracao, 'BACKUP_TAREFAS_ATIVAS'>, // só a chave que liga/desliga
+    @Inject(CONFIGURACAO_DO_BACKUP) private readonly config: Pick<ConfiguracaoDoBackup, 'BACKUP_TAREFAS_ATIVAS'>, // só a chave que liga/desliga
     private readonly rotinaDiaria: RotinaDiariaDoBackup, // o que roda à 01:00
     private readonly fecharPendurados: FecharEnviosPendurados, // o que roda a cada 10 minutos
     @Inject(DIARIO) diario: Diario, // onde vai a linha "LIGADAS" / "DESLIGADAS"
