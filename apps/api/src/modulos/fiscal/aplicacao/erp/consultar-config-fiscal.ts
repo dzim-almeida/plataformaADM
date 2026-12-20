@@ -6,9 +6,9 @@
 // chamar toda vez que abre a tela). Por isso este caso de uso nem recebe um
 // cliente da NotaBig. E nunca devolve certificado, senha ou token.
 // ============================================================================
-import type { LicencaFiscal } from '../dominio/direito-fiscal'
-import type { OpcoesDoFiscal } from './opcoes-do-fiscal'
-import type { Relogio } from './portas/relogio'
+import type { LicencaFiscal } from '../../dominio/direito-fiscal'
+import type { OpcoesDoFiscal } from '../opcoes-do-fiscal'
+import type { Relogio } from '../portas/relogio'
 
 // Os códigos que impedem emitir. O ERP decide o que mostrar por eles.
 export type PendenciaDoFiscal =

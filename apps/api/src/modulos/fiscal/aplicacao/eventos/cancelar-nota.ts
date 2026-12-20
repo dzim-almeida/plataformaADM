@@ -12,21 +12,21 @@
 import {
   emitenteSemCertificado, eventoEmProcessamento, eventoRecusadoPelaNotabig, notaNaoAutorizada, notaNaoEncontrada,
   prazoDeCancelamentoEncerrado, respostaInesperadaDaNotabig, traduzirRecusaDoEvento,
-} from '../dominio/erros'
+} from '../../dominio/erros'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
-import { ErroDoProvedor } from './portas/erro-do-provedor'
+import { ErroDoProvedor } from '../portas/erro-do-provedor'
 // traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
-import { traduzirErroDoProvedor } from './erros-do-provedor'
-import { situacaoAntesDeEnviarOEvento } from '../dominio/evento'
-import type { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
-import type { ConfirmarNota } from './confirmar-nota'
+import { traduzirErroDoProvedor } from '../erros-do-provedor'
+import { situacaoAntesDeEnviarOEvento } from '../../dominio/evento'
+import type { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
+import type { ConfirmarNota } from '../nota/confirmar-nota'
 import { hashDoTexto } from './hash-do-texto'
-import { exigirNotabigConfigurada, type OpcoesDoFiscal } from './opcoes-do-fiscal'
+import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
-import type { Contexto } from './contexto'
-import type { EmissorFiscal, EventoDoProvedor, NotaCancelada, NotaDoProvedor } from './portas/emissor-fiscal'
-import type { RegistroDeEventos, RegistroDoEvento } from './portas/registro-de-eventos'
-import type { RegistroDaNota, RegistroDeNotas } from './portas/registro-de-notas'
+import type { Contexto } from '../contexto'
+import type { EmissorFiscal, EventoDoProvedor, NotaCancelada, NotaDoProvedor } from '../portas/emissor-fiscal'
+import type { RegistroDeEventos, RegistroDoEvento } from '../portas/registro-de-eventos'
+import type { RegistroDaNota, RegistroDeNotas } from '../portas/registro-de-notas'
 import type { ResultadoDoEvento } from './resultado-do-evento'
 
 // O que o cancelamento devolve ao controller.

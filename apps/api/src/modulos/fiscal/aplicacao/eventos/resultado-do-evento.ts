@@ -7,14 +7,14 @@
 // ERRO de evento muda o registro da nota (D-5): no 422 da Sefaz o corpo pode
 // trazer código e motivo da recusa do EVENTO, não os da autorização (DV-42).
 // ============================================================================
-import { mascararCnpj } from '../dominio/cnpj'
+import { mascararCnpj } from '../../dominio/cnpj'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
-import type { ErroDoProvedor } from './portas/erro-do-provedor'
-import { eventoPodeIrPara, type SituacaoDoEvento } from '../dominio/evento'
-import type { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
-import type { Diario } from './portas/diario'
-import type { EventoDoProvedor } from './portas/emissor-fiscal'
-import type { MudancasDoEvento, RegistroDeEventos, RegistroDoEvento } from './portas/registro-de-eventos'
+import type { ErroDoProvedor } from '../portas/erro-do-provedor'
+import { eventoPodeIrPara, type SituacaoDoEvento } from '../../dominio/evento'
+import type { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
+import type { Diario } from '../portas/diario'
+import type { EventoDoProvedor } from '../portas/emissor-fiscal'
+import type { MudancasDoEvento, RegistroDeEventos, RegistroDoEvento } from '../portas/registro-de-eventos'
 
 // Os dados de um evento que podem ir para o log (CNPJ mascarado; nunca o texto nem o hash).
 function paraODiario(evento: RegistroDoEvento, idDaRequisicao: string) {

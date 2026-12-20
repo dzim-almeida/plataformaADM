@@ -1,7 +1,7 @@
 // Testes do adaptador do GET /eu contra a NotaBig falsa (fiscal FIS-01 §10.7 item 5; critérios 12 e 13).
 // Junta o adaptador de verdade, o cliente HTTP de verdade e o caso de uso: só a NotaBig é falsa.
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
-import { ConsultarToken } from '../aplicacao/consultar-token'
+import { ConsultarToken } from '../aplicacao/token/consultar-token'
 import { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
 import { ClienteHttpNotabig } from '../infra/notabig/cliente-http'
 import { TokenNotabig } from '../infra/notabig/token-notabig'

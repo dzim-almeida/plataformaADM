@@ -14,28 +14,28 @@
 // "numero" passou a opcional. Sem ele, o número sai do contador da série, na
 // MESMA transação que cria o registro (o número nunca vira buraco à toa).
 // ============================================================================
-import { exigirAmbienteLiberado } from '../dominio/ambiente'
-import { mascararCnpj } from '../dominio/cnpj'
+import { exigirAmbienteLiberado } from '../../dominio/ambiente'
+import { mascararCnpj } from '../../dominio/cnpj'
 // Os erros de negócio do fiscal (dominio/erros/ tem um arquivo por assunto e um index.ts que reexporta tudo).
 import {
   ambienteNaoLiberadoPelaNotabig, CODIGOS_QUE_QUEIMAM_O_NUMERO, emitenteSemCertificado, notaDenegadaPelaSefaz,
   notaRecusadaNaConferencia, numeracaoEsgotada, numeracaoNaoIniciada, numeroJaUsado, numeroOcupado, refEmProcessamento,
   refJaUsadaComOutroNumero, respostaInesperadaDaNotabig, traduzirRejeicaoDaSefaz,
-} from '../dominio/erros'
+} from '../../dominio/erros'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
-import { ErroDoProvedor } from './portas/erro-do-provedor'
+import { ErroDoProvedor } from '../portas/erro-do-provedor'
 // traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
-import { traduzirErroDoProvedor } from './erros-do-provedor'
-import { situacaoAntesDeEnviar } from '../dominio/nota'
-import { exigirModeloLiberado } from '../dominio/tipo-documento'
-import type { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
+import { traduzirErroDoProvedor } from '../erros-do-provedor'
+import { situacaoAntesDeEnviar } from '../../dominio/nota'
+import { exigirModeloLiberado } from '../../dominio/tipo-documento'
+import type { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
 import type { ConfirmarNota } from './confirmar-nota'
-import { exigirNotabigConfigurada, type OpcoesDoFiscal } from './opcoes-do-fiscal'
+import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
-import type { Contexto } from './contexto'
-import type { Diario } from './portas/diario'
-import type { EmissorFiscal, NotaDoProvedor, PedidoDeNota } from './portas/emissor-fiscal'
-import type { RegistroDaNota, RegistroDeNotas } from './portas/registro-de-notas'
+import type { Contexto } from '../contexto'
+import type { Diario } from '../portas/diario'
+import type { EmissorFiscal, NotaDoProvedor, PedidoDeNota } from '../portas/emissor-fiscal'
+import type { RegistroDaNota, RegistroDeNotas } from '../portas/registro-de-notas'
 
 // O que a emissão e a consulta devolvem ao controller.
 export type ResultadoDaNota = {

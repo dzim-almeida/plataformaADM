@@ -2,8 +2,8 @@
 // Caso de uso: os dados que a rota antiga GET /erp/fiscal/config precisa (fiscal FIS-13 §4.3).
 // Só LÊ a ficha local: nunca chama a NotaBig. O adaptador monta o texto das pendências.
 // ============================================================================
-import type { OpcoesDoFiscal } from './opcoes-do-fiscal'
-import type { FichaDaLoja, FichaFiscal } from './portas/ficha-fiscal'
+import type { OpcoesDoFiscal } from '../opcoes-do-fiscal'
+import type { FichaDaLoja, FichaFiscal } from '../portas/ficha-fiscal'
 
 export type ConfigParaOErpAntigo = {
   ficha: FichaDaLoja | null //         null = a licença não tem ficha fiscal

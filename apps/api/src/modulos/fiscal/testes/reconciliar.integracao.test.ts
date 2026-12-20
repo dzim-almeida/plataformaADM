@@ -2,8 +2,8 @@
 // itens 1 e 4; critérios 20 e 24). Banco descartável com as migrações do apps/api aplicadas.
 import { describe, it, expect, beforeAll, afterAll, beforeEach, inject } from 'vitest'
 import { ClienteDoPrisma } from '../../../plataforma/banco/prisma'
-import { ConfirmarNota } from '../aplicacao/confirmar-nota'
-import { ConsultarNota } from '../aplicacao/consultar-nota'
+import { ConfirmarNota } from '../aplicacao/nota/confirmar-nota'
+import { ConsultarNota } from '../aplicacao/nota/consultar-nota'
 import type { RegistroDaNota } from '../aplicacao/portas/registro-de-notas'
 import { ReconciliarNotasPendentes } from '../aplicacao/tarefas/reconciliar-notas-pendentes'
 import { RegistroDeNotasPrisma } from '../infra/prisma/registro-de-notas-prisma'

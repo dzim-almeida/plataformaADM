@@ -7,19 +7,19 @@
 // Na rejeição ou denegação da Sefaz o EmitirNota lança erro; para o ERP isso NÃO é erro HTTP
 // (o legado devolvia 201 com status "erro"), então aqui devolvemos a nota que ficou registrada.
 // ============================================================================
-import { cnpjDiferenteDaLicenca, chaveDeIdempotenciaJaUsada, notaDuplicadaSuspeita } from '../dominio/erros'
-import { textoDaAssinatura } from '../dominio/assinatura-da-nota'
-import { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
-import type { EmitirNota } from './emitir-nota'
+import { cnpjDiferenteDaLicenca, chaveDeIdempotenciaJaUsada, notaDuplicadaSuspeita } from '../../dominio/erros'
+import { textoDaAssinatura } from '../../dominio/assinatura-da-nota'
+import { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
+import type { EmitirNota } from '../nota/emitir-nota'
 import { hashDaAssinatura } from './hash-da-assinatura'
 import { daNotabig, doRegistro, type NotaDoErp } from './nota-do-erp'
-import type { AssinaturasDasNotas } from './portas/assinaturas-das-notas'
+import type { AssinaturasDasNotas } from '../portas/assinaturas-das-notas'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
-import type { Contexto } from './contexto'
-import type { PedidoDeNota } from './portas/emissor-fiscal'
-import type { IdempotenciaDoErp } from './portas/idempotencia-do-erp'
-import type { RegistroDeNotas } from './portas/registro-de-notas'
-import type { Relogio } from './portas/relogio'
+import type { Contexto } from '../contexto'
+import type { PedidoDeNota } from '../portas/emissor-fiscal'
+import type { IdempotenciaDoErp } from '../portas/idempotencia-do-erp'
+import type { RegistroDeNotas } from '../portas/registro-de-notas'
+import type { Relogio } from '../portas/relogio'
 
 // Os erros do EmitirNota que, para o ERP, são "a Sefaz recusou" (e não falha da chamada).
 const RECUSAS_DA_SEFAZ = new Set(['NOTA_REJEITADA_PELA_SEFAZ', 'NUMERO_JA_USADO', 'NUMERO_INUTILIZADO', 'NOTA_DENEGADA_PELA_SEFAZ'])

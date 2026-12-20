@@ -3,7 +3,7 @@
 // Tudo em memória: a "NotaBig" é uma porta falsa, o relógio está parado e o "log" é uma lista.
 // ============================================================================
 import { describe, it, expect, beforeEach } from 'vitest'
-import { ConsultarToken } from '../aplicacao/consultar-token'
+import { ConsultarToken } from '../aplicacao/token/consultar-token'
 import { PERMISSOES_OBRIGATORIAS, VigiarTokenDaNotabig } from '../aplicacao/tarefas/vigiar-token-da-notabig'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
 import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'

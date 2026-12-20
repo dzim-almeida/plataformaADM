@@ -12,7 +12,7 @@
 import { Injectable, SetMetadata, type CanActivate, type ExecutionContext } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
 import type { Request } from 'express'
-import { ResolverEmitente } from '../aplicacao/resolver-emitente'
+import { ResolverEmitente } from '../aplicacao/erp/resolver-emitente'
 
 const SEM_MODULO_FISCAL = 'semModuloFiscal'
 

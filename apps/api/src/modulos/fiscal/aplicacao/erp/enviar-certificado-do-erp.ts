@@ -3,12 +3,12 @@
 // Envia o .pfx ao cofre da NotaBig NO CNPJ DA FICHA (nunca de outro) e grava na ficha o estado do certificado.
 // O .pfx e a senha viram Segredo logo na entrada: nada depois daqui os mostra em log ou erro.
 // ============================================================================
-import { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
-import type { CadastrarCertificado } from './certificado/cadastrar-certificado'
-import { Segredo } from './portas/cofre-de-certificados'
+import { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
+import type { CadastrarCertificado } from '../certificado/cadastrar-certificado'
+import { Segredo } from '../portas/cofre-de-certificados'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
-import type { Contexto } from './contexto'
-import type { FichaFiscal } from './portas/ficha-fiscal'
+import type { Contexto } from '../contexto'
+import type { FichaFiscal } from '../portas/ficha-fiscal'
 
 export type CertificadoEnviado = { cnpj: string; validoAte: Date | null }
 

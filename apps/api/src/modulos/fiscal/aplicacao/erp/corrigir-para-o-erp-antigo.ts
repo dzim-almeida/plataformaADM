@@ -7,11 +7,11 @@
 // CorrigirNota e, quando a Sefaz recusou, lê no nosso registro de eventos o código e o motivo da
 // recusa para devolver a carta como "rejeitada" em vez de lançar. Os demais erros sobem como estão.
 // ============================================================================
-import { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
-import type { CorrigirNota } from './corrigir-nota'
+import { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
+import type { CorrigirNota } from '../eventos/corrigir-nota'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
-import type { Contexto } from './contexto'
-import type { RegistroDeEventos } from './portas/registro-de-eventos'
+import type { Contexto } from '../contexto'
+import type { RegistroDeEventos } from '../portas/registro-de-eventos'
 
 // A carta nos NOSSOS nomes; o adaptador do ERP a traduz para o formato antigo.
 export type CartaDoErp = {

@@ -12,7 +12,7 @@ import type { LicencaFiscal } from '../dominio/direito-fiscal'
 import { ambienteDiferenteDaFicha, cnpjDiferenteDaLicenca } from '../dominio/erros'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../aplicacao/contexto'
-import type { EmitenteResolvido } from '../aplicacao/resolver-emitente'
+import type { EmitenteResolvido } from '../aplicacao/erp/resolver-emitente'
 import { idParaANotabig } from './id-da-requisicao'
 
 // Ensina ao TypeScript que a requisição do Express ganha o campo "emitenteDoErp" (gravado pelo guard).

@@ -4,18 +4,18 @@
 // Sefaz aqui). Se a nota tem registro nosso, ele é atualizado pelo
 // ConfirmarNota; se não tem (emitida fora daqui), nada é criado.
 // ============================================================================
-import { notaNaoEncontrada } from '../dominio/erros'
+import { notaNaoEncontrada } from '../../dominio/erros'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
-import { ErroDoProvedor } from './portas/erro-do-provedor'
+import { ErroDoProvedor } from '../portas/erro-do-provedor'
 // traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
-import { traduzirErroDoProvedor } from './erros-do-provedor'
+import { traduzirErroDoProvedor } from '../erros-do-provedor'
 import type { ConfirmarNota } from './confirmar-nota'
 import { orientacaoDa, type ResultadoDaNota } from './emitir-nota'
-import { exigirNotabigConfigurada, type OpcoesDoFiscal } from './opcoes-do-fiscal'
+import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
-import type { Contexto } from './contexto'
-import type { EmissorFiscal, NotaDoProvedor } from './portas/emissor-fiscal'
-import type { RegistroDeNotas } from './portas/registro-de-notas'
+import type { Contexto } from '../contexto'
+import type { EmissorFiscal, NotaDoProvedor } from '../portas/emissor-fiscal'
+import type { RegistroDeNotas } from '../portas/registro-de-notas'
 
 export class ConsultarNota {
   constructor(

@@ -1,6 +1,6 @@
 // Testes do caso de uso da conferência com o emissor em memória (fiscal FIS-03 §10.3).
 import { describe, it, expect, beforeEach } from 'vitest'
-import { ConferirNota } from '../aplicacao/conferir-nota'
+import { ConferirNota } from '../aplicacao/nota/conferir-nota'
 import type { PedidoDeNota } from '../aplicacao/portas/emissor-fiscal'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
 import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'

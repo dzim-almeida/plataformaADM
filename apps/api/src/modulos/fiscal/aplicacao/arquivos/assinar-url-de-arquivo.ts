@@ -4,7 +4,7 @@
 // GET simples, a URL leva uma assinatura (HMAC-SHA256) que diz QUAL arquivo de QUAL licença e até QUANDO.
 // ============================================================================
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
+import { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
 
 // Quais arquivos a URL pode entregar: o XML e o DANFE da nota, e o XML e o PDF de uma carta de correção
 // (a carta é identificada pela "sequencia", de 1 a 20).

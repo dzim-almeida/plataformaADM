@@ -15,7 +15,7 @@ import { ErroDoProvedor } from '../portas/erro-do-provedor'
 import {
   INCERTOS_SEGUIDOS_PARA_PARAR, LOTE_DA_RECONCILIACAO, MOTIVO_NOTA_NAO_CHEGOU, PAUSA_ENTRE_CONSULTAS_MS, QUEM_RECONCILIA,
 } from '../../dominio/reconciliacao'
-import type { ConfirmarNota } from '../confirmar-nota'
+import type { ConfirmarNota } from '../nota/confirmar-nota'
 import type { OpcoesDoFiscal } from '../opcoes-do-fiscal'
 import type { ConsultaDoToken } from '../portas/consulta-do-token'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).

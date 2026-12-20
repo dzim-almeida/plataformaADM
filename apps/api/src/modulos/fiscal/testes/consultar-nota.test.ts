@@ -1,7 +1,7 @@
 // Testes da consulta da nota com portas em memória (fiscal FIS-04 §10.4).
 import { describe, it, expect, beforeEach } from 'vitest'
-import { ConfirmarNota } from '../aplicacao/confirmar-nota'
-import { ConsultarNota } from '../aplicacao/consultar-nota'
+import { ConfirmarNota } from '../aplicacao/nota/confirmar-nota'
+import { ConsultarNota } from '../aplicacao/nota/consultar-nota'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
 import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
 import { EmissorEmMemoria, umaNota } from './em-memoria/emissor-em-memoria'

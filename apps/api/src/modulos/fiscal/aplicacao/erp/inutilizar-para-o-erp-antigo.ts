@@ -3,11 +3,11 @@
 // Idempotência por X-Idempotency-Key (a faixa faz o papel da ref) + InutilizarNumeros (FIS-07).
 // O CNPJ e o ambiente são os da ficha (nunca do corpo); a UF vem do corpo (decisão do usuário).
 // ============================================================================
-import { chaveDeIdempotenciaJaUsada } from '../dominio/erros'
-import type { InutilizarNumeros } from './inutilizar-numeros'
+import { chaveDeIdempotenciaJaUsada } from '../../dominio/erros'
+import type { InutilizarNumeros } from '../inutilizacao/inutilizar-numeros'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
-import type { Contexto } from './contexto'
-import type { IdempotenciaDoErp } from './portas/idempotencia-do-erp'
+import type { Contexto } from '../contexto'
+import type { IdempotenciaDoErp } from '../portas/idempotencia-do-erp'
 
 export type InutilizacaoDoErp = {
   ambiente: number

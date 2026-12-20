@@ -1,6 +1,6 @@
 // Testes do caso de uso BaixarArquivo com a porta em memória (fiscal FIS-06 §10.2; critérios 3, 4, 9 e 12).
 import { describe, it, expect, beforeEach } from 'vitest'
-import { BaixarArquivo } from '../aplicacao/baixar-arquivo'
+import { BaixarArquivo } from '../aplicacao/arquivos/baixar-arquivo'
 import type { QualArquivo } from '../dominio/arquivo'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
 import { ErroDoProvedor, type DesfechoDoErro } from '../aplicacao/portas/erro-do-provedor'

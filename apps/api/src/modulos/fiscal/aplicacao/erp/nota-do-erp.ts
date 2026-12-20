@@ -5,8 +5,8 @@
 // legado é o adaptador (legado-erp/fiscal/traduzir-para-erp.ts). Este é também o formato
 // que fica guardado na idempotência (resultado neutro).
 // ============================================================================
-import type { NotaDoProvedor } from './portas/emissor-fiscal'
-import type { RegistroDaNota } from './portas/registro-de-notas'
+import type { NotaDoProvedor } from '../portas/emissor-fiscal'
+import type { RegistroDaNota } from '../portas/registro-de-notas'
 
 export type NotaDoErp = {
   ref: string

@@ -6,21 +6,21 @@
 // nosso registro da nota NÃO é lido (D-6: a NotaBig é a fonte da verdade e o
 // registro pode estar atrasado). Repetir o pedido é sempre seguro.
 // ============================================================================
-import { ehArquivoDeEvento, type QualArquivo } from '../dominio/arquivo'
+import { ehArquivoDeEvento, type QualArquivo } from '../../dominio/arquivo'
 // Os erros de negócio do fiscal (dominio/erros/ tem um arquivo por assunto e um index.ts que reexporta tudo).
 import {
   arquivoCorrompidoNaNotabig, cancelamentoNaoEncontrado, cartaNaoEncontrada, eventoSemComprovante, notaNaoEncontrada,
   notaSemArquivoAutorizado, respostaInesperadaDaNotabig,
-} from '../dominio/erros'
+} from '../../dominio/erros'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
-import { ErroDoProvedor } from './portas/erro-do-provedor'
+import { ErroDoProvedor } from '../portas/erro-do-provedor'
 // traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
-import { traduzirErroDoProvedor } from './erros-do-provedor'
-import type { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
-import { exigirNotabigConfigurada, type OpcoesDoFiscal } from './opcoes-do-fiscal'
-import type { ArquivoFiscal, ArquivosFiscais } from './portas/arquivos-fiscais'
+import { traduzirErroDoProvedor } from '../erros-do-provedor'
+import type { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
+import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
+import type { ArquivoFiscal, ArquivosFiscais } from '../portas/arquivos-fiscais'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
-import type { Contexto } from './contexto'
+import type { Contexto } from '../contexto'
 
 export class BaixarArquivo {
   constructor(

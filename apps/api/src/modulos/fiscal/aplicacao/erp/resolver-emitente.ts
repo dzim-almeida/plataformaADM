@@ -6,10 +6,10 @@
 // de uso confere tudo o que impede a loja de usar o fiscal e devolve o emitente.
 // Quem chama é o guard do módulo (http/erp-fiscal.guard.ts), antes do pipe do corpo.
 // ============================================================================
-import { exigirDireitoFiscal, type LicencaFiscal } from '../dominio/direito-fiscal'
-import { licencaFiscalNaoEncontrada, maquinaRevogadaNoToken } from '../dominio/erros'
-import type { LicencasDoFiscal } from './portas/licencas-do-fiscal'
-import type { Relogio } from './portas/relogio'
+import { exigirDireitoFiscal, type LicencaFiscal } from '../../dominio/direito-fiscal'
+import { licencaFiscalNaoEncontrada, maquinaRevogadaNoToken } from '../../dominio/erros'
+import type { LicencasDoFiscal } from '../portas/licencas-do-fiscal'
+import type { Relogio } from '../portas/relogio'
 
 // O emitente resolvido. "cnpj" e "ambiente" são null só quando a rota não exige módulo nem ficha
 // (a rota de config): sem ficha não há CNPJ para mostrar.

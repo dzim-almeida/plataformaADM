@@ -1,9 +1,9 @@
 // Testes do cancelamento com portas em memória (fiscal FIS-05 §10.2; critérios 1 a 7 e 16 a 17).
 import { describe, it, expect, beforeEach } from 'vitest'
-import { CancelarNota } from '../aplicacao/cancelar-nota'
-import { ConfirmarNota } from '../aplicacao/confirmar-nota'
-import { hashDoTexto } from '../aplicacao/hash-do-texto'
-import { ResultadoDoEvento } from '../aplicacao/resultado-do-evento'
+import { CancelarNota } from '../aplicacao/eventos/cancelar-nota'
+import { ConfirmarNota } from '../aplicacao/nota/confirmar-nota'
+import { hashDoTexto } from '../aplicacao/eventos/hash-do-texto'
+import { ResultadoDoEvento } from '../aplicacao/eventos/resultado-do-evento'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
 import { ErroDoProvedor, type DesfechoDoErro } from '../aplicacao/portas/erro-do-provedor'
 import { EmissorEmMemoria, umaNota, umEvento } from './em-memoria/emissor-em-memoria'

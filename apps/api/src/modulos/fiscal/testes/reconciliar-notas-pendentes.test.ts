@@ -1,6 +1,6 @@
 // Testes da tarefa de reconciliação com portas em memória (fiscal FIS-07 §10.3 item 4; critérios 20 a 23 e 25).
 import { describe, it, expect, beforeEach } from 'vitest'
-import { ConfirmarNota } from '../aplicacao/confirmar-nota'
+import { ConfirmarNota } from '../aplicacao/nota/confirmar-nota'
 import { ReconciliarNotasPendentes } from '../aplicacao/tarefas/reconciliar-notas-pendentes'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
 import { ErroDoProvedor, type DesfechoDoErro } from '../aplicacao/portas/erro-do-provedor'
