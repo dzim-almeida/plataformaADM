@@ -9,10 +9,7 @@
 import { cicloAtual } from '../dominio/ciclo'
 import { backupNaoDisponivel, eloNaoEncontrado, licencaNaoEncontrada, naoConfigurado } from '../dominio/erros'
 import { nomeDoArquivoDeDownload } from '../dominio/formatar'
-import type { ArmazenamentoNaNuvem } from './portas/armazenamento-na-nuvem'
-import type { BackupRepositorio } from './portas/backup-repositorio'
-import type { LicencasDoBackup } from './portas/licencas-do-backup'
-import type { RegistroDeAuditoria } from './portas/registro-de-auditoria'
+import type { ArmazenamentoNaNuvem, BackupRepositorio, LicencasDoBackup, RegistroDeAuditoria } from './portas'
 import type { Relogio } from '../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 export class BaixarPeloSuporte {

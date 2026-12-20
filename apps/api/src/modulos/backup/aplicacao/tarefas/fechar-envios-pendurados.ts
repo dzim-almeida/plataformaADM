@@ -6,7 +6,7 @@
 // ficaria travada no limite diário por causa de uma queda de internet).
 // ============================================================================
 import { MINUTOS_ATE_PENDURADO } from '../../dominio/constantes'
-import type { BackupRepositorio } from '../portas/backup-repositorio'
+import type { BackupRepositorio } from '../portas'
 import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (plataforma/nucleo, ADR-007)
 import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 

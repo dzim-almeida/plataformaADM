@@ -1,6 +1,6 @@
 // Testes de "esta máquina é o servidor atual da licença?" (SPEC-02 §10.4 e §6.5).
 import { describe, it, expect } from 'vitest'
-import { conferirMaquina } from '../dominio/servidor-atual'
+import { conferirMaquina } from '../dominio/direito-ao-backup'
 
 describe('conferirMaquina', () => {
   it('1. token sem hwid → BACKUP_HWID_AUSENTE', () => {

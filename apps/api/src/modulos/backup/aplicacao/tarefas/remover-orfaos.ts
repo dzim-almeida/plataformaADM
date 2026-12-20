@@ -7,9 +7,8 @@
 // Varre por "pastas" (uma chamada por cliente), não arquivo por arquivo.
 // ============================================================================
 import { prefixoDaLicenca } from '../../dominio/chave-no-bucket'
-import type { ArmazenamentoNaNuvem } from '../portas/armazenamento-na-nuvem'
+import type { ArmazenamentoNaNuvem, LicencasDoBackup } from '../portas'
 import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (plataforma/nucleo, ADR-007)
-import type { LicencasDoBackup } from '../portas/licencas-do-backup'
 
 export class RemoverOrfaos {
   constructor(

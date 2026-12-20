@@ -13,10 +13,7 @@ import { erroDoBloqueio, motivoDeBloqueio } from '../dominio/direito-ao-backup'
 import { naoConfigurado } from '../dominio/erros'
 import type { OrigemDoEnvio, TipoDeBackup } from '../dominio/tipos'
 import { carregarLicencaDoServidor, trialJaTemFull } from './licenca-do-servidor'
-import type { OpcoesDoBackup } from './opcoes-do-backup'
-import type { ArmazenamentoNaNuvem } from './portas/armazenamento-na-nuvem'
-import type { BackupRepositorio } from './portas/backup-repositorio'
-import type { LicencasDoBackup } from './portas/licencas-do-backup'
+import type { ArmazenamentoNaNuvem, BackupRepositorio, LicencasDoBackup, OpcoesDoBackup } from './portas'
 import type { Relogio } from '../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 export interface PedidoDeEnvio {

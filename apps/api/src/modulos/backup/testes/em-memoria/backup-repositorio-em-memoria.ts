@@ -3,7 +3,7 @@
 // por isso ela também serve de documentação do contrato da porta.
 import { randomUUID } from 'node:crypto'
 import type { RegistroDeBackup } from '../../dominio/tipos'
-import type { BackupRepositorio, CicloSuperado, NovoRegistro } from '../../aplicacao/portas/backup-repositorio'
+import type { BackupRepositorio, CicloSuperado, NovoRegistro } from '../../aplicacao/portas'
 
 // Ordena do mais novo para o mais velho pela data de emissão.
 const maisNovoPrimeiro = (a: RegistroDeBackup, b: RegistroDeBackup) => b.emitidoEm.getTime() - a.emitidoEm.getTime()

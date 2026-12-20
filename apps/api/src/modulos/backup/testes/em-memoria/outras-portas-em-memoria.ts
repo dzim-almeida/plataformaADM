@@ -1,8 +1,8 @@
 // Versões em memória das outras portas do backup, para os testes dos casos de uso.
 import type { LicencaNoPainel, SituacaoDaLicenca } from '../../dominio/tipos'
-import type { LicencasDoBackup } from '../../aplicacao/portas/licencas-do-backup'
-import type { ArmazenamentoNaNuvem, UrlAssinada } from '../../aplicacao/portas/armazenamento-na-nuvem'
-import type { EntradaDeAuditoria, RegistroDeAuditoria } from '../../aplicacao/portas/registro-de-auditoria'
+import type { LicencasDoBackup } from '../../aplicacao/portas'
+import type { ArmazenamentoNaNuvem, UrlAssinada } from '../../aplicacao/portas'
+import type { EntradaDeAuditoria, RegistroDeAuditoria } from '../../aplicacao/portas'
 import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (plataforma/nucleo, ADR-007)
 

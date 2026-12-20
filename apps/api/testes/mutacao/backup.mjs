@@ -48,13 +48,13 @@ export const mutacoes = [
     depois: "sequencia: estado.proximaSequencia" },
 
   // ── Servidor atual e direito ao backup ──
-  { id: "M11", nome: "hwid divergente aceito", arquivo: "dominio/servidor-atual.ts",
+  { id: "M11", nome: "hwid divergente aceito", arquivo: "dominio/direito-ao-backup.ts",
     antes: "entrada.hwidDoCorpo !== entrada.hwidDoToken) throw",
     depois: "false) throw" },
-  { id: "M12", nome: "texto vazio não assume", arquivo: "dominio/servidor-atual.ts",
+  { id: "M12", nome: "texto vazio não assume", arquivo: "dominio/direito-ao-backup.ts",
     antes: "if (!entrada.servidorRegistrado) return 'ASSUMIR'",
     depois: "if (entrada.servidorRegistrado === null) return 'ASSUMIR'" },
-  { id: "M13", nome: "outro servidor aceito", arquivo: "dominio/servidor-atual.ts",
+  { id: "M13", nome: "outro servidor aceito", arquivo: "dominio/direito-ao-backup.ts",
     antes: "if (entrada.servidorRegistrado !== entrada.hwidDoToken) throw",
     depois: "if (false) throw" },
   { id: "M14", nome: "trial bloqueado no download", arquivo: "dominio/direito-ao-backup.ts",

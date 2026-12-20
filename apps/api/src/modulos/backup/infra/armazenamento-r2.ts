@@ -19,7 +19,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import type { Logger } from 'pino'
 import type { ConfiguracaoDoBackup } from '../config' // as variáveis de ambiente do backup (decisão E-2)
 import { TTL_DOWNLOAD_SEGUNDOS, TTL_ENVIO_SEGUNDOS } from '../dominio/constantes'
-import type { ArmazenamentoNaNuvem, UrlAssinada } from '../aplicacao/portas/armazenamento-na-nuvem'
+import type { ArmazenamentoNaNuvem, UrlAssinada } from '../aplicacao/portas'
 import type { Relogio } from '../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 // Só as variáveis do bucket (o resto da configuração não interessa aqui).

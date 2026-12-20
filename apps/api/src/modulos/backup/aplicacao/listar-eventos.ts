@@ -5,8 +5,7 @@
 import { prefixoDaLicenca } from '../dominio/chave-no-bucket'
 import { EVENTOS_NO_PAINEL } from '../dominio/constantes'
 import { licencaNaoEncontrada } from '../dominio/erros'
-import type { BackupRepositorio } from './portas/backup-repositorio'
-import type { LicencasDoBackup } from './portas/licencas-do-backup'
+import type { BackupRepositorio, LicencasDoBackup } from './portas'
 
 export class ListarEventos {
   constructor(
