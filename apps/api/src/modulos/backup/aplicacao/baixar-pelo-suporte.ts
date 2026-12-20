@@ -13,7 +13,7 @@ import type { ArmazenamentoNaNuvem } from './portas/armazenamento-na-nuvem'
 import type { BackupRepositorio } from './portas/backup-repositorio'
 import type { LicencasDoBackup } from './portas/licencas-do-backup'
 import type { RegistroDeAuditoria } from './portas/registro-de-auditoria'
-import type { Relogio } from './portas/relogio'
+import type { Relogio } from '../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 export class BaixarPeloSuporte {
   constructor(

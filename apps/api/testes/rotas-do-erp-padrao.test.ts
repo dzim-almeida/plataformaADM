@@ -21,9 +21,9 @@ import { CONFIGURACAO } from '../src/plataforma/config/configuracao'
 import { LOGGER } from '../src/plataforma/logs/logger'
 import { QUEM_PODE_CHAMAR, RotaDoAdmin, RotaDoErp } from '../src/plataforma/seguranca/decorators'
 import { configuracaoDeTeste } from '../src/plataforma/seguranca/testes/apoio'
-import {
-  ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, BackupModule, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA,
-} from '../src/modulos/backup/backup.module'
+import { BackupModule } from '../src/modulos/backup/backup.module' // o módulo Nest do backup
+// Os tokens das portas do backup que o teste troca por versões falsas (agora em tokens.ts).
+import { ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA } from '../src/modulos/backup/tokens'
 // O token da leitura da licença: o backup importa o módulo licenca (fase 2), que pediria o banco de verdade.
 import { LEITURA_DA_LICENCA } from '../src/modulos/licenca'
 import { ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, FiscalModule, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS } from '../src/modulos/fiscal/fiscal.module'

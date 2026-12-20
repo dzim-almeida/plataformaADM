@@ -3,8 +3,8 @@ import type { LicencaNoPainel, SituacaoDaLicenca } from '../../dominio/tipos'
 import type { LicencasDoBackup } from '../../aplicacao/portas/licencas-do-backup'
 import type { ArmazenamentoNaNuvem, UrlAssinada } from '../../aplicacao/portas/armazenamento-na-nuvem'
 import type { EntradaDeAuditoria, RegistroDeAuditoria } from '../../aplicacao/portas/registro-de-auditoria'
-import type { Relogio } from '../../aplicacao/portas/relogio'
-import type { Diario } from '../../aplicacao/portas/diario'
+import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
+import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (plataforma/nucleo, ADR-007)
 
 export class LicencasEmMemoria implements LicencasDoBackup {
   constructor(
@@ -113,6 +113,9 @@ export class RelogioParado implements Relogio {
   agora() {
     return new Date(this.momento)
   }
+  // A porta comum do relógio (plataforma/nucleo) também pede "esperar"; o backup não usa,
+  // então aqui ela termina na hora, sem esperar de verdade (o teste nunca fica parado).
+  async esperar(_ms: number) {} // "_ms": o parâmetro existe só para cumprir o formato da porta
 }
 
 // Guarda as linhas do diário para o teste conferir.

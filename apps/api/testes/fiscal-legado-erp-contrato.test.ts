@@ -10,7 +10,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { LegadoErpModule } from '../src/modulos/legado-erp/legado-erp.module'
-import { ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA } from '../src/modulos/backup/backup.module'
+import { ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA } from '../src/modulos/backup/tokens' // os tokens das portas do backup (agora em tokens.ts)
 // O token da leitura da licença: o backup importa o módulo licenca (fase 2), que pediria o banco de verdade.
 import { LEITURA_DA_LICENCA } from '../src/modulos/licenca'
 import {

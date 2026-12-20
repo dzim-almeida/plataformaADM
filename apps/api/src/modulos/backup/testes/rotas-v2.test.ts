@@ -12,9 +12,9 @@ import { LOGGER, criarLogger } from '../../../plataforma/logs/logger'
 import { SegurancaModule } from '../../../plataforma/seguranca/seguranca.module'
 import { conferirRotasNoBoot } from '../../../plataforma/seguranca/conferir-rotas-no-boot'
 import { SEGREDO_DO_ADMIN, configuracaoDeTeste, tokenDoAdmin, tokenDoErp } from '../../../plataforma/seguranca/testes/apoio'
-import {
-  ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, BackupModule, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA, RELOGIO,
-} from '../backup.module'
+import { BackupModule } from '../backup.module' // o módulo Nest do backup, testado de verdade
+// Os tokens das portas que o teste troca por versões em memória (agora em tokens.ts).
+import { ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA, RELOGIO } from '../tokens'
 // O token da leitura da licença (fase 2), pela porta da frente do módulo licenca.
 import { LEITURA_DA_LICENCA } from '../../licenca'
 import { BackupRepositorioEmMemoria } from './em-memoria/backup-repositorio-em-memoria'

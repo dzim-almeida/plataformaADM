@@ -10,8 +10,8 @@ import { cicloAtual } from '../../dominio/ciclo'
 import { CICLOS_A_MANTER } from '../../dominio/constantes'
 import type { ArmazenamentoNaNuvem } from '../portas/armazenamento-na-nuvem'
 import type { BackupRepositorio } from '../portas/backup-repositorio'
-import type { Diario } from '../portas/diario'
-import type { Relogio } from '../portas/relogio'
+import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (plataforma/nucleo, ADR-007)
+import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 export class RotacionarCiclos {
   constructor(

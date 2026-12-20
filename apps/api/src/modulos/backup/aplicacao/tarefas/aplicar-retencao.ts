@@ -10,9 +10,9 @@ import { prefixoDaLicenca } from '../../dominio/chave-no-bucket'
 import { RETENCAO_DIAS, RETENCAO_EVENTOS_DIAS } from '../../dominio/constantes'
 import type { ArmazenamentoNaNuvem } from '../portas/armazenamento-na-nuvem'
 import type { BackupRepositorio } from '../portas/backup-repositorio'
-import type { Diario } from '../portas/diario'
+import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (plataforma/nucleo, ADR-007)
 import type { LicencasDoBackup } from '../portas/licencas-do-backup'
-import type { Relogio } from '../portas/relogio'
+import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 const UM_DIA_MS = 24 * 60 * 60 * 1000
 

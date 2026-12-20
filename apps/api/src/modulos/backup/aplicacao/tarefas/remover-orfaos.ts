@@ -8,7 +8,7 @@
 // ============================================================================
 import { prefixoDaLicenca } from '../../dominio/chave-no-bucket'
 import type { ArmazenamentoNaNuvem } from '../portas/armazenamento-na-nuvem'
-import type { Diario } from '../portas/diario'
+import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (plataforma/nucleo, ADR-007)
 import type { LicencasDoBackup } from '../portas/licencas-do-backup'
 
 export class RemoverOrfaos {

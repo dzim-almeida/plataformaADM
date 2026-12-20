@@ -20,7 +20,7 @@ import type { Logger } from 'pino'
 import type { Configuracao } from '../../../plataforma/config/configuracao'
 import { TTL_DOWNLOAD_SEGUNDOS, TTL_ENVIO_SEGUNDOS } from '../dominio/constantes'
 import type { ArmazenamentoNaNuvem, UrlAssinada } from '../aplicacao/portas/armazenamento-na-nuvem'
-import type { Relogio } from '../aplicacao/portas/relogio'
+import type { Relogio } from '../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 // Só as variáveis do bucket (o resto da configuração não interessa aqui).
 export type ConfiguracaoDoBucket = Pick<

@@ -8,7 +8,7 @@ import { itemDoPainel, ordenarPorAtencao, resumirPainel } from '../dominio/situa
 import type { RegistroDeBackup } from '../dominio/tipos'
 import type { BackupRepositorio } from './portas/backup-repositorio'
 import type { LicencasDoBackup } from './portas/licencas-do-backup'
-import type { Relogio } from './portas/relogio'
+import type { Relogio } from '../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 const SETE_DIAS_MS = 7 * 24 * 60 * 60 * 1000 // a coluna "falhas nos últimos 7 dias"
 
