@@ -5,7 +5,8 @@
 // Os casos de uso são classes comuns (sem decorators do Nest): aqui eles são
 // criados com "useFactory", recebendo as portas pelo "token" de cada uma.
 // Um token é só um nome único (Symbol) pelo qual se pede uma interface ao Nest,
-// já que interfaces do TypeScript não existem quando o código roda.
+// já que interfaces do TypeScript não existem quando o código roda. Os tokens
+// ficam em tokens.ts (os testes importam de lá para trocar as implementações).
 // ============================================================================
 import { Module, type Provider } from '@nestjs/common'
 import type { Logger } from 'pino'
@@ -65,28 +66,13 @@ import { RegistroDeEventosPrisma } from './infra/prisma/registro-de-eventos-pris
 import { RegistroDeInutilizacoesPrisma } from './infra/prisma/registro-de-inutilizacoes-prisma'
 import { RegistroDeNotasPrisma } from './infra/prisma/registro-de-notas-prisma'
 import { RelogioDoSistema } from './infra/relogio-do-sistema'
-import { DIARIO, TarefasAgendadasDoFiscal } from './infra/tarefas-agendadas'
-
-// Os tokens das portas do fiscal (os testes trocam as implementações por estes nomes).
-export const RELOGIO = Symbol('RelogioDoFiscal')
-export const OPCOES_DO_FISCAL = Symbol('OpcoesDoFiscal')
-export const CLIENTE_NOTABIG = Symbol('ClienteHttpNotabig')
-export const CONSULTA_DO_TOKEN = Symbol('ConsultaDoToken')
-export const EMISSOR_FISCAL = Symbol('EmissorFiscal')
-export const COFRE_DE_CERTIFICADOS = Symbol('CofreDeCertificados')
-export const REGISTRO_DE_NOTAS = Symbol('RegistroDeNotas')
-// O token do Diario mora em infra/tarefas-agendadas.ts (a tarefa precisa dele sem importar este arquivo).
-export { DIARIO }
-export const ARQUIVOS_FISCAIS = Symbol('ArquivosFiscais') // FIS-06: XML e PDF da nota
-export const REGISTRO_DE_EVENTOS = Symbol('RegistroDeEventos') // FIS-05: cancelamento e cartas
-export const REGISTRO_DE_INUTILIZACOES = Symbol('RegistroDeInutilizacoes') // FIS-07 parte b
-export const NUMERACAO = Symbol('Numeracao') // FIS-07 parte a: o contador de cada série
-export const LICENCAS_DO_FISCAL = Symbol('LicencasDoFiscal') // FIS-09: a licença e a ficha fiscal, lidas do legado
-// FIS-13 (ponte das rotas antigas do ERP):
-export const IDEMPOTENCIA_DO_ERP = Symbol('IdempotenciaDoErp') //     respostas já dadas a cada chave de idempotência
-export const ASSINATURAS_DAS_NOTAS = Symbol('AssinaturasDasNotas') // "impressão digital" do conteúdo, para achar duplicidade
-export const FICHA_FISCAL = Symbol('FichaFiscal') //                   a ficha fiscal do legado (lê e, na exceção da ADR-003, grava)
-export const SEGREDO_DA_URL_ASSINADA = Symbol('SegredoDaUrlAssinada') // segredo que assina os links de arquivo da nota
+import { TarefasAgendadasDoFiscal } from './infra/tarefas-agendadas'
+// Os tokens (nomes únicos) de cada porta: moram em tokens.ts desde a fase 4 da refatoração.
+import {
+  ARQUIVOS_FISCAIS, ASSINATURAS_DAS_NOTAS, CLIENTE_NOTABIG, COFRE_DE_CERTIFICADOS, CONSULTA_DO_TOKEN, DIARIO, EMISSOR_FISCAL, FICHA_FISCAL,
+  IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, OPCOES_DO_FISCAL, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS,
+  RELOGIO, SEGREDO_DA_URL_ASSINADA,
+} from './tokens'
 
 // Atalho: "para criar <Classe>, chame new Classe(...) com estas dependências, nesta ordem".
 function casoDeUso<T>(Classe: new (...args: never[]) => T, dependencias: (symbol | Function)[]): Provider {

@@ -10,9 +10,11 @@ import { LegadoErpModule } from '../src/modulos/legado-erp/legado-erp.module'
 import { ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA } from '../src/modulos/backup/backup.module'
 // O token da leitura da licença: o backup importa o módulo licenca (fase 2), que pediria o banco de verdade.
 import { LEITURA_DA_LICENCA } from '../src/modulos/licenca'
+// Os tokens (nomes únicos) das portas do fiscal, para trocar as implementações nos testes.
 import {
-  ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS,
-} from '../src/modulos/fiscal/fiscal.module'
+  ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS,
+  REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS,
+} from '../src/modulos/fiscal/tokens'
 import { tokenDoAdmin, tokenDoErp } from '../src/plataforma/seguranca/testes/apoio'
 import { CHAVE_TESTE, TOKEN_NOTABIG, chamarJson, subirAppDoFiscal } from '../src/modulos/fiscal/testes/apoio/app-do-fiscal'
 import { CHAVE_FICTICIA, CNPJ_FICTICIO, notaAutorizada, notaCancelada, notaCorrigida, recusaDaSefaz, inutilizacao } from '../src/modulos/fiscal/testes/apoio/exemplos-notabig'

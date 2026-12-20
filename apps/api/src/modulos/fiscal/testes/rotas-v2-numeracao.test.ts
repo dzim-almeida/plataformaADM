@@ -2,7 +2,8 @@
 // App de verdade + adaptador de verdade apontando para a NotaBig falsa; registros em memória.
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import { SEGREDO_DO_ADMIN, tokenDoAdmin } from '../../../plataforma/seguranca/testes/apoio'
-import { NUMERACAO, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS } from '../fiscal.module'
+// Os tokens (nomes únicos) das portas do fiscal, para trocar as implementações nos testes.
+import { NUMERACAO, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS } from '../tokens'
 import { CHAVE_TESTE, TOKEN_NOTABIG, chamarJson, doAdmin, subirAppDoFiscal } from './apoio/app-do-fiscal'
 import { CNPJ_FICTICIO, inutilizacao } from './apoio/exemplos-notabig'
 import { subirNotabigFalsa, type NotabigFalsa } from './apoio/notabig-falsa'

@@ -26,7 +26,12 @@ import {
 } from '../src/modulos/backup/backup.module'
 // O token da leitura da licença: o backup importa o módulo licenca (fase 2), que pediria o banco de verdade.
 import { LEITURA_DA_LICENCA } from '../src/modulos/licenca'
-import { ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, FiscalModule, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS } from '../src/modulos/fiscal/fiscal.module'
+import { FiscalModule } from '../src/modulos/fiscal/fiscal.module'
+// Os tokens (nomes únicos) das portas do fiscal, para trocar as implementações nos testes.
+import {
+  ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS,
+  REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS,
+} from '../src/modulos/fiscal/tokens'
 
 // Uma rota achada nos controllers: o caminho completo, o carimbo de segurança e onde ela está no código.
 type RotaAchada = { verbo: string; caminho: string; carimbo: unknown; onde: string }

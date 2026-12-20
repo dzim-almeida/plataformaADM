@@ -4,7 +4,8 @@
 // (sem PostgreSQL). Os tokens do ERP são RS256 de teste, assinados com a chave de teste da plataforma.
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import { tokenDoAdmin, tokenDoErp } from '../../../plataforma/seguranca/testes/apoio'
-import { LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS } from '../fiscal.module'
+// Os tokens (nomes únicos) das portas do fiscal, para trocar as implementações nos testes.
+import { LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS } from '../tokens'
 import { CHAVE_TESTE, TOKEN_NOTABIG, chamarJson, subirAppDoFiscal } from './apoio/app-do-fiscal'
 import { CNPJ_FICTICIO, inutilizacao, notaAutorizada, notaCancelada, notaCorrigida } from './apoio/exemplos-notabig'
 import { subirNotabigFalsa, type NotabigFalsa } from './apoio/notabig-falsa'
