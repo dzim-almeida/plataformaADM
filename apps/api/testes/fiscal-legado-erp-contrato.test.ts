@@ -11,6 +11,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { LegadoErpModule } from '../src/modulos/legado-erp/legado-erp.module'
 import { ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA } from '../src/modulos/backup/backup.module'
+// O token da leitura da licença: o backup importa o módulo licenca (fase 2), que pediria o banco de verdade.
+import { LEITURA_DA_LICENCA } from '../src/modulos/licenca'
 import {
   ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS,
 } from '../src/modulos/fiscal/fiscal.module'
@@ -75,6 +77,8 @@ beforeAll(async () => {
       [LICENCAS_DO_FISCAL, licencas], [REGISTRO_DE_NOTAS, notas], [REGISTRO_DE_EVENTOS, eventos], [REGISTRO_DE_INUTILIZACOES, faixas], [NUMERACAO, numeracao],
       [IDEMPOTENCIA_DO_ERP, idempotencia], [ASSINATURAS_DAS_NOTAS, assinaturas], [FICHA_FISCAL, fichas],
       [BACKUP_REPOSITORIO, {}], [LICENCAS_DO_BACKUP, {}], [ARMAZENAMENTO_NA_NUVEM, {}], [REGISTRO_DE_AUDITORIA, {}],
+      // A leitura do módulo licenca (que o backup importa desde a fase 2) também fica vazia.
+      [LEITURA_DA_LICENCA, {}],
     ],
   })
   // A numeração da série 1 começa no 10 (o mesmo número das gravações).
