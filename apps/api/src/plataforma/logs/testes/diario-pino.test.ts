@@ -2,7 +2,7 @@
 // O logger escreve numa lista em memória (em vez da tela) para o teste ler cada linha.
 import { describe, it, expect, beforeEach, expectTypeOf } from 'vitest' // ferramentas do Vitest
 import { Writable } from 'node:stream' // um "destino" de escrita que o pino aceita
-import { DiarioPino } from '../diario-pino' // a peça testada
+import { DiarioPino } from '../logger' // a peça testada
 import { criarLogger } from '../logger' // o mesmo logger que a API usa
 import type { Diario } from '../../nucleo/diario' // a porta que o DiarioPino implementa
 

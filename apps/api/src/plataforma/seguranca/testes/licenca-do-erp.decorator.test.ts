@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import type { ExecutionContext } from '@nestjs/common'
 import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants'
-import { LicencaDoErp } from '../licenca-do-erp.decorator'
+import { LicencaDoErp } from '../decorators'
 
 // Aplica o decorator a um método de mentira e devolve a função "fábrica" que o Nest guardou.
 function fabricaDo(decorator: ParameterDecorator) {

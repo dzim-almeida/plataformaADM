@@ -11,9 +11,8 @@
 import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common'
 import type { Request } from 'express'
 import { FormatoLegado } from '../../../plataforma/http/formato-legado.decorator'
-import { RotaDoErpLegada } from '../../../plataforma/seguranca/decorators'
 // @LicencaDoErp(): o decorator comum que entrega { licencaId, hwid } lidos do token pelo guard global (o mesmo do /v2).
-import { LicencaDoErp, type LicencaDoToken } from '../../../plataforma/seguranca/licenca-do-erp.decorator'
+import { LicencaDoErp, RotaDoErpLegada, type LicencaDoToken } from '../../../plataforma/seguranca/decorators'
 import { ConfirmarEnvio, ConsultarStatus, MaquinaNaoRevogadaGuard, SolicitarEnvio, SolicitarRestauracao } from '../../backup'
 import { confirmarBackupSchema, urlDownloadBackupSchema, urlUploadBackupSchema } from './esquemas-do-legado'
 // A validação comum das rotas antigas e o formato de erro do backup (BACKUP_DADOS_INVALIDOS + problemas do Zod).

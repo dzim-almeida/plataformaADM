@@ -5,7 +5,7 @@ import { Test } from '@nestjs/testing'
 import { Writable } from 'node:stream'
 import { HttpModule } from '../../http/http.module'
 import { LOGGER, criarLogger } from '../../logs/logger'
-import { SaudeVersaoController } from '../saude-versao.controller'
+import { SaudeVersaoController } from '../saude.module'
 
 // Um "módulo global" entrega o logger para o filtro de erros, como o LogsModule faz no app real.
 // O logger escreve num lugar que ninguém lê, para não poluir a saída dos testes.

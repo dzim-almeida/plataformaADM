@@ -11,8 +11,7 @@
 import { Module, type Provider } from '@nestjs/common'
 import type { Logger } from 'pino'
 import { BancoDeDados } from '../../plataforma/banco/banco-de-dados'
-import { DiarioPino } from '../../plataforma/logs/diario-pino' // o diário comum (pino), que recebe o nome do módulo (ADR-007)
-import { LOGGER } from '../../plataforma/logs/logger'
+import { DiarioPino, LOGGER } from '../../plataforma/logs/logger' // o logger da API e o diário comum (pino), que recebe o nome do módulo (ADR-007)
 import { casoDeUso } from '../../plataforma/montagem/caso-de-uso' // o atalho comum para registrar um caso de uso (ADR-007)
 import { RelogioDoSistema } from '../../plataforma/tempo/relogio-do-sistema' // o relógio de verdade, único para todos os módulos (ADR-007)
 // O módulo licenca (só pela porta da frente): de lá vem a leitura "hwid revogado" que o fiscal usa.

@@ -5,7 +5,7 @@
 // O formato exato vem das gravações do legado (testes/contrato/fiscal/*.json), não de suposição.
 // ============================================================================
 import type { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
-import { statusPorTipo } from '../../../plataforma/http/status-por-tipo'
+import { statusPorTipo } from '../../../plataforma/http/filtro-de-erros' // a tabela tipo → status mora no arquivo do filtro
 import type {
   AtivacaoDoErp, CartaDoErp, CertificadoEnviado, ConfigParaOErpAntigo, InutilizacaoDoErp, NotaDoErp, ResultadoDoCancelamento,
 } from '../../fiscal'
