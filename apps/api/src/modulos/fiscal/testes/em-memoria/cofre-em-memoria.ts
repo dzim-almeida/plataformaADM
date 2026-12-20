@@ -2,7 +2,7 @@
 // CofreDeCertificados em memória (fiscal FIS-02): guarda as chamadas e devolve
 // o certificado (ou o erro) que o teste escolher. Sem rede.
 // ============================================================================
-import type { Contexto } from '../../aplicacao/portas/consulta-do-token'
+import type { Contexto } from '../../aplicacao/contexto'
 import { Segredo, type CertificadoAtivo, type CofreDeCertificados } from '../../aplicacao/portas/cofre-de-certificados'
 
 // Um certificado de exemplo, nos nossos nomes (dados fictícios).

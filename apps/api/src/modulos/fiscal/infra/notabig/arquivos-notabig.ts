@@ -7,7 +7,8 @@
 // Nunca repete o pedido. Nada do arquivo vai para o log.
 // ============================================================================
 import type { ArquivoFiscal, ArquivosFiscais } from '../../aplicacao/portas/arquivos-fiscais'
-import type { Contexto } from '../../aplicacao/portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from '../../aplicacao/contexto'
 import {
   conteudoConfere, nomePadrao, nomeSeguro, TAMANHO_MAXIMO_DO_ARQUIVO, tipoDeConteudoDe, type QualArquivo,
 } from '../../dominio/arquivo'

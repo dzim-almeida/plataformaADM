@@ -19,7 +19,8 @@ import { traduzirErroDoProvedor } from './erros-do-provedor'
 import type { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from './opcoes-do-fiscal'
 import type { ArquivoFiscal, ArquivosFiscais } from './portas/arquivos-fiscais'
-import type { Contexto } from './portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from './contexto'
 
 export class BaixarArquivo {
   constructor(

@@ -3,7 +3,8 @@
 // arquivo (ou o erro) que o teste escolher. Sem rede.
 // ============================================================================
 import type { ArquivoFiscal, ArquivosFiscais } from '../../aplicacao/portas/arquivos-fiscais'
-import type { Contexto } from '../../aplicacao/portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from '../../aplicacao/contexto'
 import type { QualArquivo } from '../../dominio/arquivo'
 
 // Um XML de exemplo (fictício), em bytes.

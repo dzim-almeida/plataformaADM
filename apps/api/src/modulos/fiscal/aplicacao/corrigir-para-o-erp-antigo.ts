@@ -9,7 +9,8 @@
 // ============================================================================
 import { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
 import type { CorrigirNota } from './corrigir-nota'
-import type { Contexto } from './portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from './contexto'
 import type { RegistroDeEventos } from './portas/registro-de-eventos'
 
 // A carta nos NOSSOS nomes; o adaptador do ERP a traduz para o formato antigo.

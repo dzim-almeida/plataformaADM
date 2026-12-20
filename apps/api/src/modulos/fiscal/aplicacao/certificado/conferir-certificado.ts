@@ -10,7 +10,8 @@ import { ErroDoProvedor } from '../portas/erro-do-provedor'
 // traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
 import { traduzirErroDoProvedor } from '../erros-do-provedor'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
-import type { Contexto } from '../portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from '../contexto'
 import type { CertificadoAtivo, CofreDeCertificados } from '../portas/cofre-de-certificados'
 
 export class ConferirCertificado {

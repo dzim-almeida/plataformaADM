@@ -12,7 +12,8 @@ import { traduzirErroDoProvedor } from './erros-do-provedor'
 import type { ConfirmarNota } from './confirmar-nota'
 import { orientacaoDa, type ResultadoDaNota } from './emitir-nota'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from './opcoes-do-fiscal'
-import type { Contexto } from './portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from './contexto'
 import type { EmissorFiscal, NotaDoProvedor } from './portas/emissor-fiscal'
 import type { RegistroDeNotas } from './portas/registro-de-notas'
 

@@ -7,7 +7,7 @@
 // entram só o CNPJ (mascarado pelo cliente), a ref, o modelo e o ambiente:
 // nunca o corpo, o XML nem os dados do destinatário.
 // ============================================================================
-import type { Contexto } from '../../aplicacao/portas/consulta-do-token'
+import type { Contexto } from '../../aplicacao/contexto'
 import type {
   Conferencia, EmissorFiscal, InutilizacaoDoProvedor, NotaCancelada, NotaCorrigida, NotaDoProvedor, PedidoDeInutilizacao, PedidoDeNota,
 } from '../../aplicacao/portas/emissor-fiscal'

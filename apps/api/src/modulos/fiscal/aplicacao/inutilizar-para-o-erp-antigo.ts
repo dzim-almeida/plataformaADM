@@ -5,7 +5,8 @@
 // ============================================================================
 import { chaveDeIdempotenciaJaUsada } from '../dominio/erros'
 import type { InutilizarNumeros } from './inutilizar-numeros'
-import type { Contexto } from './portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from './contexto'
 import type { IdempotenciaDoErp } from './portas/idempotencia-do-erp'
 
 export type InutilizacaoDoErp = {

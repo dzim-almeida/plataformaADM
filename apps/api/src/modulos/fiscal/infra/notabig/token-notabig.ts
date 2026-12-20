@@ -3,7 +3,9 @@
 // (fiscal FIS-01 §6.7). Só junta as peças: o cliente HTTP faz o pedido, o
 // mapper-erros traduz os 4xx e o mapper-resposta confere e renomeia o 2xx.
 // ============================================================================
-import type { ConsultaDoToken, Contexto, IdentidadeDoToken } from '../../aplicacao/portas/consulta-do-token'
+import type { ConsultaDoToken, IdentidadeDoToken } from '../../aplicacao/portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from '../../aplicacao/contexto'
 import type { ClienteHttpNotabig, PedidoParaANotabig } from './cliente-http'
 import { erroDaNotabig } from './mapper-erros'
 import { lerIdentidadeDoToken } from './mapper-resposta'

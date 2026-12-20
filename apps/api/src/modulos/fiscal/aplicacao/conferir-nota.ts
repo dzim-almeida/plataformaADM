@@ -15,7 +15,8 @@ import { ErroDoProvedor } from './portas/erro-do-provedor'
 import { traduzirErroDoProvedor } from './erros-do-provedor'
 import { exigirModeloLiberado } from '../dominio/tipo-documento'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from './opcoes-do-fiscal'
-import type { Contexto } from './portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from './contexto'
 import type { Conferencia, EmissorFiscal, PedidoDeNota } from './portas/emissor-fiscal'
 
 export class ConferirNota {

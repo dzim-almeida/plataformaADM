@@ -5,7 +5,8 @@
 // ============================================================================
 import type { Ambiente } from '../../dominio/ambiente'
 import type { Modelo } from '../../dominio/tipo-documento'
-import type { Contexto } from './consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from '../contexto'
 
 // O pedido de nota como a NotaBig recebe (entrada no formato DELA: snake_case).
 // Só tipamos o que a plataforma confere; o resto passa adiante sem mexer.

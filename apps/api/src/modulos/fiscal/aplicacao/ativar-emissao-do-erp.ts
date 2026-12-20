@@ -8,7 +8,8 @@ import { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
 import { cnpjDeOutroCliente, cnpjDivergenteNaAtivacao, emissoraRecusou, licencaFiscalNaoEncontrada } from '../dominio/erros'
 import type { CadastrarCertificado } from './certificado/cadastrar-certificado'
 import { Segredo } from './portas/cofre-de-certificados'
-import type { Contexto } from './portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from './contexto'
 import type { FichaFiscal } from './portas/ficha-fiscal'
 import type { LicencasDoFiscal } from './portas/licencas-do-fiscal'
 

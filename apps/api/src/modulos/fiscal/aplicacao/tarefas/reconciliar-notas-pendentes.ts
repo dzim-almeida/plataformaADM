@@ -17,7 +17,9 @@ import {
 } from '../../dominio/reconciliacao'
 import type { ConfirmarNota } from '../confirmar-nota'
 import type { OpcoesDoFiscal } from '../opcoes-do-fiscal'
-import type { ConsultaDoToken, Contexto } from '../portas/consulta-do-token'
+import type { ConsultaDoToken } from '../portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from '../contexto'
 import type { Diario } from '../portas/diario'
 import type { EmissorFiscal } from '../portas/emissor-fiscal'
 import type { RegistroDaNota, RegistroDeNotas } from '../portas/registro-de-notas'
