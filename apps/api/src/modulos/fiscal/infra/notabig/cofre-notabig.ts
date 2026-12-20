@@ -5,7 +5,7 @@
 // pedido. O log da chamada leva o CNPJ (mascarado pelo cliente) e, no sucesso,
 // a validade: é a trilha de auditoria (quem, quando, CNPJ, resultado).
 // ============================================================================
-import type { Contexto } from '../../aplicacao/portas/consulta-do-token'
+import type { Contexto } from '../../aplicacao/contexto'
 import type { CertificadoAtivo, CofreDeCertificados, Segredo } from '../../aplicacao/portas/cofre-de-certificados'
 import type { ClienteHttpNotabig, PedidoParaANotabig } from './cliente-http'
 import { erroDaNotabig } from './mapper-erros'

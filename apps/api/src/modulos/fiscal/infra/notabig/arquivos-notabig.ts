@@ -7,11 +7,13 @@
 // Nunca repete o pedido. Nada do arquivo vai para o log.
 // ============================================================================
 import type { ArquivoFiscal, ArquivosFiscais } from '../../aplicacao/portas/arquivos-fiscais'
-import type { Contexto } from '../../aplicacao/portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from '../../aplicacao/contexto'
 import {
   conteudoConfere, nomePadrao, nomeSeguro, TAMANHO_MAXIMO_DO_ARQUIVO, tipoDeConteudoDe, type QualArquivo,
 } from '../../dominio/arquivo'
-import { ErroDoProvedor } from '../../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../../aplicacao/portas/erro-do-provedor'
 import type { ClienteHttpNotabig } from './cliente-http'
 import { contemSha256, erroDaNotabig, mensagemDoCorpo } from './mapper-erros'
 

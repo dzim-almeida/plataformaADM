@@ -7,11 +7,12 @@
 // entram só o CNPJ (mascarado pelo cliente), a ref, o modelo e o ambiente:
 // nunca o corpo, o XML nem os dados do destinatário.
 // ============================================================================
-import type { Contexto } from '../../aplicacao/portas/consulta-do-token'
+import type { Contexto } from '../../aplicacao/contexto'
 import type {
   Conferencia, EmissorFiscal, InutilizacaoDoProvedor, NotaCancelada, NotaCorrigida, NotaDoProvedor, PedidoDeInutilizacao, PedidoDeNota,
 } from '../../aplicacao/portas/emissor-fiscal'
-import { ErroDoProvedor } from '../../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../../aplicacao/portas/erro-do-provedor'
 import type { ClienteHttpNotabig, PedidoParaANotabig } from './cliente-http'
 import { erroDaNotabig } from './mapper-erros'
 import { lerConferencia, lerInutilizacao, lerNota, lerNotaCancelada, lerNotaCorrigida } from './mapper-resposta'

@@ -7,9 +7,15 @@
 // ============================================================================
 import { avisoDoCertificado } from '../../dominio/aviso-de-vencimento'
 import { ehCnpjValido } from '../../dominio/cnpj'
-import { certificadoRecusado, cnpjInvalido, ErroDoProvedor, traduzirErroDoProvedor } from '../../dominio/erros'
+// Os erros de negócio do fiscal (dominio/erros/ tem um arquivo por assunto e um index.ts que reexporta tudo).
+import { certificadoRecusado, cnpjInvalido } from '../../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../portas/erro-do-provedor'
+// traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
+import { traduzirErroDoProvedor } from '../erros-do-provedor'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
-import type { Contexto } from '../portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from '../contexto'
 import type { CertificadoAtivo, CofreDeCertificados, Segredo } from '../portas/cofre-de-certificados'
 
 // Armadilha do reenvio (FIS-02 §4.3): se o POST esgotar o tempo e a NotaBig tiver gravado,

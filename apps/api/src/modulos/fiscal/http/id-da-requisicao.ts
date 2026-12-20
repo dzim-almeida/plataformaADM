@@ -13,7 +13,8 @@
 // ============================================================================
 import { randomUUID } from 'node:crypto'
 import type { Request } from 'express'
-import type { Contexto } from '../aplicacao/portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from '../aplicacao/contexto'
 
 // Expressões regulares: o formato UUID (8-4-4-4-12) e "32 hexadecimais". O "i" ignora maiúsculas.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

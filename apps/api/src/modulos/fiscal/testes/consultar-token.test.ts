@@ -1,7 +1,8 @@
 // Testes do caso de uso do GET /v2/fiscal/eu com portas em memória (fiscal FIS-01 §10.7 itens 1 a 4).
 import { describe, it, expect } from 'vitest'
-import { ConsultarToken } from '../aplicacao/consultar-token'
-import { ErroDoProvedor } from '../dominio/erros'
+import { ConsultarToken } from '../aplicacao/token/consultar-token'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
 import { ConsultaDoTokenEmMemoria, opcoesDeTeste, RelogioParado } from './em-memoria/portas-em-memoria'
 
 const contexto = { idDaRequisicao: '11111111-2222-4333-8444-555555555555', requisicaoId: 'req-1', quem: 'adm-1' }

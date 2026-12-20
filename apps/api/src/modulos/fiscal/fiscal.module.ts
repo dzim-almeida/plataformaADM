@@ -5,37 +5,38 @@
 // Os casos de uso são classes comuns (sem decorators do Nest): aqui eles são
 // criados com "useFactory", recebendo as portas pelo "token" de cada uma.
 // Um token é só um nome único (Symbol) pelo qual se pede uma interface ao Nest,
-// já que interfaces do TypeScript não existem quando o código roda.
+// já que interfaces do TypeScript não existem quando o código roda. Os tokens
+// ficam em tokens.ts (os testes importam de lá para trocar as implementações).
 // ============================================================================
 import { Module, type Provider } from '@nestjs/common'
 import type { Logger } from 'pino'
 import { BancoDeDados } from '../../plataforma/banco/banco-de-dados'
 import { CONFIGURACAO, type Configuracao } from '../../plataforma/config/configuracao'
 import { LOGGER } from '../../plataforma/logs/logger'
-import { AssinarUrlDeArquivo } from './aplicacao/assinar-url-de-arquivo'
-import { AtivarEmissaoDoErp } from './aplicacao/ativar-emissao-do-erp'
-import { BaixarArquivo } from './aplicacao/baixar-arquivo'
-import { CancelarNota } from './aplicacao/cancelar-nota'
+import { AssinarUrlDeArquivo } from './aplicacao/arquivos/assinar-url-de-arquivo'
+import { AtivarEmissaoDoErp } from './aplicacao/erp/ativar-emissao-do-erp'
+import { BaixarArquivo } from './aplicacao/arquivos/baixar-arquivo'
+import { CancelarNota } from './aplicacao/eventos/cancelar-nota'
 import { CadastrarCertificado } from './aplicacao/certificado/cadastrar-certificado'
 import { ConferirCertificado } from './aplicacao/certificado/conferir-certificado'
-import { ConferirNota } from './aplicacao/conferir-nota'
-import { ConfirmarNota } from './aplicacao/confirmar-nota'
-import { ConsultarConfigDoErpAntigo } from './aplicacao/consultar-config-do-erp-antigo'
-import { ConsultarConfigFiscal } from './aplicacao/consultar-config-fiscal'
-import { ConsultarNota } from './aplicacao/consultar-nota'
-import { ConsultarToken } from './aplicacao/consultar-token'
-import { CorrigirNota } from './aplicacao/corrigir-nota'
-import { CorrigirParaOErpAntigo } from './aplicacao/corrigir-para-o-erp-antigo'
-import { EmitirNota } from './aplicacao/emitir-nota'
-import { EmitirParaOErpAntigo } from './aplicacao/emitir-para-o-erp-antigo'
-import { EnviarCertificadoDoErp } from './aplicacao/enviar-certificado-do-erp'
-import { InutilizarNumeros } from './aplicacao/inutilizar-numeros'
-import { InutilizarParaOErpAntigo } from './aplicacao/inutilizar-para-o-erp-antigo'
+import { ConferirNota } from './aplicacao/nota/conferir-nota'
+import { ConfirmarNota } from './aplicacao/nota/confirmar-nota'
+import { ConsultarConfigDoErpAntigo } from './aplicacao/erp/consultar-config-do-erp-antigo'
+import { ConsultarConfigFiscal } from './aplicacao/erp/consultar-config-fiscal'
+import { ConsultarNota } from './aplicacao/nota/consultar-nota'
+import { ConsultarToken } from './aplicacao/token/consultar-token'
+import { CorrigirNota } from './aplicacao/eventos/corrigir-nota'
+import { CorrigirParaOErpAntigo } from './aplicacao/erp/corrigir-para-o-erp-antigo'
+import { EmitirNota } from './aplicacao/nota/emitir-nota'
+import { EmitirParaOErpAntigo } from './aplicacao/erp/emitir-para-o-erp-antigo'
+import { EnviarCertificadoDoErp } from './aplicacao/erp/enviar-certificado-do-erp'
+import { InutilizarNumeros } from './aplicacao/inutilizacao/inutilizar-numeros'
+import { InutilizarParaOErpAntigo } from './aplicacao/erp/inutilizar-para-o-erp-antigo'
 import { ConsultarNumeracao } from './aplicacao/numeracao/consultar-numeracao'
 import { SemearNumeracao } from './aplicacao/numeracao/semear-numeracao'
 import type { OpcoesDoFiscal } from './aplicacao/opcoes-do-fiscal'
-import { ResolverEmitente } from './aplicacao/resolver-emitente'
-import { ResultadoDoEvento } from './aplicacao/resultado-do-evento'
+import { ResolverEmitente } from './aplicacao/erp/resolver-emitente'
+import { ResultadoDoEvento } from './aplicacao/eventos/resultado-do-evento'
 import { ReconciliarNotasPendentes } from './aplicacao/tarefas/reconciliar-notas-pendentes'
 import { VigiarTokenDaNotabig } from './aplicacao/tarefas/vigiar-token-da-notabig'
 import { ArquivosController } from './http/arquivos.controller'
@@ -65,28 +66,13 @@ import { RegistroDeEventosPrisma } from './infra/prisma/registro-de-eventos-pris
 import { RegistroDeInutilizacoesPrisma } from './infra/prisma/registro-de-inutilizacoes-prisma'
 import { RegistroDeNotasPrisma } from './infra/prisma/registro-de-notas-prisma'
 import { RelogioDoSistema } from './infra/relogio-do-sistema'
-import { DIARIO, TarefasAgendadasDoFiscal } from './infra/tarefas-agendadas'
-
-// Os tokens das portas do fiscal (os testes trocam as implementações por estes nomes).
-export const RELOGIO = Symbol('RelogioDoFiscal')
-export const OPCOES_DO_FISCAL = Symbol('OpcoesDoFiscal')
-export const CLIENTE_NOTABIG = Symbol('ClienteHttpNotabig')
-export const CONSULTA_DO_TOKEN = Symbol('ConsultaDoToken')
-export const EMISSOR_FISCAL = Symbol('EmissorFiscal')
-export const COFRE_DE_CERTIFICADOS = Symbol('CofreDeCertificados')
-export const REGISTRO_DE_NOTAS = Symbol('RegistroDeNotas')
-// O token do Diario mora em infra/tarefas-agendadas.ts (a tarefa precisa dele sem importar este arquivo).
-export { DIARIO }
-export const ARQUIVOS_FISCAIS = Symbol('ArquivosFiscais') // FIS-06: XML e PDF da nota
-export const REGISTRO_DE_EVENTOS = Symbol('RegistroDeEventos') // FIS-05: cancelamento e cartas
-export const REGISTRO_DE_INUTILIZACOES = Symbol('RegistroDeInutilizacoes') // FIS-07 parte b
-export const NUMERACAO = Symbol('Numeracao') // FIS-07 parte a: o contador de cada série
-export const LICENCAS_DO_FISCAL = Symbol('LicencasDoFiscal') // FIS-09: a licença e a ficha fiscal, lidas do legado
-// FIS-13 (ponte das rotas antigas do ERP):
-export const IDEMPOTENCIA_DO_ERP = Symbol('IdempotenciaDoErp') //     respostas já dadas a cada chave de idempotência
-export const ASSINATURAS_DAS_NOTAS = Symbol('AssinaturasDasNotas') // "impressão digital" do conteúdo, para achar duplicidade
-export const FICHA_FISCAL = Symbol('FichaFiscal') //                   a ficha fiscal do legado (lê e, na exceção da ADR-003, grava)
-export const SEGREDO_DA_URL_ASSINADA = Symbol('SegredoDaUrlAssinada') // segredo que assina os links de arquivo da nota
+import { TarefasAgendadasDoFiscal } from './infra/tarefas-agendadas'
+// Os tokens (nomes únicos) de cada porta: moram em tokens.ts desde a fase 4 da refatoração.
+import {
+  ARQUIVOS_FISCAIS, ASSINATURAS_DAS_NOTAS, CLIENTE_NOTABIG, COFRE_DE_CERTIFICADOS, CONSULTA_DO_TOKEN, DIARIO, EMISSOR_FISCAL, FICHA_FISCAL,
+  IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, OPCOES_DO_FISCAL, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS,
+  RELOGIO, SEGREDO_DA_URL_ASSINADA,
+} from './tokens'
 
 // Atalho: "para criar <Classe>, chame new Classe(...) com estas dependências, nesta ordem".
 function casoDeUso<T>(Classe: new (...args: never[]) => T, dependencias: (symbol | Function)[]): Provider {

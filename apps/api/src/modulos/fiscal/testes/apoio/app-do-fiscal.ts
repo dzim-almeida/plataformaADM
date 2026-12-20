@@ -16,7 +16,12 @@ import { RegistroDeRequisicaoMiddleware } from '../../../../plataforma/logs/regi
 import { conferirRotasNoBoot } from '../../../../plataforma/seguranca/conferir-rotas-no-boot'
 import { SegurancaModule } from '../../../../plataforma/seguranca/seguranca.module'
 import { configuracaoDeTeste, tokenDoAdmin } from '../../../../plataforma/seguranca/testes/apoio'
-import { ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, FiscalModule, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS, RELOGIO } from '../../fiscal.module'
+import { FiscalModule } from '../../fiscal.module'
+// Os tokens (nomes únicos) das portas do fiscal, para trocar as implementações nos testes.
+import {
+  ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS,
+  REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS, RELOGIO,
+} from '../../tokens'
 import { AssinaturasEmMemoria, FichaFiscalEmMemoria, IdempotenciaEmMemoria } from '../em-memoria/ponte-em-memoria'
 import { LicencasDoFiscalEmMemoria } from '../em-memoria/licencas-do-fiscal-em-memoria'
 import { RelogioParado } from '../em-memoria/portas-em-memoria'

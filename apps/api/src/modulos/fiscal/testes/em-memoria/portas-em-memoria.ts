@@ -3,7 +3,9 @@
 // Implementam as MESMAS interfaces da infra de verdade, sem rede nem banco.
 // ============================================================================
 import type { OpcoesDoFiscal } from '../../aplicacao/opcoes-do-fiscal'
-import type { ConsultaDoToken, Contexto, IdentidadeDoToken } from '../../aplicacao/portas/consulta-do-token'
+import type { ConsultaDoToken, IdentidadeDoToken } from '../../aplicacao/portas/consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from '../../aplicacao/contexto'
 import type { Relogio } from '../../aplicacao/portas/relogio'
 
 // Relógio parado numa data escolhida pelo teste. As esperas (FIS-07) não esperam de verdade:

@@ -2,7 +2,8 @@
 // Nenhuma chamada sai da máquina e nenhuma nota é emitida.
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import type { PedidoDeNota } from '../aplicacao/portas/emissor-fiscal'
-import { ErroDoProvedor } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
 import { ClienteHttpNotabig } from '../infra/notabig/cliente-http'
 import { EmissorNotabig } from '../infra/notabig/emissor-notabig'
 import { logCapturado } from './apoio/log-capturado'

@@ -1,7 +1,7 @@
 // Testes do caso de uso ResolverEmitente (fiscal FIS-09 §10, caso 11 e as travas do guard).
 // Usa a porta de licenças em memória e um relógio parado: roda sem banco.
 import { describe, it, expect } from 'vitest'
-import { ResolverEmitente } from '../aplicacao/resolver-emitente'
+import { ResolverEmitente } from '../aplicacao/erp/resolver-emitente'
 import { LicencasDoFiscalEmMemoria, umaLicencaFiscal } from './em-memoria/licencas-do-fiscal-em-memoria'
 import { RelogioParado } from './em-memoria/portas-em-memoria'
 

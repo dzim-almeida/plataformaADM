@@ -1,10 +1,11 @@
 // Testes da carta de correção com portas em memória (fiscal FIS-05 §10.3; critérios 9 a 14 e 16).
 import { describe, it, expect, beforeEach } from 'vitest'
-import { ConfirmarNota } from '../aplicacao/confirmar-nota'
-import { CorrigirNota } from '../aplicacao/corrigir-nota'
-import { hashDoTexto } from '../aplicacao/hash-do-texto'
-import { ResultadoDoEvento } from '../aplicacao/resultado-do-evento'
-import { ErroDoProvedor, type DesfechoDoErro } from '../dominio/erros'
+import { ConfirmarNota } from '../aplicacao/nota/confirmar-nota'
+import { CorrigirNota } from '../aplicacao/eventos/corrigir-nota'
+import { hashDoTexto } from '../aplicacao/eventos/hash-do-texto'
+import { ResultadoDoEvento } from '../aplicacao/eventos/resultado-do-evento'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor, type DesfechoDoErro } from '../aplicacao/portas/erro-do-provedor'
 import { EmissorEmMemoria, umaNota, umEvento } from './em-memoria/emissor-em-memoria'
 import { opcoesDeTeste } from './em-memoria/portas-em-memoria'
 import { RegistroDeEventosEmMemoria, umRegistroDeEvento } from './em-memoria/registro-de-eventos-em-memoria'

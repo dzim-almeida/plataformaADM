@@ -12,7 +12,12 @@ import { RegistroDeRequisicaoMiddleware } from '../../../plataforma/logs/registr
 import { conferirRotasNoBoot } from '../../../plataforma/seguranca/conferir-rotas-no-boot'
 import { SegurancaModule } from '../../../plataforma/seguranca/seguranca.module'
 import { SEGREDO_DO_ADMIN, configuracaoDeTeste, tokenDoAdmin, tokenDoErp } from '../../../plataforma/seguranca/testes/apoio'
-import { ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, FiscalModule, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS, RELOGIO } from '../fiscal.module'
+import { FiscalModule } from '../fiscal.module'
+// Os tokens (nomes únicos) das portas do fiscal, para trocar as implementações nos testes.
+import {
+  ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS,
+  REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS, RELOGIO,
+} from '../tokens'
 import { AssinaturasEmMemoria, FichaFiscalEmMemoria, IdempotenciaEmMemoria } from './em-memoria/ponte-em-memoria'
 import { logCapturado } from './apoio/log-capturado'
 import { subirNotabigFalsa, type NotabigFalsa } from './apoio/notabig-falsa'

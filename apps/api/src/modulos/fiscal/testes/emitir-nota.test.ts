@@ -1,10 +1,11 @@
 // Testes da emissão com portas em memória (fiscal FIS-04 §10.2): todos os desfechos da tabela §4.3.
 import { describe, it, expect, beforeEach } from 'vitest'
-import { ConfirmarNota } from '../aplicacao/confirmar-nota'
-import { EmitirNota } from '../aplicacao/emitir-nota'
+import { ConfirmarNota } from '../aplicacao/nota/confirmar-nota'
+import { EmitirNota } from '../aplicacao/nota/emitir-nota'
 import type { OpcoesDoFiscal } from '../aplicacao/opcoes-do-fiscal'
 import type { PedidoDeNota } from '../aplicacao/portas/emissor-fiscal'
-import { ErroDoProvedor } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
 import { EmissorEmMemoria, umaNota } from './em-memoria/emissor-em-memoria'
 import { opcoesDeTeste } from './em-memoria/portas-em-memoria'
 import { DiarioEmMemoria, RegistroDeNotasEmMemoria, umRegistro } from './em-memoria/registro-de-notas-em-memoria'

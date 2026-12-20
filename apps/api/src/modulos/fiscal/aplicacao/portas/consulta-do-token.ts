@@ -7,12 +7,8 @@
 // da NotaBig é a infra.
 // ============================================================================
 
-// O que toda chamada à NotaBig leva: o id que liga os logs e quem pediu (para a trilha).
-export interface Contexto {
-  idDaRequisicao: string //      UUID que vai no X-Request-Id da NotaBig (já normalizado)
-  requisicaoId: string | null // o id da requisição na plataforma (pode não ser UUID), para o log
-  quem: string | null //         id do admin (token do painel) OU id da licença (token do ERP, FIS-09); null em teste
-}
+// O contexto da chamada (id da requisição e quem pediu) agora mora em aplicacao/contexto.ts.
+import type { Contexto } from '../contexto'
 
 // A identidade do token da plataforma na NotaBig.
 export type IdentidadeDoToken = {

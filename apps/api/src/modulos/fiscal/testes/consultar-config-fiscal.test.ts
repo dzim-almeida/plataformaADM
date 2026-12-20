@@ -1,7 +1,7 @@
 // Testes do caso de uso ConsultarConfigFiscal (fiscal FIS-09 §10, casos 12 e 13).
 // Não há NotaBig aqui: o caso de uso nem recebe um cliente dela. Isso É a prova do caso 13.
 import { describe, it, expect } from 'vitest'
-import { ConsultarConfigFiscal } from '../aplicacao/consultar-config-fiscal'
+import { ConsultarConfigFiscal } from '../aplicacao/erp/consultar-config-fiscal'
 import { umaLicencaFiscal } from './em-memoria/licencas-do-fiscal-em-memoria'
 import { opcoesDeTeste, RelogioParado } from './em-memoria/portas-em-memoria'
 

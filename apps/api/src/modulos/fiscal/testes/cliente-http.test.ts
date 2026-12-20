@@ -1,7 +1,8 @@
 // Testes do cliente HTTP da NotaBig contra a NotaBig falsa (fiscal FIS-01 §10.4).
 // Nenhuma chamada sai da máquina: o servidor falso roda em 127.0.0.1.
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
-import { ErroDoProvedor } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
 import { ClienteHttpNotabig, type PedidoParaANotabig } from '../infra/notabig/cliente-http'
 import { logCapturado } from './apoio/log-capturado'
 import { subirNotabigFalsa, type NotabigFalsa } from './apoio/notabig-falsa'

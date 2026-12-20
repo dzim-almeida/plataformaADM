@@ -1,6 +1,7 @@
 // Testes do mapper de respostas 2xx da NotaBig: parte do /eu e conversão de nomes (fiscal FIS-01 §10.6).
 import { describe, it, expect } from 'vitest'
-import { ErroDoProvedor } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
 import { chavesEmCamelCase, lerConferencia, lerIdentidadeDoToken, lerNota } from '../infra/notabig/mapper-resposta'
 
 const ID = '11111111-2222-4333-8444-555555555555'

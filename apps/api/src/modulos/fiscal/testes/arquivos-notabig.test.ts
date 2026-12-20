@@ -4,7 +4,8 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import type { QualArquivo } from '../dominio/arquivo'
-import { ErroDoProvedor } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
 import { ArquivosNotabig } from '../infra/notabig/arquivos-notabig'
 import { ClienteHttpNotabig, lerNomeSugerido } from '../infra/notabig/cliente-http'
 import { logCapturado } from './apoio/log-capturado'

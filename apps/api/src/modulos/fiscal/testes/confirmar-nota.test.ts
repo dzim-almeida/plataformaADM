@@ -1,8 +1,9 @@
 // Testes do "coração da E2": como o resultado da NotaBig entra no registro (fiscal FIS-04 §10.3 e §6.5).
 import { describe, it, expect, beforeEach } from 'vitest'
-import { ConfirmarNota } from '../aplicacao/confirmar-nota'
+import { ConfirmarNota } from '../aplicacao/nota/confirmar-nota'
 import type { RegistroDaNota } from '../aplicacao/portas/registro-de-notas'
-import { ErroDoProvedor } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
 import { umaNota } from './em-memoria/emissor-em-memoria'
 import { DiarioEmMemoria, RegistroDeNotasEmMemoria, umRegistro } from './em-memoria/registro-de-notas-em-memoria'
 

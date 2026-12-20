@@ -1,7 +1,8 @@
 // Testes do caso de uso "conferir o certificado ativo" com o cofre em memória (fiscal FIS-02 §10.4).
 import { describe, it, expect, beforeEach } from 'vitest'
 import { ConferirCertificado } from '../aplicacao/certificado/conferir-certificado'
-import { ErroDoProvedor } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
 import { CofreEmMemoria, umCertificado } from './em-memoria/cofre-em-memoria'
 import { opcoesDeTeste } from './em-memoria/portas-em-memoria'
 

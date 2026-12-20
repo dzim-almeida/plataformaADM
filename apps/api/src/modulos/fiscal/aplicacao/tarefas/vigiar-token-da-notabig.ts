@@ -10,7 +10,7 @@
 // ============================================================================
 import { randomUUID } from 'node:crypto'
 import { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio' // o erro que tem "codigo" estável
-import type { ConsultarToken } from '../consultar-token'
+import type { ConsultarToken } from '../token/consultar-token'
 import type { Diario } from '../portas/diario'
 
 // As permissões que a ponte do ERP e o painel usam. "as const" faz o TypeScript guardar

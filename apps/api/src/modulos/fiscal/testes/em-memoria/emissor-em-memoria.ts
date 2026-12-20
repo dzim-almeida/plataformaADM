@@ -2,7 +2,7 @@
 // EmissorFiscal em memória (fiscal FIS-03): guarda os pedidos recebidos e
 // devolve o resultado (ou o erro) que o teste escolher. Sem rede.
 // ============================================================================
-import type { Contexto } from '../../aplicacao/portas/consulta-do-token'
+import type { Contexto } from '../../aplicacao/contexto'
 import type {
   Conferencia, EmissorFiscal, EventoDoProvedor, InutilizacaoDoProvedor, NotaCancelada, NotaCorrigida, NotaDoProvedor, PedidoDeInutilizacao, PedidoDeNota,
 } from '../../aplicacao/portas/emissor-fiscal'

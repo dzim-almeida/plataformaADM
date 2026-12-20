@@ -2,8 +2,8 @@
 // Banco descartável com as migrações do apps/api aplicadas.
 import { describe, it, expect, beforeAll, afterAll, beforeEach, inject } from 'vitest'
 import { ClienteDoPrisma } from '../../../plataforma/banco/prisma'
-import { ConfirmarNota } from '../aplicacao/confirmar-nota'
-import { EmitirNota } from '../aplicacao/emitir-nota'
+import { ConfirmarNota } from '../aplicacao/nota/confirmar-nota'
+import { EmitirNota } from '../aplicacao/nota/emitir-nota'
 import type { PedidoDeNota } from '../aplicacao/portas/emissor-fiscal'
 import { NumeracaoPrisma } from '../infra/prisma/numeracao-prisma'
 import { RegistroDeInutilizacoesPrisma } from '../infra/prisma/registro-de-inutilizacoes-prisma'

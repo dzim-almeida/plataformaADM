@@ -2,11 +2,16 @@
 // Domínio puro: cada teste monta um ErroDoProvedor "à mão" e confere o ErroDeNegocio que sai.
 import { describe, it, expect } from 'vitest'
 import { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
+// Os erros de negócio do fiscal (dominio/erros/ tem um arquivo por assunto e um index.ts que reexporta tudo).
 import {
-  arquivoCorrompidoNaNotabig, cancelamentoNaoEncontrado, cartaAnteriorSemResposta, cartaNaoEncontrada, ErroDoProvedor, eventoEmProcessamento,
-  eventoRecusadoPelaNotabig, eventoSemComprovante, limiteDeCartasAtingido, notaNaoAutorizada, notaSemArquivoAutorizado, prazoDeCancelamentoEncerrado,
-  traduzirErroDoProvedor, traduzirRecusaDoEvento, traduzirRejeicaoDaSefaz, type ComoTraduzir, type DesfechoDoErro,
+  arquivoCorrompidoNaNotabig, cancelamentoNaoEncontrado, cartaAnteriorSemResposta, cartaNaoEncontrada, eventoEmProcessamento,
+  eventoRecusadoPelaNotabig, eventoSemComprovante, limiteDeCartasAtingido, notaNaoAutorizada, notaSemArquivoAutorizado,
+  prazoDeCancelamentoEncerrado, traduzirRecusaDoEvento, traduzirRejeicaoDaSefaz,
 } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor, type DesfechoDoErro } from '../aplicacao/portas/erro-do-provedor'
+// traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
+import { traduzirErroDoProvedor, type ComoTraduzir } from '../aplicacao/erros-do-provedor'
 
 // Como uma rota "sem recurso" (ex.: /eu ou um POST) pede a tradução.
 const semRecurso: ComoTraduzir = { quando404: 'CONFIGURACAO_INVALIDA', permissao: 'certificados:gerir' }

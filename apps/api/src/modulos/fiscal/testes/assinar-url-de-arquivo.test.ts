@@ -1,6 +1,6 @@
 // Testes da URL assinada dos arquivos (fiscal FIS-13 §6.6, caso 38).
 import { describe, it, expect } from 'vitest'
-import { AssinarUrlDeArquivo } from '../aplicacao/assinar-url-de-arquivo'
+import { AssinarUrlDeArquivo } from '../aplicacao/arquivos/assinar-url-de-arquivo'
 
 const SEGREDO = 'segredo-de-teste-com-mais-de-32-caracteres'
 const agora = new Date('2026-12-14T12:00:00Z')

@@ -3,7 +3,7 @@
 // a NotaBig é a infra (infra/notabig/cofre-notabig.ts); o cofre é DA NotaBig:
 // a plataforma não guarda certificado nem senha em lugar nenhum.
 // ============================================================================
-import type { Contexto } from './consulta-do-token'
+import type { Contexto } from '../contexto'
 
 // Símbolo que o Node procura para saber "como mostrar este objeto no console.log".
 const MOSTRAR_NO_CONSOLE = Symbol.for('nodejs.util.inspect.custom')

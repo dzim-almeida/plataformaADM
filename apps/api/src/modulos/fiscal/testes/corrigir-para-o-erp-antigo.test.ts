@@ -1,7 +1,7 @@
 // Testes do caso de uso da carta de correção para a rota antiga do ERP (fiscal FIS-13 §4.2 e §10.A.8).
 import { describe, it, expect, vi } from 'vitest'
 import { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
-import { CorrigirParaOErpAntigo } from '../aplicacao/corrigir-para-o-erp-antigo'
+import { CorrigirParaOErpAntigo } from '../aplicacao/erp/corrigir-para-o-erp-antigo'
 import { RegistroDeEventosEmMemoria, umRegistroDeEvento } from './em-memoria/registro-de-eventos-em-memoria'
 
 const CNPJ = '11222333000181'

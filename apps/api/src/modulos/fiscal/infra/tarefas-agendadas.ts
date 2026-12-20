@@ -13,10 +13,9 @@ import { CONFIGURACAO, type Configuracao } from '../../../plataforma/config/conf
 import type { Diario } from '../aplicacao/portas/diario'
 import { ReconciliarNotasPendentes } from '../aplicacao/tarefas/reconciliar-notas-pendentes'
 import { VigiarTokenDaNotabig } from '../aplicacao/tarefas/vigiar-token-da-notabig'
+// DIARIO: o token da porta Diario (mora em tokens.ts, que não importa nada: sem risco de ciclo).
+import { DIARIO } from '../tokens'
 
-// Token da porta Diario do fiscal (o Nest precisa de um nome para entregar uma interface).
-// Mora aqui (e o fiscal.module.ts reexporta), para este arquivo não importar o módulo (evita ciclo).
-export const DIARIO = Symbol('DiarioDoFiscal')
 
 // A tarefa: a cada 10 minutos (fuso de São Paulo, o do agendador), no máximo 5 minutos por execução.
 export const TAREFA_RECONCILIAR = { nome: 'fiscal.reconciliar-notas-pendentes', cron: '*/10 * * * *', limiteEmSegundos: 300 }

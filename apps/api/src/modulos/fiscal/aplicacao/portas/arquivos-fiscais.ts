@@ -4,7 +4,8 @@
 // nos testes entra uma versão em memória.
 // ============================================================================
 import type { QualArquivo, TipoDeConteudo } from '../../dominio/arquivo'
-import type { Contexto } from './consulta-do-token'
+// Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
+import type { Contexto } from '../contexto'
 
 // Um arquivo fiscal pronto para entregar ao admin. "Uint8Array" é uma lista de bytes
 // (o Buffer do Node é um tipo dela): assim a aplicação não depende do Node.

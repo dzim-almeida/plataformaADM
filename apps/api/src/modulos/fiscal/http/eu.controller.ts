@@ -10,7 +10,7 @@ import { ApiTags } from '@nestjs/swagger'
 import type { Request } from 'express'
 import { RespostaV2 } from '../../../plataforma/http/openapi'
 import { RotaDoAdmin } from '../../../plataforma/seguranca/decorators'
-import { ConsultarToken } from '../aplicacao/consultar-token'
+import { ConsultarToken } from '../aplicacao/token/consultar-token'
 import { respostaDoEu } from './esquemas'
 import { contextoDaRequisicao } from './id-da-requisicao'
 
