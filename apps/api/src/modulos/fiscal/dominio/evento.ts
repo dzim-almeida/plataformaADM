@@ -8,7 +8,7 @@
 //
 // Como na emissão (FIS-04, decisão E2), o NOSSO registro do evento é gravado
 // ENVIANDO antes de chamar a NotaBig e só anda para frente depois.
-// (O hash do texto fica em aplicacao/hash-do-texto.ts: ele usa o "crypto" do
+// (O hash do texto fica em aplicacao/hashes.ts: ele usa o "crypto" do
 // Node, e a regra de fronteira do domínio não deixa importar nada de fora.)
 // ============================================================================
 

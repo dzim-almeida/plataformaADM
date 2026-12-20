@@ -19,7 +19,7 @@ import { situacaoAntesDeEnviarOEvento } from '../../dominio/evento'
 import type { ConfirmarNota } from '../nota/confirmar-nota'
 // A peça comum dos eventos: chamar a NotaBig, traduzir o erro, gravar o resultado e relançar.
 import { enviarEvento, type RegrasDoEvento } from './enviar-evento'
-import { hashDoTexto } from './hash-do-texto'
+import { hashDoTexto } from '../hashes'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../contexto'

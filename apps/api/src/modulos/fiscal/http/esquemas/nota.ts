@@ -14,9 +14,8 @@ import { createZodDto } from 'nestjs-zod'
 // z: a biblioteca Zod, que descreve o formato esperado de cada campo.
 import { z } from 'zod'
 // PADRAO_DO_CNPJ: a regra do CNPJ (14 dígitos), num lugar só, no domínio.
-import { PADRAO_DO_CNPJ } from '../../dominio/cnpj'
+import { PADRAO_DO_CNPJ, TAMANHO_MAXIMO_DA_REF } from '../../dominio/pedido'
 // TAMANHO_MAXIMO_DA_REF: quantos caracteres a ref pode ter (regra do domínio).
-import { TAMANHO_MAXIMO_DA_REF } from '../../dominio/referencia'
 // Ajudantes compartilhados entre os arquivos de esquemas/ (mensagens e pedaços de schema).
 import { cnpjDoCertificado, inteiroPositivo, mensagemDaRef, OBRIGATORIO, seAusente, texto } from './comum'
 

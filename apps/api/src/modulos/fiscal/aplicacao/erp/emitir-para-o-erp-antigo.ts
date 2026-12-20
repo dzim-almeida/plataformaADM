@@ -11,13 +11,12 @@ import { cnpjDiferenteDaLicenca, chaveDeIdempotenciaJaUsada, notaDuplicadaSuspei
 import { textoDaAssinatura } from '../../dominio/assinatura-da-nota'
 import { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
 import type { EmitirNota } from '../nota/emitir-nota'
-import { hashDaAssinatura } from './hash-da-assinatura'
+import { hashDaAssinatura } from '../hashes'
 import { daNotabig, doRegistro, type NotaDoErp } from './nota-do-erp'
-import type { AssinaturasDasNotas } from '../portas/assinaturas-das-notas'
+import type { AssinaturasDasNotas, IdempotenciaDoErp } from '../portas/travas-do-erp'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../contexto'
 import type { PedidoDeNota } from '../portas/emissor-fiscal'
-import type { IdempotenciaDoErp } from '../portas/idempotencia-do-erp'
 import type { RegistroDeNotas } from '../portas/registro-de-notas'
 import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio, que vale para todos os módulos (ADR-007)
 

@@ -1,6 +1,6 @@
 // Testes do modelo de documento liberado nesta fase (fiscal FIS-03 §10.2 item 1).
 import { describe, it, expect } from 'vitest'
-import { exigirModeloLiberado, MODELO } from '../dominio/tipo-documento'
+import { exigirModeloLiberado, MODELO } from '../dominio/pedido'
 
 describe('exigirModeloLiberado', () => {
   it('1. 55 (NF-e) passa; 65 (NFC-e) → 409 MODELO_NAO_LIBERADO (tipo CONFLITO), sem detalhes', () => {

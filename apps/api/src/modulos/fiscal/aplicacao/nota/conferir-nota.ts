@@ -6,14 +6,13 @@
 // regras da Sefaz que dá para checar antes (camada "regras"). Nada é gravado,
 // nenhum número é reservado e a Sefaz não é chamada.
 // ============================================================================
-import { exigirAmbienteLiberado } from '../../dominio/ambiente'
+import { exigirAmbienteLiberado, exigirModeloLiberado } from '../../dominio/pedido'
 // Os erros de negócio do fiscal (dominio/erros/ tem um arquivo por assunto e um index.ts que reexporta tudo).
 import { notaRecusadaNaConferencia, respostaInesperadaDaNotabig } from '../../dominio/erros'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
 import { ErroDoProvedor } from '../portas/erro-do-provedor'
 // traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
 import { traduzirErroDoProvedor } from '../erros-do-provedor'
-import { exigirModeloLiberado } from '../../dominio/tipo-documento'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../contexto'

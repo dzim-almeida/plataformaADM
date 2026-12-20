@@ -3,7 +3,7 @@
 // Implementa a MESMA interface do adaptador SQL, sem banco.
 // ============================================================================
 import type { LicencaFiscal } from '../../dominio/direito-fiscal'
-import type { LicencasDoFiscal } from '../../aplicacao/portas/licencas-do-fiscal'
+import type { LicencasDoFiscal } from '../../aplicacao/portas/loja-no-legado'
 
 // Uma licença boa (ativa, com NFE e ficha de homologação). Cada teste muda o que precisa.
 export function umaLicencaFiscal(mudancas: Partial<LicencaFiscal> = {}): LicencaFiscal {

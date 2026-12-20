@@ -2,9 +2,9 @@
 // Portas da ponte das rotas antigas em memória (fiscal FIS-13), para os testes dos casos de uso.
 // Implementam as MESMAS interfaces da infra de verdade, sem banco.
 // ============================================================================
-import type { AssinaturaDaNota, AssinaturasDasNotas } from '../../aplicacao/portas/assinaturas-das-notas'
-import type { FichaDaLoja, FichaFiscal, NovaFicha } from '../../aplicacao/portas/ficha-fiscal'
-import type { IdempotenciaDoErp, RespostaGravada } from '../../aplicacao/portas/idempotencia-do-erp'
+import type { AssinaturaDaNota, AssinaturasDasNotas } from '../../aplicacao/portas/travas-do-erp'
+import type { FichaDaLoja, FichaFiscal, NovaFicha } from '../../aplicacao/portas/loja-no-legado'
+import type { IdempotenciaDoErp, RespostaGravada } from '../../aplicacao/portas/travas-do-erp'
 
 export class IdempotenciaEmMemoria implements IdempotenciaDoErp {
   linhas: RespostaGravada[] = []

@@ -1,6 +1,6 @@
 // Testes da regra do CNPJ nesta fase: 14 dígitos, sempre como texto (fiscal FIS-02 §10.1).
 import { describe, it, expect } from 'vitest'
-import { ehCnpjValido } from '../dominio/cnpj'
+import { ehCnpjValido } from '../dominio/pedido'
 
 describe('ehCnpjValido', () => {
   it('1. 14 dígitos em texto → válido (o zero da frente é preservado)', () => {

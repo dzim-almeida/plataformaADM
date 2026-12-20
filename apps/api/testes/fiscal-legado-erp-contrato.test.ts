@@ -19,7 +19,7 @@ import {
   ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS,
   REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS,
 } from '../src/modulos/fiscal/tokens'
-import { hashDaAssinatura } from '../src/modulos/fiscal/aplicacao/erp/hash-da-assinatura'
+import { hashDaAssinatura } from '../src/modulos/fiscal/aplicacao/hashes'
 import { textoDaAssinatura } from '../src/modulos/fiscal/dominio/assinatura-da-nota'
 import { tokenDoAdmin, tokenDoErp } from '../src/plataforma/seguranca/testes/apoio'
 import { CHAVE_TESTE, TOKEN_NOTABIG, chamarJson, subirAppDoFiscal } from '../src/modulos/fiscal/testes/apoio/app-do-fiscal'

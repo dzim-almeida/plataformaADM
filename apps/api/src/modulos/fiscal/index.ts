@@ -17,7 +17,7 @@ export { AtivarEmissaoDoErp, type AtivacaoDoErp, type EntradaDaAtivacao } from '
 export { AssinarUrlDeArquivo, type ConteudoDaAssinatura, type TipoDoArquivo } from './aplicacao/arquivos/assinar-url-de-arquivo'
 export { daNotabig, doRegistro, type NotaDoErp } from './aplicacao/erp/nota-do-erp'
 export { UFS } from './dominio/inutilizacao'
-export type { FichaDaLoja } from './aplicacao/portas/ficha-fiscal'
+export type { FichaDaLoja } from './aplicacao/portas/loja-no-legado'
 
 // Casos de uso do fiscal novo que as rotas antigas reaproveitam direto.
 export { ConsultarNota } from './aplicacao/nota/consultar-nota'

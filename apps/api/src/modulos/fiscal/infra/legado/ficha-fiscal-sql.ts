@@ -13,7 +13,7 @@
 // ============================================================================
 import { randomUUID } from 'node:crypto'
 import type { BancoDeDados } from '../../../../plataforma/banco/banco-de-dados'
-import type { FichaDaLoja, FichaFiscal, NovaFicha } from '../../aplicacao/portas/ficha-fiscal'
+import type { FichaDaLoja, FichaFiscal, NovaFicha } from '../../aplicacao/portas/loja-no-legado'
 
 export class FichaFiscalSql implements FichaFiscal {
   constructor(private readonly banco: BancoDeDados) {}

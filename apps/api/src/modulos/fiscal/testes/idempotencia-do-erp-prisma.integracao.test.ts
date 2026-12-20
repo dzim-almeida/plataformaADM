@@ -2,8 +2,8 @@
 // Roda contra um PostgreSQL DESCARTÁVEL com as migrações do apps/api aplicadas (projeto "integracao").
 import { describe, it, expect, beforeAll, afterAll, beforeEach, inject } from 'vitest'
 import { ClienteDoPrisma } from '../../../plataforma/banco/prisma'
-import { AssinaturasDasNotasPrisma } from '../infra/prisma/assinaturas-das-notas-prisma'
-import { IdempotenciaDoErpPrisma } from '../infra/prisma/idempotencia-do-erp-prisma'
+import { AssinaturasDasNotasPrisma } from '../infra/prisma/travas-do-erp-prisma'
+import { IdempotenciaDoErpPrisma } from '../infra/prisma/travas-do-erp-prisma'
 
 let prisma: ClienteDoPrisma
 let idempotencia: IdempotenciaDoErpPrisma

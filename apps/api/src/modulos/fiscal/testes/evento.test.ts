@@ -1,6 +1,6 @@
 // Testes das regras puras dos eventos da nota e do hash do texto (fiscal FIS-05 §10.1).
 import { describe, it, expect } from 'vitest'
-import { hashDoTexto } from '../aplicacao/eventos/hash-do-texto'
+import { hashDoTexto } from '../aplicacao/hashes'
 import { CORRECAO, eventoPodeIrPara, JUSTIFICATIVA, MAXIMO_DE_CARTAS, situacaoAntesDeEnviarOEvento, type SituacaoDoEvento } from '../dominio/evento'
 
 describe('dominio/evento', () => {

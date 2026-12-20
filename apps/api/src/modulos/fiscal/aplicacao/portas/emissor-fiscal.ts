@@ -3,8 +3,7 @@
 // consultar; FIS-05 §6.3: cancelar e corrigir). É a ÚNICA porta de saída para a
 // NotaBig na emissão e nos eventos da nota.
 // ============================================================================
-import type { Ambiente } from '../../dominio/ambiente'
-import type { Modelo } from '../../dominio/tipo-documento'
+import type { Ambiente, Modelo } from '../../dominio/pedido'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../contexto'
 

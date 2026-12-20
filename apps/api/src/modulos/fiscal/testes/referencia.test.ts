@@ -1,6 +1,6 @@
 // Testes da regra da "ref" da nota (fiscal FIS-03 §10.1).
 import { describe, it, expect } from 'vitest'
-import { ehReferenciaValida, TAMANHO_MAXIMO_DA_REF } from '../dominio/referencia'
+import { ehReferenciaValida, TAMANHO_MAXIMO_DA_REF } from '../dominio/pedido'
 
 describe('ehReferenciaValida', () => {
   it('1. de 1 a 60 caracteres → válida; vazia, 61 caracteres ou número → inválida', () => {

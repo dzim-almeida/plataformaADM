@@ -7,7 +7,7 @@
 // Logger: o registrador de logs (pino), que escreve cada linha em JSON.
 import type { Logger } from 'pino'
 // mascararCnpj: 11222333000181 → 11**********81 (CNPJ inteiro nunca vai para o log).
-import { mascararCnpj } from '../../../dominio/cnpj'
+import { mascararCnpj } from '../../../dominio/pedido'
 // O pedido que gerou a chamada (de onde saem a rota, o método e os ids).
 import type { PedidoParaANotabig } from './tipos'
 

@@ -20,7 +20,7 @@
 // ============================================================================
 import type { BancoDeDados } from '../../../../plataforma/banco/banco-de-dados'
 import type { LicencaFiscal } from '../../dominio/direito-fiscal'
-import type { LicencasDoFiscal } from '../../aplicacao/portas/licencas-do-fiscal'
+import type { LicencasDoFiscal } from '../../aplicacao/portas/loja-no-legado'
 // A leitura da licença vem do módulo licenca, SEMPRE pelo index.ts dele (o dependency-cruiser confere).
 import type { LeituraDaLicenca } from '../../../licenca'
 

@@ -6,7 +6,7 @@
 // daqui para frente ninguém vê o texto, a não ser o adaptador da NotaBig.
 // ============================================================================
 import { avisoDoCertificado } from '../../dominio/aviso-de-vencimento'
-import { ehCnpjValido } from '../../dominio/cnpj'
+import { ehCnpjValido } from '../../dominio/pedido'
 // Os erros de negócio do fiscal (dominio/erros/ tem um arquivo por assunto e um index.ts que reexporta tudo).
 import { certificadoRecusado, cnpjInvalido } from '../../dominio/erros'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.

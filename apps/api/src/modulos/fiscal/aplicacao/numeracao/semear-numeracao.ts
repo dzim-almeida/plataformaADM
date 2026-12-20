@@ -7,9 +7,8 @@
 // com a rejeição 539. O admin informa de onde começar. Avançar o contador PULA
 // números, que passam a aparecer na lista para inutilizar (a lei manda inutilizar).
 // ============================================================================
-import { exigirAmbienteLiberado, type Ambiente } from '../../dominio/ambiente'
+import { exigirAmbienteLiberado, exigirModeloLiberado, type Ambiente, type Modelo } from '../../dominio/pedido'
 import { numeracaoNaoVolta } from '../../dominio/erros'
-import { exigirModeloLiberado, type Modelo } from '../../dominio/tipo-documento'
 import type { OpcoesDoFiscal } from '../opcoes-do-fiscal'
 import type { Numeracao } from '../portas/numeracao'
 import type { Serie } from '../portas/registro-de-notas'
