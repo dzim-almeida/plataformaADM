@@ -29,11 +29,11 @@ import type { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../contexto'
-import type { Diario } from '../portas/diario'
+import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (log), que vale para todos os módulos (ADR-007)
 import type { EmissorFiscal, InutilizacaoDoProvedor, PedidoDeInutilizacao } from '../portas/emissor-fiscal'
 import type { MudancasDaInutilizacao, RegistroDaInutilizacao, RegistroDeInutilizacoes } from '../portas/registro-de-inutilizacoes'
 import type { RegistroDeNotas } from '../portas/registro-de-notas'
-import type { Relogio } from '../portas/relogio'
+import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio, que vale para todos os módulos (ADR-007)
 
 // O que a rota recebe (o "ano" é opcional: padrão, o ano atual de São Paulo).
 export type EntradaDaInutilizacao = Omit<PedidoDeInutilizacao, 'ano'> & { ano: number | null }

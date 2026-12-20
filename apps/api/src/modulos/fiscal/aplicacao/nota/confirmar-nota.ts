@@ -17,7 +17,7 @@ import { mascararCnpj } from '../../dominio/cnpj'
 // ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
 import type { ErroDoProvedor } from '../portas/erro-do-provedor'
 import { podeIrPara, type SituacaoDoRegistro } from '../../dominio/nota'
-import type { Diario } from '../portas/diario'
+import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (log), que vale para todos os módulos (ADR-007)
 import type { NotaDoProvedor } from '../portas/emissor-fiscal'
 import type { MudancasDoRegistro, RegistroDaNota, RegistroDeNotas } from '../portas/registro-de-notas'
 

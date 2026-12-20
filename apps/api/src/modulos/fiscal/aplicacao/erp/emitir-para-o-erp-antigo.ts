@@ -19,7 +19,7 @@ import type { Contexto } from '../contexto'
 import type { PedidoDeNota } from '../portas/emissor-fiscal'
 import type { IdempotenciaDoErp } from '../portas/idempotencia-do-erp'
 import type { RegistroDeNotas } from '../portas/registro-de-notas'
-import type { Relogio } from '../portas/relogio'
+import type { Relogio } from '../../../../plataforma/nucleo/relogio' // a porta comum do relógio, que vale para todos os módulos (ADR-007)
 
 // Os erros do EmitirNota que, para o ERP, são "a Sefaz recusou" (e não falha da chamada).
 const RECUSAS_DA_SEFAZ = new Set(['NOTA_REJEITADA_PELA_SEFAZ', 'NUMERO_JA_USADO', 'NUMERO_INUTILIZADO', 'NOTA_DENEGADA_PELA_SEFAZ'])

@@ -3,7 +3,7 @@
 // casos de uso. Implementam as MESMAS interfaces da infra, sem banco.
 // ============================================================================
 import { randomUUID } from 'node:crypto'
-import type { Diario } from '../../aplicacao/portas/diario'
+import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (ADR-007)
 import type { RegistroDaInutilizacao } from '../../aplicacao/portas/registro-de-inutilizacoes'
 import { SITUACOES_DE_NOTA_VIVA } from '../../dominio/inutilizacao'
 import { decidirNumero, type SituacaoDoNumero } from '../../dominio/numeracao'

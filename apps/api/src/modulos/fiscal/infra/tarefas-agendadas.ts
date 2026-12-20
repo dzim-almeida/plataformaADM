@@ -6,60 +6,60 @@
 // depois de conferir em homologação.
 // A vigia do token da NotaBig (FIS-11) liga SOZINHA quando a NotaBig está configurada:
 // ela só lê, e ficar desligada sem querer seria pior (o token vencido para toda a emissão).
+//
+// A lógica de "ligar = registrar; desligar = REMOVER a agenda" mora na classe
+// base da plataforma (TarefasAgendadasNoBoot, ADR-007). Aqui o fiscal só diz
+// quais são as tarefas, quando ligam e o que o diário escreve.
 // ============================================================================
-import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
-import { AGENDADOR, type Agendador } from '../../../plataforma/agendador/agendador'
-import { CONFIGURACAO, type Configuracao } from '../../../plataforma/config/configuracao'
-import type { Diario } from '../aplicacao/portas/diario'
-import { ReconciliarNotasPendentes } from '../aplicacao/tarefas/reconciliar-notas-pendentes'
-import { VigiarTokenDaNotabig } from '../aplicacao/tarefas/vigiar-token-da-notabig'
+import { Inject, Injectable } from '@nestjs/common' // "Injectable" deixa o Nest criar a classe; "Inject" diz qual token entregar
+import { AGENDADOR, type Agendador } from '../../../plataforma/agendador/agendador' // a porta do agendador (pg-boss) e o token dela
+import { TarefasAgendadasNoBoot, type GrupoDeTarefas } from '../../../plataforma/agendador/tarefas-agendadas-no-boot' // a classe base comum
+import { CONFIGURACAO, type Configuracao } from '../../../plataforma/config/configuracao' // a configuração validada no boot
+import type { Diario } from '../../../plataforma/nucleo/diario' // a porta comum do diário (ADR-007)
+import { ReconciliarNotasPendentes } from '../aplicacao/tarefas/reconciliar-notas-pendentes' // a tarefa que confere as notas sem resposta
+import { VigiarTokenDaNotabig } from '../aplicacao/tarefas/vigiar-token-da-notabig' // a tarefa que vigia o vencimento do token
 // DIARIO: o token da porta Diario (mora em tokens.ts, que não importa nada: sem risco de ciclo).
 import { DIARIO } from '../tokens'
 
-
+// Os NOMES não podem mudar: são eles que o pg-boss guarda na tabela pgboss.schedule.
 // A tarefa: a cada 10 minutos (fuso de São Paulo, o do agendador), no máximo 5 minutos por execução.
 export const TAREFA_RECONCILIAR = { nome: 'fiscal.reconciliar-notas-pendentes', cron: '*/10 * * * *', limiteEmSegundos: 300 }
 
 // A vigia do token (FIS-11 §6.3.3): todo dia às 08h15 (São Paulo), no máximo 1 minuto por execução.
 export const TAREFA_VIGIAR_TOKEN = { nome: 'fiscal.vigiar-token-da-notabig', cron: '15 8 * * *', limiteEmSegundos: 60 }
 
-// "onApplicationBootstrap" roda depois que todos os módulos iniciaram (o pg-boss já está de pé).
+// "extends TarefasAgendadasNoBoot": herda da classe base o "onApplicationBootstrap" (o que o Nest chama no boot).
 @Injectable()
-export class TarefasAgendadasDoFiscal implements OnApplicationBootstrap {
+export class TarefasAgendadasDoFiscal extends TarefasAgendadasNoBoot {
   constructor(
-    @Inject(AGENDADOR) private readonly agendador: Agendador,
+    @Inject(AGENDADOR) agendador: Agendador, // onde as tarefas são registradas ou removidas
     // Só as duas variáveis que decidem: a da reconciliação e a URL da NotaBig (para a vigia).
     @Inject(CONFIGURACAO) private readonly config: Pick<Configuracao, 'FISCAL_RECONCILIACAO_ATIVA' | 'NOTABIG_URL_BASE'>,
-    private readonly reconciliar: ReconciliarNotasPendentes,
-    private readonly vigiar: VigiarTokenDaNotabig,
-    @Inject(DIARIO) private readonly diario: Diario,
-  ) {}
-
-  async onApplicationBootstrap() {
-    // As duas tarefas são independentes: uma não pode impedir a outra de ser ligada.
-    await this.ligarReconciliacao()
-    await this.ligarVigiaDoToken()
+    private readonly reconciliar: ReconciliarNotasPendentes, // o que roda a cada 10 minutos
+    private readonly vigiar: VigiarTokenDaNotabig, //            o que roda todo dia às 08h15
+    @Inject(DIARIO) diario: Diario, // onde vão as linhas "LIGADA" / "DESLIGADA"
+  ) {
+    super(agendador, diario) // entrega o agendador e o diário à classe base
   }
 
-  private async ligarReconciliacao() {
-    if (!this.config.FISCAL_RECONCILIACAO_ATIVA) {
-      // Desligada: REMOVE a agenda (só "não registrar" deixaria a antiga gravada no pg-boss).
-      await this.agendador.remover(TAREFA_RECONCILIAR.nome)
-      this.diario.info('[fiscal] reconciliação de notas pendentes DESLIGADA (FISCAL_RECONCILIACAO_ATIVA=false)')
-      return
-    }
-    // "async () => { await ... }": o agendador espera uma função que não devolve nada.
-    await this.agendador.registrar({ ...TAREFA_RECONCILIAR, executar: async () => { await this.reconciliar.executar() } })
-    this.diario.info('[fiscal] reconciliação de notas pendentes LIGADA')
-  }
-
-  private async ligarVigiaDoToken() {
-    // Sem NotaBig configurada não há token para vigiar: remove a agenda (pode ter ficado de um boot antigo).
-    if (!this.config.NOTABIG_URL_BASE) {
-      await this.agendador.remover(TAREFA_VIGIAR_TOKEN.nome)
-      return
-    }
-    await this.agendador.registrar({ ...TAREFA_VIGIAR_TOKEN, executar: async () => { await this.vigiar.executar() } })
-    this.diario.info('[fiscal] vigia do token da NotaBig LIGADA (todo dia às 08h15)')
+  // Dois grupos independentes, nesta ordem (a mesma de antes): um não impede o outro de ser ligado.
+  protected grupos(): GrupoDeTarefas[] {
+    return [
+      {
+        // "async () => { await ... }": o agendador espera uma função que não devolve nada (o executar devolve um resumo).
+        tarefas: [{ ...TAREFA_RECONCILIAR, executar: async () => { await this.reconciliar.executar() } }],
+        ligadas: this.config.FISCAL_RECONCILIACAO_ATIVA, // true = registrar; false = REMOVER a agenda
+        avisoLigadas: '[fiscal] reconciliação de notas pendentes LIGADA', //                                                texto igual ao de antes
+        avisoDesligadas: '[fiscal] reconciliação de notas pendentes DESLIGADA (FISCAL_RECONCILIACAO_ATIVA=false)', // texto igual ao de antes
+      },
+      {
+        // A vigia do token: mesma forma de chamar (o agendador espera uma função que não devolve nada).
+        tarefas: [{ ...TAREFA_VIGIAR_TOKEN, executar: async () => { await this.vigiar.executar() } }],
+        // Sem NotaBig configurada não há token para vigiar: a agenda é REMOVIDA (pode ter ficado de um boot antigo).
+        ligadas: Boolean(this.config.NOTABIG_URL_BASE), // "Boolean(...)": texto preenchido = true; vazio ou ausente = false
+        avisoLigadas: '[fiscal] vigia do token da NotaBig LIGADA (todo dia às 08h15)', // texto igual ao de antes
+        // Sem "avisoDesligadas": antes, desligar a vigia não escrevia linha nenhuma (e continua assim).
+      },
+    ]
   }
 }

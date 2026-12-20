@@ -11,7 +11,7 @@
 import { randomUUID } from 'node:crypto'
 import { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio' // o erro que tem "codigo" estável
 import type { ConsultarToken } from '../token/consultar-token'
-import type { Diario } from '../portas/diario'
+import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (log), que vale para todos os módulos (ADR-007)
 
 // As permissões que a ponte do ERP e o painel usam. "as const" faz o TypeScript guardar
 // os textos exatos (e a ordem), em vez de só "uma lista de strings".

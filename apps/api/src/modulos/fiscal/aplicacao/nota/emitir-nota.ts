@@ -33,7 +33,7 @@ import type { ConfirmarNota } from './confirmar-nota'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from '../opcoes-do-fiscal'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../contexto'
-import type { Diario } from '../portas/diario'
+import type { Diario } from '../../../../plataforma/nucleo/diario' // a porta comum do diário (log), que vale para todos os módulos (ADR-007)
 import type { EmissorFiscal, NotaDoProvedor, PedidoDeNota } from '../portas/emissor-fiscal'
 import type { RegistroDaNota, RegistroDeNotas } from '../portas/registro-de-notas'
 

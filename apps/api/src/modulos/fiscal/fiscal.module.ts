@@ -12,7 +12,10 @@ import { Module, type Provider } from '@nestjs/common'
 import type { Logger } from 'pino'
 import { BancoDeDados } from '../../plataforma/banco/banco-de-dados'
 import { CONFIGURACAO, type Configuracao } from '../../plataforma/config/configuracao'
+import { DiarioPino } from '../../plataforma/logs/diario-pino' // o diário comum (pino), que recebe o nome do módulo (ADR-007)
 import { LOGGER } from '../../plataforma/logs/logger'
+import { casoDeUso } from '../../plataforma/montagem/caso-de-uso' // o atalho comum para registrar um caso de uso (ADR-007)
+import { RelogioDoSistema } from '../../plataforma/tempo/relogio-do-sistema' // o relógio de verdade, único para todos os módulos (ADR-007)
 import { AssinarUrlDeArquivo } from './aplicacao/arquivos/assinar-url-de-arquivo'
 import { AtivarEmissaoDoErp } from './aplicacao/erp/ativar-emissao-do-erp'
 import { BaixarArquivo } from './aplicacao/arquivos/baixar-arquivo'
@@ -51,7 +54,6 @@ import { EventosController } from './http/eventos.controller'
 import { InutilizacaoController } from './http/inutilizacao.controller'
 import { NumeracaoController } from './http/numeracao.controller'
 import { NfeController } from './http/nfe.controller'
-import { DiarioPino } from './infra/diario-pino'
 import { FichaFiscalSql } from './infra/legado/ficha-fiscal-sql'
 import { LicencasDoFiscalSql } from './infra/legado/licencas-do-fiscal-sql'
 import { ArquivosNotabig } from './infra/notabig/arquivos-notabig'
@@ -65,7 +67,6 @@ import { NumeracaoPrisma } from './infra/prisma/numeracao-prisma'
 import { RegistroDeEventosPrisma } from './infra/prisma/registro-de-eventos-prisma'
 import { RegistroDeInutilizacoesPrisma } from './infra/prisma/registro-de-inutilizacoes-prisma'
 import { RegistroDeNotasPrisma } from './infra/prisma/registro-de-notas-prisma'
-import { RelogioDoSistema } from './infra/relogio-do-sistema'
 import { TarefasAgendadasDoFiscal } from './infra/tarefas-agendadas'
 // Os tokens (nomes únicos) de cada porta: moram em tokens.ts desde a fase 4 da refatoração.
 import {
@@ -73,11 +74,6 @@ import {
   IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, OPCOES_DO_FISCAL, REGISTRO_DE_EVENTOS, REGISTRO_DE_INUTILIZACOES, REGISTRO_DE_NOTAS,
   RELOGIO, SEGREDO_DA_URL_ASSINADA,
 } from './tokens'
-
-// Atalho: "para criar <Classe>, chame new Classe(...) com estas dependências, nesta ordem".
-function casoDeUso<T>(Classe: new (...args: never[]) => T, dependencias: (symbol | Function)[]): Provider {
-  return { provide: Classe, useFactory: (...portas: never[]) => new Classe(...portas), inject: dependencias }
-}
 
 // As portas → implementações de verdade.
 const portas: Provider[] = [
@@ -125,7 +121,8 @@ const portas: Provider[] = [
   // (a configuração já recusa o boot se a NotaBig estiver ligada e o segredo faltar).
   { provide: SEGREDO_DA_URL_ASSINADA, useFactory: (config: Configuracao) => config.FISCAL_URL_ASSINADA_SEGREDO ?? '', inject: [CONFIGURACAO] },
   // O diário dos casos de uso escreve no log da API (pino).
-  { provide: DIARIO, useFactory: (logger: Logger) => new DiarioPino(logger), inject: [LOGGER] },
+  // "'fiscal'" é o nome do módulo que o DiarioPino carimba em toda linha ({ modulo: 'fiscal' }, como antes).
+  { provide: DIARIO, useFactory: (logger: Logger) => new DiarioPino(logger, 'fiscal'), inject: [LOGGER] },
 ]
 
 // Os casos de uso, cada um com as portas que o construtor dele pede (na mesma ordem).
