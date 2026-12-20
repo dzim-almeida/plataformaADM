@@ -1,7 +1,8 @@
 // Testes do adaptador CofreNotabig contra a NotaBig falsa (fiscal FIS-02 §10.5). Sem rede.
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import { Segredo } from '../aplicacao/portas/cofre-de-certificados'
-import { ErroDoProvedor } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
 import { ClienteHttpNotabig } from '../infra/notabig/cliente-http'
 import { CofreNotabig } from '../infra/notabig/cofre-notabig'
 import { logCapturado } from './apoio/log-capturado'

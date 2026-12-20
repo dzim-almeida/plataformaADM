@@ -8,7 +8,8 @@
 // NotaBig: se ela mudar um nome, só este arquivo muda.
 // ============================================================================
 import { z } from 'zod'
-import { ErroDoProvedor } from '../../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../../aplicacao/portas/erro-do-provedor'
 import type { IdentidadeDoToken } from '../../aplicacao/portas/consulta-do-token'
 import type { CertificadoAtivo } from '../../aplicacao/portas/cofre-de-certificados'
 import type {

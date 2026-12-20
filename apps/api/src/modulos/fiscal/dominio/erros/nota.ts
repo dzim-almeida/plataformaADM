@@ -4,8 +4,8 @@
 
 // ErroDeNegocio: o erro com código que a plataforma transforma em resposta HTTP.
 import { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
-// ErroDoProvedor: o erro que a infra da NotaBig lança (aqui só lemos os campos dele).
-import type { ErroDoProvedor } from './provedor'
+// RecusaDoProvedor: o formato mínimo de uma recusa do provedor (o ErroDoProvedor da aplicação cabe nele).
+import type { RecusaDoProvedor } from './provedor'
 // RespostaDaSefaz e daSefaz: o tipo e a frase "código X: motivo" que vários arquivos de erro usam.
 import { daSefaz, type RespostaDaSefaz } from './comum'
 
@@ -32,7 +32,7 @@ export function ambienteNaoLiberado(pedido?: number, liberados?: readonly number
 
 // A NotaBig recusou a nota ANTES da Sefaz (422). A "camada" (que a infra guardou nos extras)
 // escolhe o código; a lista de campos vai em "detalhes" (null quando a NotaBig não apontou nenhum).
-export function notaRecusadaNaConferencia(erro: ErroDoProvedor): ErroDeNegocio {
+export function notaRecusadaNaConferencia(erro: RecusaDoProvedor): ErroDeNegocio { // recebe o formato da recusa (não a classe da infra)
   const detalhes = erro.camposRecusados.length > 0 ? erro.camposRecusados : null
   const camada = erro.extras.camada
   if (camada === 'conta')

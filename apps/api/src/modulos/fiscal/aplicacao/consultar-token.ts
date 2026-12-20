@@ -6,7 +6,10 @@
 // quando ele vence, com um "aviso" quando faltam poucos dias.
 // ============================================================================
 import { avisoDoToken } from '../dominio/aviso-de-vencimento'
-import { ErroDoProvedor, traduzirErroDoProvedor } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from './portas/erro-do-provedor'
+// traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
+import { traduzirErroDoProvedor } from './erros-do-provedor'
 import { exigirNotabigConfigurada, type OpcoesDoFiscal } from './opcoes-do-fiscal'
 import type { ConsultaDoToken, Contexto, IdentidadeDoToken } from './portas/consulta-do-token'
 import type { Relogio } from './portas/relogio'

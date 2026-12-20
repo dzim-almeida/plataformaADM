@@ -11,7 +11,8 @@ import type { Contexto } from '../../aplicacao/portas/consulta-do-token'
 import {
   conteudoConfere, nomePadrao, nomeSeguro, TAMANHO_MAXIMO_DO_ARQUIVO, tipoDeConteudoDe, type QualArquivo,
 } from '../../dominio/arquivo'
-import { ErroDoProvedor } from '../../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../../aplicacao/portas/erro-do-provedor'
 import type { ClienteHttpNotabig } from './cliente-http'
 import { contemSha256, erroDaNotabig, mensagemDoCorpo } from './mapper-erros'
 

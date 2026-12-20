@@ -10,7 +10,8 @@
 // A tarefa NUNCA reenvia a nota (POST /nfe): só consulta. Reenviar é do admin.
 // ============================================================================
 import { mascararCnpj } from '../../dominio/cnpj'
-import { ErroDoProvedor } from '../../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../portas/erro-do-provedor'
 import {
   INCERTOS_SEGUIDOS_PARA_PARAR, LOTE_DA_RECONCILIACAO, MOTIVO_NOTA_NAO_CHEGOU, PAUSA_ENTRE_CONSULTAS_MS, QUEM_RECONCILIA,
 } from '../../dominio/reconciliacao'

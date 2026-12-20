@@ -16,11 +16,16 @@
 // ============================================================================
 import { exigirAmbienteLiberado } from '../dominio/ambiente'
 import { mascararCnpj } from '../dominio/cnpj'
+// Os erros de negócio do fiscal (dominio/erros/ tem um arquivo por assunto e um index.ts que reexporta tudo).
 import {
-  ambienteNaoLiberadoPelaNotabig, CODIGOS_QUE_QUEIMAM_O_NUMERO, emitenteSemCertificado, ErroDoProvedor, notaDenegadaPelaSefaz, notaRecusadaNaConferencia,
-  numeracaoEsgotada, numeracaoNaoIniciada, numeroJaUsado, numeroOcupado, refEmProcessamento, refJaUsadaComOutroNumero, respostaInesperadaDaNotabig,
-  traduzirErroDoProvedor, traduzirRejeicaoDaSefaz,
+  ambienteNaoLiberadoPelaNotabig, CODIGOS_QUE_QUEIMAM_O_NUMERO, emitenteSemCertificado, notaDenegadaPelaSefaz,
+  notaRecusadaNaConferencia, numeracaoEsgotada, numeracaoNaoIniciada, numeroJaUsado, numeroOcupado, refEmProcessamento,
+  refJaUsadaComOutroNumero, respostaInesperadaDaNotabig, traduzirRejeicaoDaSefaz,
 } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from './portas/erro-do-provedor'
+// traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
+import { traduzirErroDoProvedor } from './erros-do-provedor'
 import { situacaoAntesDeEnviar } from '../dominio/nota'
 import { exigirModeloLiberado } from '../dominio/tipo-documento'
 import type { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'

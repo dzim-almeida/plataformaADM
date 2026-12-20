@@ -2,7 +2,8 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { ConfirmarNota } from '../aplicacao/confirmar-nota'
 import type { RegistroDaNota } from '../aplicacao/portas/registro-de-notas'
-import { ErroDoProvedor } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../aplicacao/portas/erro-do-provedor'
 import { umaNota } from './em-memoria/emissor-em-memoria'
 import { DiarioEmMemoria, RegistroDeNotasEmMemoria, umRegistro } from './em-memoria/registro-de-notas-em-memoria'
 

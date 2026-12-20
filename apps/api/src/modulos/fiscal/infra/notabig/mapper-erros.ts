@@ -7,7 +7,7 @@
 // e os "extras" que cada spec pede. Assim nenhum dado do pedido (certificado,
 // senha, destinatário) vaza para o log ou para a resposta por engano.
 // ============================================================================
-import { ErroDoProvedor, type CampoRecusado, type DesfechoDoErro } from '../../dominio/erros'
+import { ErroDoProvedor, type CampoRecusado, type DesfechoDoErro } from '../../aplicacao/portas/erro-do-provedor'
 import type { RespostaDaNotabig } from './cliente-http'
 import { lerNota } from './mapper-resposta'
 

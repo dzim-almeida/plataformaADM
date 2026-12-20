@@ -14,7 +14,8 @@
 // chegou antes, relê UMA vez e decide de novo com a situação atual.
 // ============================================================================
 import { mascararCnpj } from '../dominio/cnpj'
-import type { ErroDoProvedor } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import type { ErroDoProvedor } from './portas/erro-do-provedor'
 import { podeIrPara, type SituacaoDoRegistro } from '../dominio/nota'
 import type { Diario } from './portas/diario'
 import type { NotaDoProvedor } from './portas/emissor-fiscal'

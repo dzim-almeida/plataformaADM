@@ -8,7 +8,8 @@
 // trazer código e motivo da recusa do EVENTO, não os da autorização (DV-42).
 // ============================================================================
 import { mascararCnpj } from '../dominio/cnpj'
-import type { ErroDoProvedor } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import type { ErroDoProvedor } from './portas/erro-do-provedor'
 import { eventoPodeIrPara, type SituacaoDoEvento } from '../dominio/evento'
 import type { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
 import type { Diario } from './portas/diario'

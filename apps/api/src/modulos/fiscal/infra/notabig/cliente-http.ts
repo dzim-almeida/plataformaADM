@@ -20,7 +20,8 @@
 import type { Logger } from 'pino'
 import type { Configuracao } from '../../../../plataforma/config/configuracao'
 import { mascararCnpj } from '../../dominio/cnpj'
-import { ErroDoProvedor } from '../../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from '../../aplicacao/portas/erro-do-provedor'
 
 // O pedido que um adaptador quer fazer.
 export interface PedidoParaANotabig {

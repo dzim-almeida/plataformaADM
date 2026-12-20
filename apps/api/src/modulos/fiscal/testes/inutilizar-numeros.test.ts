@@ -1,7 +1,8 @@
 // Testes da inutilização com portas em memória (fiscal FIS-07 §10.3 item 3; critérios 11 a 18).
 import { describe, it, expect, beforeEach } from 'vitest'
 import { InutilizarNumeros, type EntradaDaInutilizacao } from '../aplicacao/inutilizar-numeros'
-import { ErroDoProvedor, type DesfechoDoErro } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor, type DesfechoDoErro } from '../aplicacao/portas/erro-do-provedor'
 import { ContadoresEmMemoria } from './em-memoria/contadores-em-memoria'
 import { EmissorEmMemoria } from './em-memoria/emissor-em-memoria'
 import { opcoesDeTeste, RelogioParado } from './em-memoria/portas-em-memoria'

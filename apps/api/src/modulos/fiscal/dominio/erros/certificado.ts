@@ -4,13 +4,13 @@
 
 // ErroDeNegocio: o erro com código que a plataforma transforma em resposta HTTP.
 import { ErroDeNegocio } from '../../../../plataforma/erros/erro-de-negocio'
-// ErroDoProvedor: o erro que a infra da NotaBig lança (aqui só lemos os campos dele).
-import type { ErroDoProvedor } from './provedor'
+// RecusaDoProvedor: o formato mínimo de uma recusa do provedor (o ErroDoProvedor da aplicação cabe nele).
+import type { RecusaDoProvedor } from './provedor'
 
 // A NotaBig recusou o certificado (senha errada, não é .pfx, CNPJ diferente, vencido, já
 // cadastrado...). A mensagem é o TEXTO DA NOTABIG, sem tradução: ela ainda não manda um
 // código por causa (N1). Os "errors" dela viram a lista de campos.
-export function certificadoRecusado(erro: ErroDoProvedor): ErroDeNegocio {
+export function certificadoRecusado(erro: RecusaDoProvedor): ErroDeNegocio { // recebe o formato da recusa (não a classe da infra)
   const detalhes = erro.camposRecusados.length > 0 ? erro.camposRecusados : null
   return new ErroDeNegocio('CERTIFICADO_RECUSADO', erro.message, 'ENTRADA_INVALIDA', detalhes)
 }

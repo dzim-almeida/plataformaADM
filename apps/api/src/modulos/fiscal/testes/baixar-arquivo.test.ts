@@ -2,7 +2,8 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { BaixarArquivo } from '../aplicacao/baixar-arquivo'
 import type { QualArquivo } from '../dominio/arquivo'
-import { ErroDoProvedor, type DesfechoDoErro } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor, type DesfechoDoErro } from '../aplicacao/portas/erro-do-provedor'
 import { ArquivosEmMemoria, umArquivo } from './em-memoria/arquivos-em-memoria'
 import { opcoesDeTeste } from './em-memoria/portas-em-memoria'
 

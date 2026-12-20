@@ -11,10 +11,15 @@
 // 4. Chama a NotaBig (sem retentativa) e aplica o resultado ao registro da faixa.
 // ============================================================================
 import { exigirAmbienteLiberado, type Ambiente } from '../dominio/ambiente'
+// Os erros de negócio do fiscal (dominio/erros/ tem um arquivo por assunto e um index.ts que reexporta tudo).
 import {
-  ambienteNaoLiberadoPelaNotabig, anoInvalido, emitenteSemCertificado, ErroDoProvedor, faixaComNotaEmitida, faixaJaInutilizadaEmParte,
-  inutilizacaoEmProcessamento, inutilizacaoRecusadaPelaNotabig, respostaInesperadaDaNotabig, traduzirErroDoProvedor, traduzirRecusaDaInutilizacao,
+  ambienteNaoLiberadoPelaNotabig, anoInvalido, emitenteSemCertificado, faixaComNotaEmitida, faixaJaInutilizadaEmParte,
+  inutilizacaoEmProcessamento, inutilizacaoRecusadaPelaNotabig, respostaInesperadaDaNotabig, traduzirRecusaDaInutilizacao,
 } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from './portas/erro-do-provedor'
+// traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
+import { traduzirErroDoProvedor } from './erros-do-provedor'
 import {
   anoAtualEmSaoPaulo, cruzamento, faixasSeCruzam, inutilizacaoPodeIrPara, type SituacaoDaInutilizacao,
 } from '../dominio/inutilizacao'

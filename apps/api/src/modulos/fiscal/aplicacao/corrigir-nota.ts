@@ -12,9 +12,13 @@
 // - nos outros casos → carta nova, com a próxima "ordem".
 // ============================================================================
 import {
-  cartaAnteriorSemResposta, cartaNaoPermitidaNoCupom, emitenteSemCertificado, ErroDoProvedor, eventoEmProcessamento, eventoRecusadoPelaNotabig,
-  limiteDeCartasAtingido, notaNaoAutorizada, notaNaoEncontrada, respostaInesperadaDaNotabig, traduzirErroDoProvedor, traduzirRecusaDoEvento,
+  cartaAnteriorSemResposta, cartaNaoPermitidaNoCupom, emitenteSemCertificado, eventoEmProcessamento, eventoRecusadoPelaNotabig,
+  limiteDeCartasAtingido, notaNaoAutorizada, notaNaoEncontrada, respostaInesperadaDaNotabig, traduzirRecusaDoEvento,
 } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from './portas/erro-do-provedor'
+// traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
+import { traduzirErroDoProvedor } from './erros-do-provedor'
 import { MAXIMO_DE_CARTAS } from '../dominio/evento'
 import { MODELO } from '../dominio/tipo-documento'
 import type { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'

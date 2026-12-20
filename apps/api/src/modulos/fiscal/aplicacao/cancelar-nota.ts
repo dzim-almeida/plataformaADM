@@ -10,9 +10,13 @@
 //    Erro: só o evento muda; a nota NÃO (D-5).
 // ============================================================================
 import {
-  emitenteSemCertificado, ErroDoProvedor, eventoEmProcessamento, eventoRecusadoPelaNotabig, notaNaoAutorizada, notaNaoEncontrada,
-  prazoDeCancelamentoEncerrado, respostaInesperadaDaNotabig, traduzirErroDoProvedor, traduzirRecusaDoEvento,
+  emitenteSemCertificado, eventoEmProcessamento, eventoRecusadoPelaNotabig, notaNaoAutorizada, notaNaoEncontrada,
+  prazoDeCancelamentoEncerrado, respostaInesperadaDaNotabig, traduzirRecusaDoEvento,
 } from '../dominio/erros'
+// ErroDoProvedor (e seus tipos): o erro que a infra lança quando a chamada ao provedor falha; mora nas portas.
+import { ErroDoProvedor } from './portas/erro-do-provedor'
+// traduzirErroDoProvedor: traduz os desfechos comuns do provedor (403, 404, 429, sem resposta) para ErroDeNegocio.
+import { traduzirErroDoProvedor } from './erros-do-provedor'
 import { situacaoAntesDeEnviarOEvento } from '../dominio/evento'
 import type { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
 import type { ConfirmarNota } from './confirmar-nota'
