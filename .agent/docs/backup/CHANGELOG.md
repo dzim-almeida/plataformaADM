@@ -1,5 +1,14 @@
 # Backup — Histórico de alterações
 
+## 2026-12-20 — Variáveis do backup no próprio módulo (refatoração da `/v2`, fase 6; decisão E-2)
+
+**Módulos afetados:** backup (sem mudança de comportamento)
+**Onde:** `apps/api/src/modulos/backup/config.ts`
+
+### Alterado
+- `config.ts` declara `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY`, `BACKUP_S3_ENDPOINT`, `BACKUP_S3_REGION`, `BACKUP_S3_PATH_STYLE`, `BACKUP_TAREFAS_ATIVAS` e `BACKUP_LIMITE_DIARIO` (nomes, padrões e mensagens iguais). O `index.ts` exporta a parte `configuracaoDoBackup`.
+- `backup.module.ts`, `infra/armazenamento-r2.ts` e `infra/tarefas-agendadas.ts` pedem `CONFIGURACAO_DO_BACKUP` (só as variáveis do backup) no lugar de `CONFIGURACAO`.
+
 ## 2026-12-20 — Backup e `legado-erp` usam as peças comuns da plataforma (refatoração da `/v2`, fase 3; ADR-007)
 
 **Módulos afetados:** backup, legado-erp (sem mudança de comportamento)

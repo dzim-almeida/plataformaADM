@@ -10,7 +10,6 @@
 import { Module, type Provider } from '@nestjs/common'
 import type { Logger } from 'pino'
 import { BancoDeDados } from '../../plataforma/banco/banco-de-dados'
-import { CONFIGURACAO, type Configuracao } from '../../plataforma/config/configuracao'
 import { DiarioPino } from '../../plataforma/logs/diario-pino' // o diário comum (pino), que recebe o nome do módulo (ADR-007)
 import { LOGGER } from '../../plataforma/logs/logger'
 import { casoDeUso } from '../../plataforma/montagem/caso-de-uso' // o atalho comum para registrar um caso de uso (ADR-007)
@@ -25,6 +24,8 @@ import { ConsultarStatus } from './aplicacao/consultar-status'
 import { ListarEventos } from './aplicacao/listar-eventos'
 import { MontarPainel } from './aplicacao/montar-painel'
 import type { OpcoesDoBackup } from './aplicacao/opcoes-do-backup'
+// As variáveis de ambiente do backup (e só elas), entregues pela plataforma com este token (decisão E-2).
+import { CONFIGURACAO_DO_BACKUP, type ConfiguracaoDoBackup } from './config'
 import { SolicitarEnvio } from './aplicacao/solicitar-envio'
 import { SolicitarRestauracao } from './aplicacao/solicitar-restauracao'
 import { AplicarRetencao } from './aplicacao/tarefas/aplicar-retencao'
@@ -63,16 +64,16 @@ const portas: Provider[] = [
   },
   {
     provide: ARMAZENAMENTO_NA_NUVEM,
-    useFactory: (config: Configuracao, logger: Logger, relogio: Relogio) => new ArmazenamentoR2(config, logger, relogio),
-    inject: [CONFIGURACAO, LOGGER, RELOGIO],
+    useFactory: (config: ConfiguracaoDoBackup, logger: Logger, relogio: Relogio) => new ArmazenamentoR2(config, logger, relogio), // o bucket vem das variáveis do backup
+    inject: [CONFIGURACAO_DO_BACKUP, LOGGER, RELOGIO], // só as variáveis do backup, não a configuração inteira
   },
   // O diário das tarefas escreve no log da API (pino).
   // "'backup'" é o nome do módulo que o DiarioPino carimba em toda linha ({ modulo: 'backup' }, como antes).
   { provide: DIARIO, useFactory: (logger: Logger) => new DiarioPino(logger, 'backup'), inject: [LOGGER] },
   {
     provide: OPCOES_DO_BACKUP,
-    useFactory: (config: Configuracao): OpcoesDoBackup => ({ limiteDiario: config.BACKUP_LIMITE_DIARIO }),
-    inject: [CONFIGURACAO],
+    useFactory: (config: ConfiguracaoDoBackup): OpcoesDoBackup => ({ limiteDiario: config.BACKUP_LIMITE_DIARIO }), // o limite de envios por dia
+    inject: [CONFIGURACAO_DO_BACKUP], // só as variáveis do backup
   },
 ]
 

@@ -2,6 +2,15 @@
 
 > Acumulado, mais recente no topo. Uma entrada por spec concluída (ou por mudança de comportamento na trilha leve). Skill `doc` §7.2.
 
+## 2026-12-20 — Fase 6 da refatoração (E-2): variáveis do fiscal no próprio módulo
+
+**Módulos afetados:** fiscal (sem mudança de comportamento)
+**Onde:** `apps/api/src/modulos/fiscal/config.ts`
+
+### Alterado
+- `config.ts` declara `NOTABIG_URL_BASE`, `NOTABIG_TOKEN`, `NOTABIG_CHAVE_TESTE`, `NOTABIG_TIMEOUT_MS`, `FISCAL_AMBIENTES_LIBERADOS`, `FISCAL_AVISO_VENCIMENTO_DIAS`, `FISCAL_ANEXAR_REGISTRO`, `FISCAL_URL_ASSINADA_SEGREDO`, `FISCAL_RECONCILIACAO_ATIVA` e `FISCAL_RECONCILIACAO_IDADE_MINIMA_MINUTOS` (nomes, padrões e mensagens iguais), e as quatro regras que cruzam variáveis, na mesma ordem (URL+token juntos; segredo das URLs assinadas; chave de teste x produção; idade mínima x `NOTABIG_TIMEOUT_MS`). O `index.ts` exporta a parte `configuracaoDoFiscal`.
+- `fiscal.module.ts`, `infra/tarefas-agendadas.ts` e `infra/notabig/cliente-http/tipos.ts` usam `CONFIGURACAO_DO_FISCAL` / `ConfiguracaoDoFiscal` no lugar de `CONFIGURACAO` / `Configuracao`.
+
 ## 2026-12-20 — Fase 6 da refatoração (E-1): duas mensagens de erro sem a rota da API
 
 **Módulos afetados:** fiscal (só o texto de duas mensagens); `legado-erp` sem mudança

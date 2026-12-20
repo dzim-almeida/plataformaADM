@@ -17,14 +17,14 @@ import {
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import type { Logger } from 'pino'
-import type { Configuracao } from '../../../plataforma/config/configuracao'
+import type { ConfiguracaoDoBackup } from '../config' // as variáveis de ambiente do backup (decisão E-2)
 import { TTL_DOWNLOAD_SEGUNDOS, TTL_ENVIO_SEGUNDOS } from '../dominio/constantes'
 import type { ArmazenamentoNaNuvem, UrlAssinada } from '../aplicacao/portas/armazenamento-na-nuvem'
 import type { Relogio } from '../../../plataforma/nucleo/relogio' // a porta comum do relógio (plataforma/nucleo, ADR-007)
 
 // Só as variáveis do bucket (o resto da configuração não interessa aqui).
 export type ConfiguracaoDoBucket = Pick<
-  Configuracao,
+  ConfiguracaoDoBackup, // "Pick" escolhe só estas chaves das variáveis do backup
   'BACKUP_S3_BUCKET' | 'BACKUP_S3_ACCESS_KEY_ID' | 'BACKUP_S3_SECRET_ACCESS_KEY' | 'BACKUP_S3_ENDPOINT' | 'BACKUP_S3_REGION' | 'BACKUP_S3_PATH_STYLE'
 >
 

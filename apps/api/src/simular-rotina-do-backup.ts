@@ -15,6 +15,7 @@ import { NestFactory } from '@nestjs/core'
 import { AGENDADOR, type Agendador } from './plataforma/agendador/agendador'
 import { BancoModule } from './plataforma/banco/banco.module'
 import { ConfigModule } from './plataforma/config/config.module'
+import { PARTES_DA_CONFIGURACAO } from './app.module' // as mesmas partes da configuração que a API confere no boot
 import { LogsModule } from './plataforma/logs/logs.module'
 import { BackupModule } from './modulos/backup/backup.module'
 import { RotinaDiariaDoBackup } from './modulos/backup/aplicacao/tarefas/rotina-diaria'
@@ -27,7 +28,8 @@ const agendadorDesligado: Agendador = { registrar: async () => {}, remover: asyn
 @Module({ providers: [{ provide: AGENDADOR, useValue: agendadorDesligado }], exports: [AGENDADOR] })
 class SemAgendador {}
 
-@Module({ imports: [ConfigModule, LogsModule, BancoModule, SemAgendador, BackupModule] })
+// "ConfigModule.com(...)": confere as variáveis como a API faz (plataforma + todos os módulos) e entrega ao backup só as dele.
+@Module({ imports: [ConfigModule.com(PARTES_DA_CONFIGURACAO), LogsModule, BancoModule, SemAgendador, BackupModule] })
 class ModuloDaSimulacao {}
 
 async function simular() {

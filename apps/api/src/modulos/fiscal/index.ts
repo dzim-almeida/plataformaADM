@@ -4,6 +4,8 @@
 // rotas ANTIGAS /erp/fiscal/* com os casos de uso abaixo. Entidades, portas e controllers NÃO saem daqui.
 // ============================================================================
 export { FiscalModule } from './fiscal.module'
+// A parte da configuração do fiscal: o app.module.ts a entrega à plataforma, que confere as variáveis no boot (decisão E-2).
+export { configuracaoDoFiscal } from './config'
 
 // Casos de uso da ponte das rotas antigas do ERP (FIS-13) e os tipos das respostas neutras deles.
 export { EmitirParaOErpAntigo, type EntradaDaEmissaoAntiga } from './aplicacao/erp/emitir-para-o-erp-antigo'

@@ -18,6 +18,8 @@ import { DiscoveryModule, DiscoveryService, MetadataScanner, Reflector } from '@
 import { Test } from '@nestjs/testing'
 import { AGENDADOR } from '../src/plataforma/agendador/agendador'
 import { CONFIGURACAO } from '../src/plataforma/config/configuracao'
+import { CONFIGURACAO_DO_BACKUP } from '../src/modulos/backup/config' // o token das variáveis do backup (decisão E-2)
+import { CONFIGURACAO_DO_FISCAL } from '../src/modulos/fiscal/config' // o token das variáveis do fiscal (decisão E-2)
 import { LOGGER } from '../src/plataforma/logs/logger'
 import { QUEM_PODE_CHAMAR, RotaDoAdmin, RotaDoErp } from '../src/plataforma/seguranca/decorators'
 import { configuracaoDeTeste } from '../src/plataforma/seguranca/testes/apoio'
@@ -83,11 +85,13 @@ async function descobrirRotasDosModulos() {
   @Global()
   @Module({
     providers: [
-      { provide: CONFIGURACAO, useValue: { ...configuracaoDeTeste, BACKUP_LIMITE_DIARIO: 4, FISCAL_AMBIENTES_LIBERADOS: [2] } },
+      { provide: CONFIGURACAO, useValue: configuracaoDeTeste }, //                                a configuração da plataforma
+      { provide: CONFIGURACAO_DO_BACKUP, useValue: { BACKUP_LIMITE_DIARIO: 4 } }, //               as variáveis do backup
+      { provide: CONFIGURACAO_DO_FISCAL, useValue: { FISCAL_AMBIENTES_LIBERADOS: [2] } }, //       as variáveis do fiscal
       { provide: LOGGER, useValue: { child: () => ({ info() {}, warn() {}, error() {}, debug() {} }), info() {}, warn() {}, error() {}, debug() {} } },
       { provide: AGENDADOR, useValue: { registrar: async () => {}, remover: async () => {} } },
     ],
-    exports: [CONFIGURACAO, LOGGER, AGENDADOR],
+    exports: [CONFIGURACAO, CONFIGURACAO_DO_BACKUP, CONFIGURACAO_DO_FISCAL, LOGGER, AGENDADOR],
   })
   class BaseDeTeste {}
 

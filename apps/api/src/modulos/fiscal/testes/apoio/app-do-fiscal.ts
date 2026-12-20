@@ -10,6 +10,7 @@ import { Global, Module, type INestApplication, type MiddlewareConsumer, type Ne
 import { Test } from '@nestjs/testing'
 import { AGENDADOR } from '../../../../plataforma/agendador/agendador'
 import { CONFIGURACAO } from '../../../../plataforma/config/configuracao'
+import { CONFIGURACAO_DO_FISCAL } from '../../config' // o token das variáveis do fiscal (decisão E-2)
 import { HttpModule } from '../../../../plataforma/http/http.module'
 import { LOGGER } from '../../../../plataforma/logs/logger'
 import { RegistroDeRequisicaoMiddleware } from '../../../../plataforma/logs/registro-de-requisicao.middleware'
@@ -64,7 +65,10 @@ function trocasPadrao(): Troca[] {
 
 // "modulos": quais módulos Nest o app carrega (padrão: só o FiscalModule). O teste das rotas antigas (FIS-13)
 // carrega o LegadoErpModule, que traz o fiscal e o backup juntos.
-export async function subirAppDoFiscal(opcoes: { config?: Record<string, unknown>; trocas?: Troca[]; modulos?: unknown[] } = {}) {
+// "outrasConfiguracoes": tokens de variáveis de OUTROS módulos que também recebem o objeto "config" (decisão E-2).
+// O teste das rotas antigas passa o do backup; daqui o fiscal não pode importá-lo (regra de fronteira).
+export async function subirAppDoFiscal(opcoes: { config?: Record<string, unknown>; trocas?: Troca[]; modulos?: unknown[]; outrasConfiguracoes?: symbol[] } = {}) {
+  const outrasConfiguracoes = opcoes.outrasConfiguracoes ?? [] // nenhum token extra, por padrão
   const log = logCapturado()
   const config = {
     ...configuracaoDeTeste, NOTABIG_TIMEOUT_MS: 2000, FISCAL_AMBIENTES_LIBERADOS: [2], FISCAL_AVISO_VENCIMENTO_DIAS: 30,
@@ -77,10 +81,14 @@ export async function subirAppDoFiscal(opcoes: { config?: Record<string, unknown
   @Module({
     providers: [
       { provide: CONFIGURACAO, useValue: config }, { provide: LOGGER, useValue: log.logger },
+      // O mesmo objeto também como variáveis do fiscal (decisão E-2): o fiscal lê só as chaves dele.
+      { provide: CONFIGURACAO_DO_FISCAL, useValue: config },
+      // E como variáveis de cada outro módulo pedido (ex.: o backup, que o LegadoErpModule traz).
+      ...outrasConfiguracoes.map(token => ({ provide: token, useValue: config })),
       // Agendador falso (FIS-07): a tarefa de reconciliação liga/desliga no boot sem pg-boss.
       { provide: AGENDADOR, useValue: { registrar: async () => {}, remover: async () => {} } },
     ],
-    exports: [CONFIGURACAO, LOGGER, AGENDADOR],
+    exports: [CONFIGURACAO, CONFIGURACAO_DO_FISCAL, ...outrasConfiguracoes, LOGGER, AGENDADOR],
   })
   class BaseDeTeste implements NestModule {
     configure(consumidor: MiddlewareConsumer) { consumidor.apply(RegistroDeRequisicaoMiddleware).forRoutes('{*caminho}') }

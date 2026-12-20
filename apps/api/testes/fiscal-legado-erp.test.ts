@@ -7,6 +7,7 @@
 // ============================================================================
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { LegadoErpModule } from '../src/modulos/legado-erp/legado-erp.module'
+import { CONFIGURACAO_DO_BACKUP } from '../src/modulos/backup/config' // o token das variáveis do backup (decisão E-2)
 import { ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA } from '../src/modulos/backup/tokens' // os tokens das portas do backup (agora em tokens.ts)
 // O token da leitura da licença: o backup importa o módulo licenca (fase 2), que pediria o banco de verdade.
 import { LEITURA_DA_LICENCA } from '../src/modulos/licenca'
@@ -67,6 +68,7 @@ beforeAll(async () => {
   falsa = await subirNotabigFalsa()
   app = await subirAppDoFiscal({
     modulos: [LegadoErpModule],
+    outrasConfiguracoes: [CONFIGURACAO_DO_BACKUP], // o backup (trazido pelo LegadoErpModule) também pede as variáveis dele
     config: { NOTABIG_URL_BASE: falsa.url, NOTABIG_TOKEN: TOKEN_NOTABIG, NOTABIG_CHAVE_TESTE: CHAVE_TESTE, FISCAL_URL_ASSINADA_SEGREDO: SEGREDO_DA_URL },
     trocas: [
       [LICENCAS_DO_FISCAL, licencas], [REGISTRO_DE_NOTAS, notas], [REGISTRO_DE_EVENTOS, eventos], [REGISTRO_DE_INUTILIZACOES, faixas], [NUMERACAO, numeracao],

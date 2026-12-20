@@ -14,7 +14,7 @@
 import { Inject, Injectable } from '@nestjs/common' // "Injectable" deixa o Nest criar a classe; "Inject" diz qual token entregar
 import { AGENDADOR, type Agendador } from '../../../plataforma/agendador/agendador' // a porta do agendador (pg-boss) e o token dela
 import { TarefasAgendadasNoBoot, type GrupoDeTarefas } from '../../../plataforma/agendador/tarefas-agendadas-no-boot' // a classe base comum
-import { CONFIGURACAO, type Configuracao } from '../../../plataforma/config/configuracao' // a configuração validada no boot
+import { CONFIGURACAO_DO_FISCAL, type ConfiguracaoDoFiscal } from '../config' // as variáveis do fiscal, validadas no boot (decisão E-2)
 import type { Diario } from '../../../plataforma/nucleo/diario' // a porta comum do diário (ADR-007)
 import { ReconciliarNotasPendentes } from '../aplicacao/tarefas/reconciliar-notas-pendentes' // a tarefa que confere as notas sem resposta
 import { VigiarTokenDaNotabig } from '../aplicacao/tarefas/vigiar-token-da-notabig' // a tarefa que vigia o vencimento do token
@@ -34,7 +34,7 @@ export class TarefasAgendadasDoFiscal extends TarefasAgendadasNoBoot {
   constructor(
     @Inject(AGENDADOR) agendador: Agendador, // onde as tarefas são registradas ou removidas
     // Só as duas variáveis que decidem: a da reconciliação e a URL da NotaBig (para a vigia).
-    @Inject(CONFIGURACAO) private readonly config: Pick<Configuracao, 'FISCAL_RECONCILIACAO_ATIVA' | 'NOTABIG_URL_BASE'>,
+    @Inject(CONFIGURACAO_DO_FISCAL) private readonly config: Pick<ConfiguracaoDoFiscal, 'FISCAL_RECONCILIACAO_ATIVA' | 'NOTABIG_URL_BASE'>,
     private readonly reconciliar: ReconciliarNotasPendentes, // o que roda a cada 10 minutos
     private readonly vigiar: VigiarTokenDaNotabig, //            o que roda todo dia às 08h15
     @Inject(DIARIO) diario: Diario, // onde vão as linhas "LIGADA" / "DESLIGADA"

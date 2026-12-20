@@ -7,6 +7,7 @@ import { Test } from '@nestjs/testing'
 import { Writable } from 'node:stream'
 import { AGENDADOR } from '../../../plataforma/agendador/agendador'
 import { CONFIGURACAO } from '../../../plataforma/config/configuracao'
+import { CONFIGURACAO_DO_BACKUP } from '../config' // o token das variáveis do backup (decisão E-2)
 import { HttpModule } from '../../../plataforma/http/http.module'
 import { LOGGER, criarLogger } from '../../../plataforma/logs/logger'
 import { SegurancaModule } from '../../../plataforma/seguranca/seguranca.module'
@@ -45,12 +46,13 @@ const repassar = <T extends object>(atual: () => T | undefined) => new Proxy({},
 @Global()
 @Module({
   providers: [
-    { provide: CONFIGURACAO, useValue: { ...configuracaoDeTeste, BACKUP_LIMITE_DIARIO: 4 } },
+    { provide: CONFIGURACAO, useValue: configuracaoDeTeste }, //                     a configuração da plataforma
+    { provide: CONFIGURACAO_DO_BACKUP, useValue: { BACKUP_LIMITE_DIARIO: 4 } }, //  as variáveis do backup (decisão E-2)
     { provide: LOGGER, useValue: criarLogger({ LOG_NIVEL: 'fatal' }, new Writable({ write(_p, _c, fim) { fim() } })) },
     // Agendador que não faz nada: estes testes são das rotas, não das tarefas (SPEC-04 tem as dela).
     { provide: AGENDADOR, useValue: { registrar: async () => {}, remover: async () => {} } },
   ],
-  exports: [CONFIGURACAO, LOGGER, AGENDADOR],
+  exports: [CONFIGURACAO, CONFIGURACAO_DO_BACKUP, LOGGER, AGENDADOR],
 })
 class BaseDeTeste {}
 

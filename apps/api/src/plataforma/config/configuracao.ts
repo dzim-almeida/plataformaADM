@@ -5,39 +5,21 @@
 // Ele confere cada variável com o Zod logo no boot: se faltar algo obrigatório,
 // a API nem sobe — melhor falhar agora do que na primeira requisição.
 //
+// Decisão E-2 do dono (20/12/2026): aqui ficam SÓ as variáveis da plataforma.
+// Cada módulo declara o esquema das variáveis dele (modulos/{módulo}/config.ts)
+// numa "parte da configuração". Quem junta as partes é o app.module.ts (a
+// plataforma não pode importar os módulos): ele as entrega a lerConfiguracao,
+// que confere TUDO de uma vez e devolve a cada módulo só as variáveis dele.
+//
 // Nenhum segredo tem "valor de reserva" e nenhum valor é impresso no log (achado S3).
 // ============================================================================
-import { z } from 'zod'
+import { z } from 'zod' // a biblioteca que confere o formato de cada valor
+// As peças prontas de variável (texto obrigatório, lista separada por vírgula), comuns à plataforma e aos módulos.
+import { listaSeparadaPorVirgula, obrigatoria } from './variaveis'
 
-// Texto obrigatório: diz o NOME da variável que falta, nunca o valor dela.
-function obrigatoria(nome: string, tamanhoMinimo = 1) {
-  const mensagem = tamanhoMinimo > 1
-    ? `${nome} é obrigatória e precisa de ${tamanhoMinimo} caracteres ou mais`
-    : `${nome} é obrigatória`
-  // "error" vale para quando a variável nem existe; ".min" para quando existe mas é curta.
-  return z.string({ error: mensagem }).min(tamanhoMinimo, mensagem)
-}
-
-// "a, b" vira ["a", "b"]; texto vazio vira [] (e não [""], que liberaria uma origem vazia).
-const listaSeparadaPorVirgula = z
-  .string()
-  .default('')
-  .transform(texto => texto.split(',').map(item => item.trim()).filter(Boolean))
-
-// Variável de ambiente é sempre texto: "true"/"false" vira booleano de verdade.
-const booleano = z.enum(['true', 'false']).default('false').transform(valor => valor === 'true')
-
-// A linha vazia do .env ("NOME=") vira "variável ausente", para valer o padrão (fiscal FIS-07).
-// "preprocess" roda ANTES da conferência: o valor que segue para o schema já é undefined.
-const vazioViraAusente = (valor: unknown) => (valor === '' ? undefined : valor)
-
-// Texto opcional em que a linha vazia do .env ("NOME=") conta como "não preenchido".
-// O vazio é conferido PRIMEIRO: se viesse depois, o z.string() já aceitaria o "" como texto.
-const textoOpcional = z.literal('').transform(() => undefined).or(z.string().optional())
-
-// O formato esperado de cada variável. Os nomes são os mesmos do legado,
+// O formato esperado de cada variável DA PLATAFORMA. Os nomes são os mesmos do legado,
 // para a VPS reaproveitar os valores que já existem.
-export const esquemaDaConfiguracao = z.object({
+export const esquemaDaPlataforma = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   // Porta HTTP: 3002 (o legado usa 3001 e o painel 3000) — acordo D-03.
   PORT: z.coerce.number().int().positive().default(3002),
@@ -54,124 +36,94 @@ export const esquemaDaConfiguracao = z.object({
     .regex(/^\d+\.\d+\.\d+$/, 'ERP_VERSAO_MINIMA deve ter o formato 2.14.0')
     .optional()
     .or(z.literal('').transform(() => undefined)),
-  // Bucket do backup. Opcionais: sem eles, as rotas de backup respondem BACKUP_NAO_CONFIGURADO.
-  BACKUP_S3_BUCKET: z.string().optional(),
-  BACKUP_S3_ACCESS_KEY_ID: z.string().optional(),
-  BACKUP_S3_SECRET_ACCESS_KEY: z.string().optional(),
-  BACKUP_S3_ENDPOINT: z.string().optional(),
-  BACKUP_S3_REGION: z.string().default('auto'),
-  BACKUP_S3_PATH_STYLE: z.enum(['true', 'false', '']).optional(),
-  // Tarefas agendadas do backup: desligadas até a virada (acordo do backup D-18).
-  BACKUP_TAREFAS_ATIVAS: booleano,
-  // Envios por dia por licença. Valor inválido derruba o boot (PLAT-01 §7 decisão 2).
-  BACKUP_LIMITE_DIARIO: z.coerce
-    .number({ error: 'BACKUP_LIMITE_DIARIO deve ser um número inteiro positivo' })
-    .int('BACKUP_LIMITE_DIARIO deve ser um número inteiro positivo')
-    .positive('BACKUP_LIMITE_DIARIO deve ser um número inteiro positivo')
-    .default(4),
-
-  // ── Fiscal (NotaBig) — fiscal FIS-01 §6.1 ──────────────────────────────────────
-  // Opcionais: sem URL e token, a API sobe normalmente e as rotas /v2/fiscal respondem
-  // 503 NOTABIG_NAO_CONFIGURADA (o mesmo jeito do backup sem bucket).
-  // URL base da NotaBig, COM o /api/v1 no fim. Nesta fase, só o endereço de homologação.
-  // ".or(z.literal(''))": a linha "NOTABIG_URL_BASE=" vazia do .env conta como "não preenchida".
-  NOTABIG_URL_BASE: z.string().url('NOTABIG_URL_BASE deve ser uma URL').optional()
-    .or(z.literal('').transform(() => undefined)),
-  // Token da PLATAFORMA na NotaBig. Segredo: nunca vai para log nem para resposta.
-  NOTABIG_TOKEN: textoOpcional,
-  // Chave do ambiente de teste (cabeçalho X-Chave-Teste). Segredo. Vazia em produção.
-  NOTABIG_CHAVE_TESTE: textoOpcional,
-  // Tempo máximo de espera por chamada à NotaBig, em milissegundos (30000 aceito em 2026-12-12).
-  NOTABIG_TIMEOUT_MS: z.coerce
-    .number({ error: 'NOTABIG_TIMEOUT_MS deve ser um número inteiro positivo' })
-    .int('NOTABIG_TIMEOUT_MS deve ser um número inteiro positivo')
-    .positive('NOTABIG_TIMEOUT_MS deve ser um número inteiro positivo')
-    .default(30000),
-  // Ambientes fiscais que a plataforma aceita: "2" (só homologação, o padrão), "1" (só produção,
-  // fiscal FIS-11) ou "1,2" (os dois). Qualquer outro valor derruba o boot (liberar produção sem querer seria grave).
-  FISCAL_AMBIENTES_LIBERADOS: z.string().default('2').transform((texto, contexto) => {
-    // "1, 2" vira [1, 2]; itens vazios são ignorados.
-    const itens = texto.split(',').map(item => item.trim()).filter(Boolean)
-    const ambientes = itens.map(Number)
-    // Só existem 1 (produção) e 2 (homologação); lista vazia também é erro (nenhum ambiente liberado).
-    if (ambientes.length === 0 || ambientes.some(ambiente => ambiente !== 1 && ambiente !== 2)) {
-      contexto.addIssue({ code: 'custom', message: 'FISCAL_AMBIENTES_LIBERADOS deve ser "2", "1" ou "1,2"' })
-      return z.NEVER // "z.NEVER" avisa ao Zod que este caminho já registrou o erro
-    }
-    // "new Set" tira os repetidos ("2,2" vira [2]).
-    return [...new Set(ambientes)] as (1 | 2)[]
-  }),
-  // Quantos dias antes do vencimento (do token e do certificado) a resposta ganha o "aviso". Padrão 30.
-  FISCAL_AVISO_VENCIMENTO_DIAS: z.coerce
-    .number({ error: 'FISCAL_AVISO_VENCIMENTO_DIAS deve ser um número inteiro de 0 ou mais' })
-    .int('FISCAL_AVISO_VENCIMENTO_DIAS deve ser um número inteiro de 0 ou mais')
-    .min(0, 'FISCAL_AVISO_VENCIMENTO_DIAS deve ser um número inteiro de 0 ou mais')
-    .default(30),
-  // "true" preenche o campo "registro" das respostas de emissão e consulta (só em teste). Padrão false.
-  FISCAL_ANEXAR_REGISTRO: booleano,
-  // Segredo das URLs assinadas dos arquivos da nota nas rotas antigas do ERP (fiscal FIS-13 §6.6).
-  // Mínimo de 32 caracteres; obrigatório quando a NotaBig está configurada (conferido logo abaixo).
-  FISCAL_URL_ASSINADA_SEGREDO: textoOpcional,
-  // Liga a tarefa que fecha notas paradas em ENVIANDO/PROCESSANDO (fiscal FIS-07 parte c). Nasce
-  // DESLIGADA (padrão false), como as tarefas do backup. A linha vazia do .env também conta como false.
-  FISCAL_RECONCILIACAO_ATIVA: z.preprocess(vazioViraAusente, booleano),
-  // Só notas paradas há MAIS que estes minutos entram na tarefa (padrão 15, mínimo 5). Garante que uma
-  // emissão em andamento nunca é mexida. Conferido também contra o NOTABIG_TIMEOUT_MS (logo abaixo).
-  FISCAL_RECONCILIACAO_IDADE_MINIMA_MINUTOS: z.preprocess(vazioViraAusente, z.coerce
-    .number({ error: 'FISCAL_RECONCILIACAO_IDADE_MINIMA_MINUTOS deve ser um número inteiro de 5 ou mais' })
-    .int('FISCAL_RECONCILIACAO_IDADE_MINIMA_MINUTOS deve ser um número inteiro de 5 ou mais')
-    .min(5, 'FISCAL_RECONCILIACAO_IDADE_MINIMA_MINUTOS deve ser um número inteiro de 5 ou mais')
-    .default(15)),
 })
 
-// O tipo que o resto do código usa no lugar de process.env.
-export type Configuracao = z.infer<typeof esquemaDaConfiguracao> & {
+// O tipo que o resto da PLATAFORMA usa no lugar de process.env.
+export type Configuracao = z.infer<typeof esquemaDaPlataforma> & {
   // A chave pública já decodificada de base64 para texto PEM, pronta para o jsonwebtoken.
   licencaChavePublicaPem: string
 }
 
-// "Token" de injeção: o nome pelo qual os outros arquivos pedem a configuração ao Nest.
+// "Token" de injeção: o nome pelo qual os outros arquivos pedem a configuração da plataforma ao Nest.
 export const CONFIGURACAO = Symbol('Configuracao')
 
-// Lê e confere as variáveis. Recebe o ambiente por parâmetro para os testes passarem um falso.
-export function lerConfiguracao(ambiente: NodeJS.ProcessEnv = process.env): Configuracao {
-  const resultado = esquemaDaConfiguracao.safeParse(ambiente)
+// O que um módulo entrega para ter as variáveis dele conferidas no boot (decisão E-2).
+// "Esquema extends z.ZodObject": o esquema é um objeto do Zod (uma chave por variável).
+export type ParteDaConfiguracao<Esquema extends z.ZodObject = z.ZodObject> = {
+  token: symbol // o nome pelo qual o módulo pede as variáveis DELE ao Nest (ex.: CONFIGURACAO_DO_BACKUP)
+  esquema: Esquema // o formato de cada variável do módulo (nome, padrão e mensagem de erro)
+  // As regras que cruzam variáveis do próprio módulo (ex.: idade mínima x tempo máximo do fiscal).
+  // Recebe os valores já conferidos e devolve a mensagem do PRIMEIRO problema, ou undefined se está tudo certo.
+  // Escrito como "método" (e não "conferir: (...) => ...") para o TypeScript aceitar partes de esquemas diferentes na mesma lista.
+  conferir?(dados: z.infer<Esquema>): string | undefined
+}
+
+// O começo de toda mensagem de configuração inválida (o mesmo texto de sempre).
+const CABECALHO_DO_ERRO = 'Configuração inválida — a API não sobe:'
+
+// O resultado da leitura completa: as variáveis da plataforma e as de cada módulo, separadas.
+export type ConfiguracaoLida = {
+  plataforma: Configuracao // o que a plataforma usa (entregue pelo token CONFIGURACAO)
+  // Devolve só as variáveis de UMA parte, com o tipo do esquema dela (entregue pelo token da parte).
+  daParte<Esquema extends z.ZodObject>(parte: ParteDaConfiguracao<Esquema>): z.infer<Esquema>
+}
+
+// Lê e confere as variáveis da plataforma e de todas as partes de uma vez.
+// Recebe o ambiente por parâmetro para os testes passarem um falso.
+export function lerConfiguracaoCompleta(
+  partes: readonly ParteDaConfiguracao[] = [], //           os esquemas dos módulos, na ordem em que o app.module.ts os lista
+  ambiente: NodeJS.ProcessEnv = process.env, //             de onde vêm os valores (o process.env de verdade, por padrão)
+): ConfiguracaoLida {
+  // Junta todas as chaves num esquema só. Assim a conferência é UMA: se várias variáveis
+  // estão erradas (de módulos diferentes), a mensagem lista todas, na mesma ordem de antes.
+  const formatoCompleto: Record<string, z.ZodType> = { ...esquemaDaPlataforma.shape } // começa com as da plataforma
+  for (const parte of partes) {
+    for (const [nome, formato] of Object.entries(parte.esquema.shape)) { // cada variável declarada pelo módulo
+      // Duas partes com a mesma variável é erro de programação (uma apagaria a regra da outra): falha logo.
+      if (nome in formatoCompleto) throw new Error(`A variável ${nome} foi declarada em mais de uma parte da configuração`)
+      formatoCompleto[nome] = formato as z.ZodType // acrescenta a variável ao esquema completo
+    }
+  }
+  const resultado = z.object(formatoCompleto).safeParse(ambiente) // confere tudo; "safeParse" devolve o erro em vez de lançar
 
   if (!resultado.success) {
-    // Uma linha por problema, com o nome da variável. As mensagens são as nossas (acima),
+    // Uma linha por problema, com o nome da variável. As mensagens são as nossas (nos esquemas),
     // que nunca incluem o valor recebido.
     const problemas = resultado.error.issues.map(problema => {
-      const nome = problema.path.join('.')
-      return problema.message.includes(nome) ? problema.message : `${nome}: ${problema.message}`
+      const nome = problema.path.join('.') // o nome da variável com problema
+      return problema.message.includes(nome) ? problema.message : `${nome}: ${problema.message}` // garante que o nome aparece
     })
-    throw new Error(`Configuração inválida — a API não sobe:\n- ${problemas.join('\n- ')}`)
+    throw new Error(`${CABECALHO_DO_ERRO}\n- ${problemas.join('\n- ')}`)
   }
 
-  const dados = resultado.data
+  const dados = resultado.data as Record<string, unknown> // todos os valores já conferidos (e com os padrões aplicados)
 
-  // Fiscal: URL e token da NotaBig andam juntos (FIS-01 D-2). Só um dos dois preenchido
-  // é erro de digitação, não escolha. A mensagem cita os NOMES, nunca o valor.
-  if (Boolean(dados.NOTABIG_URL_BASE) !== Boolean(dados.NOTABIG_TOKEN))
-    throw new Error('Configuração inválida — a API não sobe:\n- NOTABIG_URL_BASE e NOTABIG_TOKEN devem ser preenchidas juntas')
+  // Copia só as chaves de um esquema: é assim que cada um recebe SÓ as variáveis dele.
+  const soAsChaves = (esquema: z.ZodObject) =>
+    Object.fromEntries(Object.keys(esquema.shape).map(nome => [nome, dados[nome]])) // [nome, valor] de cada variável do esquema
 
-  // Fiscal (FIS-13 §5.2): com a NotaBig ligada, as rotas antigas do ERP devolvem URLs assinadas de arquivo;
-  // sem o segredo (ou com um segredo curto) a nota sairia SEM PDF e XML. Por isso a API não sobe. Só o NOME aparece.
-  if (dados.NOTABIG_URL_BASE && (dados.FISCAL_URL_ASSINADA_SEGREDO ?? '').length < 32)
-    throw new Error('Configuração inválida — a API não sobe:\n- FISCAL_URL_ASSINADA_SEGREDO é obrigatória (mínimo 32 caracteres) quando a NotaBig está configurada')
+  // As regras que cruzam variáveis, parte por parte (na ordem da lista). A primeira que falhar derruba o boot.
+  for (const parte of partes) {
+    const problema = parte.conferir?.(soAsChaves(parte.esquema)) // "?." = só chama se a parte tiver regras
+    if (problema) throw new Error(`${CABECALHO_DO_ERRO}\n- ${problema}`) // a mensagem da parte cita só NOMES
+  }
 
-  // Fiscal (FIS-11 §6.2): a chave do ambiente de TESTE da NotaBig só existe no servidor de teste.
-  // Produção liberada (1 na lista) com essa chave preenchida é configuração misturada: a API apontaria
-  // para o servidor errado. Melhor não subir do que emitir no lugar errado. Só o NOME aparece.
-  if (dados.FISCAL_AMBIENTES_LIBERADOS.includes(1) && dados.NOTABIG_CHAVE_TESTE)
-    throw new Error('Configuração inválida — a API não sobe:\n- NOTABIG_CHAVE_TESTE deve ficar vazia quando FISCAL_AMBIENTES_LIBERADOS libera a produção (1)')
-
-  // Fiscal (FIS-07 §6.3.2): a idade mínima da reconciliação tem de passar do tempo máximo de uma
-  // chamada à NotaBig. Senão a tarefa poderia consultar uma nota que ainda está sendo emitida agora.
-  if (dados.FISCAL_RECONCILIACAO_IDADE_MINIMA_MINUTOS * 60_000 <= dados.NOTABIG_TIMEOUT_MS)
-    throw new Error('Configuração inválida — a API não sobe:\n- FISCAL_RECONCILIACAO_IDADE_MINIMA_MINUTOS (em minutos) deve ser maior que NOTABIG_TIMEOUT_MS (em milissegundos)')
+  // As variáveis da plataforma, com a chave pública já convertida de base64 para PEM.
+  const daPlataforma = soAsChaves(esquemaDaPlataforma) as z.infer<typeof esquemaDaPlataforma>
+  const plataforma: Configuracao = {
+    ...daPlataforma, // as variáveis da plataforma
+    licencaChavePublicaPem: Buffer.from(daPlataforma.LICENCA_PUBLIC_KEY, 'base64').toString('utf8'), // base64 → texto PEM
+  }
 
   return {
-    ...dados,
-    licencaChavePublicaPem: Buffer.from(dados.LICENCA_PUBLIC_KEY, 'base64').toString('utf8'),
+    plataforma,
+    // "as z.infer<Esquema>": os valores vieram do próprio esquema da parte, então têm o tipo dele.
+    daParte: <Esquema extends z.ZodObject>(parte: ParteDaConfiguracao<Esquema>) => soAsChaves(parte.esquema) as z.infer<Esquema>,
   }
+}
+
+// Atalho para quem só precisa da configuração da plataforma (o main.ts, por exemplo).
+// As partes vão junto mesmo assim: a API não pode subir com uma variável de módulo inválida.
+export function lerConfiguracao(partes: readonly ParteDaConfiguracao[] = [], ambiente: NodeJS.ProcessEnv = process.env): Configuracao {
+  return lerConfiguracaoCompleta(partes, ambiente).plataforma // confere tudo e devolve só a parte da plataforma
 }
