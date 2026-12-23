@@ -1,0 +1,20 @@
+{
+  "cenario": "a máquina é o servidor antigo de uma licença transferida",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/licenca/conectar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0010",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 400,
+    "corpo": {
+      "statusCode": 400,
+      "path": "/licenca/conectar",
+      "message": "Licença transferida para outro computador.",
+      "codigo": "LICENCA_TRANSFERIDA"
+    }
+  }
+}

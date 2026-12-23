@@ -1,0 +1,19 @@
+{
+  "cenario": "licença suspensa",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/conectar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0009",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 400,
+    "corpo": {
+      "statusCode": 400,
+      "path": "/erp/conectar",
+      "message": "Licença suspensa. Acesso negado."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "cenario": "licença SUSPENSA: valida = false, com o motivo",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/validar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0024",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "valida": false,
+      "motivo": "Licença suspensa. Contate o suporte.",
+      "status": "SUSPENSA"
+    }
+  }
+}

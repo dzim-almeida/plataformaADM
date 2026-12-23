@@ -1,0 +1,19 @@
+{
+  "cenario": "licença que não existe",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/heartbeat",
+    "corpo": {
+      "licencaId": "00000001-0000-4000-8000-000000000053",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 404,
+    "corpo": {
+      "statusCode": 404,
+      "path": "/erp/heartbeat",
+      "message": "Licença não encontrada."
+    }
+  }
+}

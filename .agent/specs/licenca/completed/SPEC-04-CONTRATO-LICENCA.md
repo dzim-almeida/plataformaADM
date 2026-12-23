@@ -2,12 +2,12 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23) |
+| Status       | Concluída (2026-12-23) |
 | Lugar        | Sistema novo (testes): `apps/api/src/modulos/legado-erp/testes/contrato/licenca/` e `apps/api/testes/contrato/` |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | PLAT-07 (gravador); LIC-05, LIC-06 e LIC-09 do legado na `develop` (já estão, PR #3) |
 | Bloqueia     | SPEC-08 |
-| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-15, D-22, F10, F19, F20; [ADR-004](../../docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md); skill `strangler` §2; spec PLAT-07 §6 |
+| Referência   | [acordo](../../../docs/licenca/ACORDO.md) D-15, D-22, F10, F19, F20; [ADR-004](../../../docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md); skill `strangler` §2; spec PLAT-07 §6 |
 
 > **Revisão 1 (2026-12-23) — decisões vigentes (acordo §2.1).** Os cenários não mudam. Muda o pré-requisito do D-22 (a conferência é
 > no projeto real `aalan-big`) e fica escrito que estas rotas estão **fora** do guard global da licença até a SPEC-15 (SPEC-03, D4):
@@ -133,10 +133,10 @@ segurança, não repetir a regra).
 
 ## 9. Critérios de aceite
 
-- [ ] Uma gravação por linha da §6.2 (V3 com três) e as das gêmeas.
-- [ ] `legado-confere` verde contra o legado da `develop`.
-- [ ] Nenhum dado real nas gravações (só `@example.com`, chaves de teste).
-- [ ] `npm run contrato:gravar --workspace=apps/api` regrava sem diferença numa segunda rodada (gravação estável).
+- [x] Uma gravação por linha da §6.2 (V3 com três) e as das gêmeas.
+- [x] `legado-confere` verde contra o legado da `develop`.
+- [x] Nenhum dado real nas gravações (só `@example.com`, chaves de teste).
+- [x] `npm run contrato:gravar --workspace=apps/api` regrava sem diferença numa segunda rodada (gravação estável).
 
 ## 10. Casos de teste
 
@@ -148,3 +148,19 @@ segurança, não repetir a regra).
 
 **`legado-confere.integracao.test.ts`**
 5. Cada cenário da §6.2 (32 linhas, V3 com três gravações) e as 9 gêmeas: o legado bate com a gravação.
+
+## 11. Notas de revisão (2026-12-23)
+
+1. **O `validar` responde `201`, e não `200`.** A tabela da §6.2 e a §4 dizem 200; o legado usa `@Post` sem `@HttpCode`, então o Nest responde
+   201 (a nota do fim da §6.2 já dizia isso). Vale a gravação. A recusa continua sendo `valida: false`, nunca erro HTTP.
+2. **49 gravações, e não 43:** as 34 da §6.2 (V3 com três), as 9 gêmeas e **6 a mais**: H10 com dois arquivos (token vencido e token de outra
+   chave), C13 (hwid como texto vazio), V8 (ATIVA que venceu e está em carência), H11 (corpo inválido), H12 (licença inexistente) e
+   D3 (desconectar sem hwid). São comportamentos do legado que a SPEC-08 precisa imitar e que a tabela não cobria.
+3. **Estranhezas gravadas de propósito:** no V8 o legado responde `status: ATIVA` e, no mesmo pedido, grava `VENCIDA`; no C13 o token leva
+   `hwid: ""`, mas nenhuma vaga é ocupada.
+4. **Ids fixos em vez de `randomUUID()` (§5):** os ids aparecem na requisição gravada; sorteados, a gravação mudaria a cada rodada.
+5. **Chave pública (K1):** é sorteada a cada rodada. O arquivo guarda o coringa `<chave-publica>`, e a conferência exige a chave exata.
+6. **Além dos arquivos da §3:** `comparar.ts` (usa o coringa novo), `formato.ts` e `gravar.ts` (`conferirDepois`: o cenário confere o banco
+   depois da resposta, §7.1) e `chaves-de-teste.ts` (token estragado de propósito, para o H10).
+7. **`contrato:gravar` regrava TODOS os contratos** (backup e fiscal também). Aqui gravou-se só a pasta da licença, com o comando que está no
+   topo do `legado-confere`. A estabilidade foi conferida gravando duas vezes: nenhum arquivo mudou.

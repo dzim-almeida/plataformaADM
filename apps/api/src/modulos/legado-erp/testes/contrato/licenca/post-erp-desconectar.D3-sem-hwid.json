@@ -1,0 +1,16 @@
+{
+  "cenario": "sem hwid: não apaga nada",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/desconectar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0063"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "msg": "Desconectado."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "cenario": "uma vaga só, ocupada por outra máquina viva",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/licenca/conectar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0004",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 400,
+    "corpo": {
+      "statusCode": 400,
+      "path": "/licenca/conectar",
+      "message": "Limite de 1 dispositivo(s) simultâneo(s) atingido. Encerre outra sessão e tente novamente."
+    }
+  }
+}

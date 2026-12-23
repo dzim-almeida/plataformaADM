@@ -1,7 +1,12 @@
 // ============================================================================
 // Coringas (PLAT-07 §6.2): campos que mudam a cada chamada (ids, datas, URLs)
 // não são comparados letra por letra; basta terem o mesmo FORMATO.
+//
+// O coringa <jwt-licenca> (licença SPEC-04) é diferente dos outros: no lugar do
+// token fica um objeto com o CONTEÚDO dele, { "<jwt-licenca>": { ...claims } }.
 // ============================================================================
+import jwt from 'jsonwebtoken' //                       confere a assinatura do token da licença
+import { chavesDeTeste } from './chaves-de-teste' // a chave pública do legado de teste
 
 // Cada coringa e o formato que ele aceita (uma expressão regular, sem as âncoras ^ e $).
 const FORMATOS: Record<string, string> = {
@@ -42,9 +47,34 @@ export function casaComCoringa(gravado: string, recebido: unknown, momento: Valo
   return new RegExp(`^${padrao}$`).test(recebido)
 }
 
-// Ao gravar: troca automaticamente UUIDs, datas ISO e URLs pelos coringas, em qualquer profundidade.
+// O nome do coringa do token da licença (a única chave do objeto gravado).
+export const CORINGA_DO_JWT = '<jwt-licenca>'
+
+// Confere o texto com a chave PÚBLICA de teste e devolve o conteúdo do token (as "claims").
+// Devolve null quando não é um token, quando venceu ou quando outra chave o assinou.
+export function lerJwtDaLicenca(texto: unknown): Record<string, unknown> | null {
+  if (typeof texto !== 'string') return null // número, null, objeto... não é token
+  try {
+    // "algorithms: ['RS256']": recusa um token assinado de outro jeito, como o legado faz.
+    return jwt.verify(texto, chavesDeTeste.publicKey, { algorithms: ['RS256'] }) as Record<string, unknown>
+  } catch {
+    return null // a biblioteca lança erro quando a assinatura não confere
+  }
+}
+
+// O valor gravado é o objeto { "<jwt-licenca>": {...} }? Então devolve as claims gravadas; senão, null.
+export function claimsGravadas(gravado: object): Record<string, unknown> | null {
+  // "in" pergunta se o objeto tem aquela chave.
+  return CORINGA_DO_JWT in gravado ? ((gravado as Record<string, unknown>)[CORINGA_DO_JWT] as Record<string, unknown>) : null
+}
+
+// Ao gravar: troca automaticamente UUIDs, datas ISO, URLs e tokens da licença pelos coringas, em qualquer profundidade.
 export function aplicarCoringasAutomaticos(valor: unknown): unknown {
   if (typeof valor === 'string') {
+    // Token da licença: guarda o conteúdo, nunca o texto. "iat" e "exp" (emitido em / vence em) são
+    // números de segundos que mudam a cada chamada: viram <numero>.
+    const claims = lerJwtDaLicenca(valor)
+    if (claims) return { [CORINGA_DO_JWT]: { ...(aplicarCoringasAutomaticos(claims) as object), iat: '<numero>', exp: '<numero>' } }
     if (new RegExp(`^${FORMATOS['<url-assinada>']}$`).test(valor)) return '<url-assinada>'
     if (new RegExp(`^${FORMATOS['<data-iso>']}$`).test(valor)) return '<data-iso>'
     return valor.replace(new RegExp(FORMATOS['<uuid>']!, 'g'), '<uuid>')

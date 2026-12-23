@@ -70,6 +70,9 @@ Os dois precisam de `TESTE_DATABASE_URL` apontando para um PostgreSQL **local** 
 
 ## Regras
 
+- O token da licença (JWT) vira `{ "<jwt-licenca>": { ...claims } }`: a conferência exige a assinatura da chave de teste e compara as claims.
+- `conferirDepois` no cenário confere o banco depois da resposta (ex.: a sessão foi criada?).
+- `contrato:gravar` regrava **todos** os contratos. Para gravar um assunto só, use o comando do topo do `legado-confere` dele.
 - Dados **fictícios** sempre (`@example.com`, CNPJ de teste). O token real nunca vai para o JSON: fica `<token-erp>` ou `<token-admin>`.
 - Gravação que nem o legado confere é gravação errada.
 - Se o adaptador não bater com a gravação, corrija o adaptador, **nunca** a gravação.

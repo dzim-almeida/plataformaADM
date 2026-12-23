@@ -1,0 +1,28 @@
+{
+  "cenario": "corpo sem a chave: lista de problemas do Zod",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/conectar",
+    "corpo": {
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 400,
+    "corpo": {
+      "statusCode": 400,
+      "path": "/erp/conectar",
+      "message": "Dados inválidos",
+      "detalhes": [
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "chave"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        }
+      ]
+    }
+  }
+}

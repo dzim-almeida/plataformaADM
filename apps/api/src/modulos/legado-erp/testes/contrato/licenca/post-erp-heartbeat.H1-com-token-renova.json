@@ -1,0 +1,21 @@
+{
+  "cenario": "com token e com sessão: renova",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/heartbeat",
+    "corpo": {
+      "licencaId": "00000001-0000-4000-8000-000000000041",
+      "hwid": "HWID-SERVIDOR-1",
+      "totalUsuarios": 3
+    },
+    "cabecalhos": {
+      "authorization": "<token-erp>"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "ok": true
+    }
+  }
+}

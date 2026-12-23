@@ -10,11 +10,13 @@ import { generateKeyPairSync } from 'node:crypto'
 import jwt from 'jsonwebtoken'
 import type { TokenDoCenario } from './formato'
 
-export const chavesDeTeste = generateKeyPairSync('rsa', {
+// Gera um par de chaves RSA em texto PEM.
+const gerarPar = () => generateKeyPairSync('rsa', {
   modulusLength: 2048,
   publicKeyEncoding: { type: 'spki', format: 'pem' },
   privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
 })
+export const chavesDeTeste = gerarPar()
 export const SEGREDO_DO_ADMIN_DE_TESTE = 'segredo-do-admin-de-teste-contrato'
 
 // O legado espera as chaves em base64 nestas variáveis.
@@ -27,6 +29,9 @@ export function assinarToken(token: TokenDoCenario): string {
   if (token.tipo === 'admin')
     return jwt.sign({ userId: 'admin-teste', email: 'admin@example.com', role: 'ADMIN' }, SEGREDO_DO_ADMIN_DE_TESTE, { algorithm: 'HS256', expiresIn: '1h' })
   const conteudo = token.hwid === undefined ? { licencaId: token.licencaId, hwid: 'HWID-SERVIDOR-1' } : { licencaId: token.licencaId, ...(token.hwid ? { hwid: token.hwid } : {}) }
+  // Token estragado de propósito: "outra-chave" assina com um par que a API não conhece; "vencido" venceu há 1 minuto.
+  const chave = token.defeito === 'outra-chave' ? gerarPar().privateKey : chavesDeTeste.privateKey
+  const expiresIn = token.defeito === 'vencido' ? -60 : 3600 // em segundos (3600 = 1 hora)
   // "modulos" só entra no token quando o cenário pede (token antigo não tem a claim).
-  return jwt.sign(token.modulos ? { ...conteudo, modulos: token.modulos } : conteudo, chavesDeTeste.privateKey, { algorithm: 'RS256', expiresIn: '1h' })
+  return jwt.sign(token.modulos ? { ...conteudo, modulos: token.modulos } : conteudo, chave, { algorithm: 'RS256', expiresIn })
 }

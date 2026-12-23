@@ -1,0 +1,23 @@
+{
+  "cenario": "com token, sem sessão, e não cabe",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/heartbeat",
+    "corpo": {
+      "licencaId": "00000001-0000-4000-8000-000000000043",
+      "hwid": "HWID-SERVIDOR-1"
+    },
+    "cabecalhos": {
+      "authorization": "<token-erp>"
+    }
+  },
+  "resposta": {
+    "status": 400,
+    "corpo": {
+      "statusCode": 400,
+      "path": "/erp/heartbeat",
+      "message": "Limite de 1 dispositivo(s) simultâneo(s) atingido. Conexão encerrada pelo servidor.",
+      "codigo": "LIMITE_DISPOSITIVOS"
+    }
+  }
+}

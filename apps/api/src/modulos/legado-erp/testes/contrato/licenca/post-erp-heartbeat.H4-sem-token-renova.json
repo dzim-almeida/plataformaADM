@@ -1,0 +1,17 @@
+{
+  "cenario": "sem token (app antigo) e com sessão: renova",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/heartbeat",
+    "corpo": {
+      "licencaId": "00000001-0000-4000-8000-000000000044",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "ok": true
+    }
+  }
+}

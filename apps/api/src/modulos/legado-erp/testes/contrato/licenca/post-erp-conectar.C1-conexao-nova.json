@@ -1,0 +1,49 @@
+{
+  "cenario": "licença ativa, 2 vagas, máquina nova: conecta e recebe o token",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/conectar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0001",
+      "hwid": "HWID-SERVIDOR-1",
+      "nomeComputador": "PC do Balcão"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "msg": "Conexão autorizada.",
+      "licencaId": "<uuid>",
+      "sessionKey": "HWID-SERVIDOR-1",
+      "limite": 2,
+      "dataVencimento": "<data-iso>",
+      "token": {
+        "<jwt-licenca>": {
+          "licencaId": "<uuid>",
+          "hwid": "HWID-SERVIDOR-1",
+          "plano": "Plano Teste 1",
+          "limite": 2,
+          "dataVencimento": "<data-iso>",
+          "ultimaSincronizacao": "<data-iso>",
+          "gracePeriodDias": 7,
+          "proximaValidacaoEm": "<data-iso>",
+          "emCarencia": false,
+          "dataLimiteCarencia": null,
+          "modulos": [
+            "NFE",
+            "VENDAS"
+          ],
+          "iat": "<numero>",
+          "exp": "<numero>"
+        }
+      },
+      "diasRestantes": 30,
+      "ultimaSincronizacao": "<data-iso>",
+      "gracePeriodDias": 7,
+      "proximaValidacaoEm": "<data-iso>",
+      "emCarencia": false,
+      "dataLimiteCarencia": null,
+      "diasRestantesCarencia": null
+    }
+  }
+}

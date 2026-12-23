@@ -1,0 +1,22 @@
+{
+  "cenario": "venceu e não tem carência: valida = false, e a licença é marcada VENCIDA",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/validar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0026",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "valida": false,
+      "motivo": "Licença vencida.",
+      "status": "VENCIDA",
+      "dataVencimento": "<data-iso>",
+      "licencaId": "<uuid>",
+      "isTrial": true
+    }
+  }
+}

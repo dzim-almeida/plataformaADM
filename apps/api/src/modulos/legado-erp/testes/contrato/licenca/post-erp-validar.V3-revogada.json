@@ -1,0 +1,19 @@
+{
+  "cenario": "licença REVOGADA: valida = false, com o motivo",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/validar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0025",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "valida": false,
+      "motivo": "Licença revogada.",
+      "status": "REVOGADA"
+    }
+  }
+}

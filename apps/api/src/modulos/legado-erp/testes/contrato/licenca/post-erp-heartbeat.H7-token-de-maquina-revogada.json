@@ -1,0 +1,23 @@
+{
+  "cenario": "o token é de uma máquina revogada: 401 do guard",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/heartbeat",
+    "corpo": {
+      "licencaId": "00000001-0000-4000-8000-000000000047",
+      "hwid": "HWID-SERVIDOR-1"
+    },
+    "cabecalhos": {
+      "authorization": "<token-erp>"
+    }
+  },
+  "resposta": {
+    "status": 401,
+    "corpo": {
+      "statusCode": 401,
+      "path": "/erp/heartbeat",
+      "message": "Esta máquina não é mais o servidor desta licença.",
+      "codigo": "LICENCA_HWID_REVOGADO"
+    }
+  }
+}

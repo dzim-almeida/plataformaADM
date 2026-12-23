@@ -1,0 +1,23 @@
+{
+  "cenario": "o token é de outra licença",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/heartbeat",
+    "corpo": {
+      "licencaId": "00000001-0000-4000-8000-000000000046",
+      "hwid": "HWID-SERVIDOR-1"
+    },
+    "cabecalhos": {
+      "authorization": "<token-erp>"
+    }
+  },
+  "resposta": {
+    "status": 403,
+    "corpo": {
+      "statusCode": 403,
+      "path": "/erp/heartbeat",
+      "message": "O token não é desta licença.",
+      "codigo": "HEARTBEAT_LICENCA_DIVERGENTE"
+    }
+  }
+}

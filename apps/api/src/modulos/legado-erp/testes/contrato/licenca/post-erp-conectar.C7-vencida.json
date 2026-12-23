@@ -1,0 +1,20 @@
+{
+  "cenario": "vencida e sem carência: 402",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/conectar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0007",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 402,
+    "corpo": {
+      "statusCode": 402,
+      "path": "/erp/conectar",
+      "message": "Sua licença está vencida. Renove a assinatura para ativar o sistema neste computador.",
+      "codigo": "LICENCA_VENCIDA"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "cenario": "ainda ATIVA, mas venceu ontem: 402 e a licença é marcada VENCIDA",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/conectar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0008",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 402,
+    "corpo": {
+      "statusCode": 402,
+      "path": "/erp/conectar",
+      "message": "Sua licença está vencida. Renove a assinatura para ativar o sistema neste computador.",
+      "codigo": "LICENCA_VENCIDA"
+    }
+  }
+}

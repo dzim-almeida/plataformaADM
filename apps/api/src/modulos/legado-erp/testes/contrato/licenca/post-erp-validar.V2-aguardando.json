@@ -1,0 +1,47 @@
+{
+  "cenario": "primeira ativação: AGUARDANDO vira ATIVA",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/validar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0022",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "valida": true,
+      "licencaId": "<uuid>",
+      "status": "ATIVA",
+      "dataVencimento": "<data-iso>",
+      "isTrial": true,
+      "token": {
+        "<jwt-licenca>": {
+          "licencaId": "<uuid>",
+          "hwid": "HWID-SERVIDOR-1",
+          "plano": "Plano Teste 22",
+          "limite": 2,
+          "dataVencimento": "<data-iso>",
+          "ultimaSincronizacao": "<data-iso>",
+          "gracePeriodDias": 7,
+          "proximaValidacaoEm": "<data-iso>",
+          "emCarencia": false,
+          "dataLimiteCarencia": null,
+          "modulos": [
+            "VENDAS"
+          ],
+          "iat": "<numero>",
+          "exp": "<numero>"
+        }
+      },
+      "diasRestantes": 30,
+      "ultimaSincronizacao": "<data-iso>",
+      "gracePeriodDias": 7,
+      "proximaValidacaoEm": "<data-iso>",
+      "emCarencia": false,
+      "dataLimiteCarencia": null,
+      "diasRestantesCarencia": null
+    }
+  }
+}

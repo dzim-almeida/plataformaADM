@@ -1,0 +1,20 @@
+{
+  "cenario": "servidor antigo de uma licença transferida",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/validar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0028",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "valida": false,
+      "motivo": "Licença transferida para outro computador.",
+      "status": "TRANSFERIDA",
+      "codigo": "LICENCA_TRANSFERIDA"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "cenario": "sem hwid: devolve o token e não ocupa vaga (S1, registrado)",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/conectar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0003"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "msg": "Conexão autorizada.",
+      "licencaId": "<uuid>",
+      "limite": 2,
+      "dataVencimento": "<data-iso>",
+      "token": {
+        "<jwt-licenca>": {
+          "licencaId": "<uuid>",
+          "hwid": null,
+          "plano": "Plano Teste 3",
+          "limite": 2,
+          "dataVencimento": "<data-iso>",
+          "ultimaSincronizacao": "<data-iso>",
+          "gracePeriodDias": 7,
+          "proximaValidacaoEm": "<data-iso>",
+          "emCarencia": false,
+          "dataLimiteCarencia": null,
+          "modulos": [
+            "VENDAS"
+          ],
+          "iat": "<numero>",
+          "exp": "<numero>"
+        }
+      },
+      "diasRestantes": 30,
+      "ultimaSincronizacao": "<data-iso>",
+      "gracePeriodDias": 7,
+      "proximaValidacaoEm": "<data-iso>",
+      "emCarencia": false,
+      "dataLimiteCarencia": null,
+      "diasRestantesCarencia": null
+    }
+  }
+}

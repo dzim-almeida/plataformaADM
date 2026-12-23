@@ -52,6 +52,8 @@ export async function verificarCenario(opcoes: {
   const { url, pasta, banco, cenario, momento } = opcoes
   if (cenario.preparar) await cenario.preparar(banco)
   const resposta = await executarCenario(url, cenario)
+  // Antes de gravar: se o efeito no banco não for o esperado, o erro sai aqui e nenhum arquivo é escrito.
+  if (cenario.conferirDepois) await cenario.conferirDepois(banco, resposta)
 
   if (gravando()) {
     const gravacao: Gravacao = {

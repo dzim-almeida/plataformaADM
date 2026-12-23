@@ -1,0 +1,17 @@
+{
+  "cenario": "chave que não existe: responde OK assim mesmo",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/desconectar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0062",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "msg": "OK"
+    }
+  }
+}

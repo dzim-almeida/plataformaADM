@@ -2,7 +2,7 @@
 // Compara uma resposta com a gravação (PLAT-07 §6.3). Devolve a LISTA de
 // diferenças, cada uma com o caminho do campo: o teste diz exatamente onde quebrou.
 // ============================================================================
-import { casaComCoringa, type ValoresDoMomento } from './coringas'
+import { casaComCoringa, claimsGravadas, lerJwtDaLicenca, type ValoresDoMomento } from './coringas'
 import type { RespostaHttp } from './formato'
 
 export interface Diferenca {
@@ -33,6 +33,14 @@ function comparar(esperado: unknown, recebido: unknown, caminho: string, diferen
       return
     }
     esperado.forEach((item, indice) => comparar(item, recebido[indice], `${caminho}[${indice}]`, diferencas, momento))
+    return
+  }
+  // Token da licença (<jwt-licenca>): confere a assinatura e depois compara o conteúdo, campo por campo.
+  const claimsEsperadas = esperado && typeof esperado === 'object' ? claimsGravadas(esperado) : null
+  if (claimsEsperadas) {
+    const claimsRecebidas = lerJwtDaLicenca(recebido) // null = não é token, venceu ou foi assinado por outra chave
+    if (claimsRecebidas === null) diferencas.push({ caminho: `${caminho} (assinatura)`, esperado, recebido })
+    else comparar(claimsEsperadas, claimsRecebidas, caminho, diferencas, momento)
     return
   }
   // Objetos: as mesmas chaves nos dois sentidos (campo a mais também quebra o ERP). A ordem não importa.

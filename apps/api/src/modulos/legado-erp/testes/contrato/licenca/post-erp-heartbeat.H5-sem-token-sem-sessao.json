@@ -1,0 +1,20 @@
+{
+  "cenario": "sem token e sem sessão: não cria",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/heartbeat",
+    "corpo": {
+      "licencaId": "00000001-0000-4000-8000-000000000045",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 404,
+    "corpo": {
+      "statusCode": 404,
+      "path": "/erp/heartbeat",
+      "message": "Sessão não encontrada. Conecte o caixa de novo.",
+      "codigo": "SESSAO_INEXISTENTE"
+    }
+  }
+}

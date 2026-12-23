@@ -1,0 +1,13 @@
+{
+  "cenario": "a chave pública que confere o token",
+  "requisicao": {
+    "metodo": "GET",
+    "caminho": "/erp/chave-publica"
+  },
+  "resposta": {
+    "status": 200,
+    "corpo": {
+      "publicKey": "<chave-publica>"
+    }
+  }
+}

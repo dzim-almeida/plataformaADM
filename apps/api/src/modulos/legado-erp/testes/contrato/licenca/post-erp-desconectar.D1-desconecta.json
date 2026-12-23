@@ -1,0 +1,17 @@
+{
+  "cenario": "a máquina estava conectada: a sessão some",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/desconectar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0061",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "msg": "Desconectado."
+    }
+  }
+}

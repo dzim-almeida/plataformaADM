@@ -1,5 +1,14 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — SPEC-04 Gravações de contrato das rotas antigas da licença
+**Módulos afetados:** legado-erp (só testes), plataforma (ferramenta de contrato, só testes)
+**Onde:** apps/api
+### Adicionado
+- 49 gravações do legado da `develop`: conectar, validar, heartbeat, desconectar e chave pública (`/erp/*` e gêmeas `/licenca/*`), com a conferência do que cada rota grava no banco.
+- Coringa `<jwt-licenca>`: confere a assinatura do token e compara o conteúdo, campo por campo.
+### Decisões
+- `validar` responde 201 (a spec dizia 200): vale a gravação.
+
 ## 2026-12-23 — SPEC-03 A licença é a única autorização do ERP no `/v2` (S2)
 **Módulos afetados:** licenca, fiscal, backup
 **Onde:** apps/api

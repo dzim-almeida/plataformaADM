@@ -1,0 +1,19 @@
+{
+  "cenario": "licença BLOQUEADA: valida = false, com o motivo",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/licenca/validar",
+    "corpo": {
+      "chave": "TESTE-CHAVE-0023",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 201,
+    "corpo": {
+      "valida": false,
+      "motivo": "Licença bloqueada. Contate o suporte.",
+      "status": "BLOQUEADA"
+    }
+  }
+}

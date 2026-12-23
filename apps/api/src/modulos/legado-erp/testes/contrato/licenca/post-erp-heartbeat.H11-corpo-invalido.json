@@ -1,0 +1,31 @@
+{
+  "cenario": "licencaId fora do formato",
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/erp/heartbeat",
+    "corpo": {
+      "licencaId": "nao-e-uuid",
+      "hwid": "HWID-SERVIDOR-1"
+    }
+  },
+  "resposta": {
+    "status": 400,
+    "corpo": {
+      "statusCode": 400,
+      "path": "/erp/heartbeat",
+      "message": "Dados inválidos",
+      "detalhes": [
+        {
+          "origin": "string",
+          "code": "invalid_format",
+          "format": "uuid",
+          "pattern": "/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|<uuid>|<uuid>)$/",
+          "path": [
+            "licencaId"
+          ],
+          "message": "Invalid UUID"
+        }
+      ]
+    }
+  }
+}
