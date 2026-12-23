@@ -42,6 +42,7 @@ export async function subirAdaptador(opcoes: { urlDoBanco: string; bucket: Armaz
     BACKUP_S3_PATH_STYLE: undefined,
     BACKUP_LIMITE_DIARIO: 4,
     BACKUP_TAREFAS_ATIVAS: false,
+    LICENCA_TAREFAS_ATIVAS: false,
     LICENCA_ROTAS_ATIVAS: true, // ligadas SÓ neste teste: é o adaptador que está sendo conferido (licença SPEC-08)
     LICENCA_PRIVATE_KEY: Buffer.from(chavesDeTeste.privateKey).toString('base64'),
   }

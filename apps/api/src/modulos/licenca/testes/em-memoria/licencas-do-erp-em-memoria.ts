@@ -24,6 +24,7 @@ export class LicencasDoErpEmMemoria implements LicencasDoErp, UnidadeDeTrabalho 
   leituras = 0 //    quantas vezes uma licença foi procurada
   revogadas: { licencaId: string; hwid: string }[] = []
   sessoes: SessaoGuardada[] = []
+  historico: { licencaId: string; tipo: string; chave: string }[] = [] // as linhas de licencas_historico (SPEC-09)
   private fila: Promise<unknown> = Promise.resolve() // a transação que está rodando agora (as outras esperam por ela)
 
   constructor(public licencas: LicencaGuardada[] = [umaLicencaDoErp()]) {}
@@ -33,7 +34,7 @@ export class LicencasDoErpEmMemoria implements LicencasDoErp, UnidadeDeTrabalho 
   executar<T>(trabalho: () => Promise<T>): Promise<T> {
     this.transacoes++
     const minhaVez = this.fila.then(async () => {
-      const antes = structuredClone({ licencas: this.licencas, sessoes: this.sessoes }) // uma cópia de tudo
+      const antes = structuredClone({ licencas: this.licencas, sessoes: this.sessoes, historico: this.historico }) // uma cópia de tudo
       try {
         return await trabalho()
       } catch (erro) {
@@ -71,6 +72,22 @@ export class LicencasDoErpEmMemoria implements LicencasDoErp, UnidadeDeTrabalho 
   }
   async ativar(licencaId: string, agora: Date) { Object.assign(this.licenca(licencaId), { status: 'ATIVA', dataAtivacao: agora }) }
   async registrarAtividade(licencaId: string, marca: MarcaDeAtividade) { Object.assign(this.licenca(licencaId), marca) }
+
+  // ── Tarefas agendadas (SPEC-09) ────────────────────────────────────────────
+  async marcarVencidasAte(agora: Date) {
+    const vencidas = this.licencas.filter(l => ['ATIVA', 'AGUARDANDO'].includes(l.status) && l.venceEm !== null && l.venceEm < agora)
+    for (const l of vencidas) {
+      l.status = 'VENCIDA'
+      this.historico.push({ licencaId: l.licencaId, tipo: 'VENCIMENTO', chave: l.chave })
+    }
+    return vencidas.length
+  }
+  async apagarSessoesMortas(agora: Date) {
+    const mortas = this.sessoes.filter(s => !sessaoViva(s.ultimoHeartbeat, agora))
+    this.sessoes = this.sessoes.filter(s => !mortas.includes(s))
+    return { apagadas: mortas.length, licencas: [...new Set(mortas.map(s => s.licencaId))] }
+  }
+  async recalcularTotalUsuarios(licencas: string[]) { for (const id of licencas) this.licenca(id).totalUsuarios = this.maquinas(id).length }
 
   // ── Atalhos ────────────────────────────────────────────────────────────────
   licenca(licencaId = 'lic-1') { return this.licencas.find(l => l.licencaId === licencaId)! }

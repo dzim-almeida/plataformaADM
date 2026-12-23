@@ -2,12 +2,12 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23) |
+| Status       | Concluída (2026-12-23) |
 | Lugar        | Sistema novo (`modulos/licenca/aplicacao/tarefas/`, `infra/tarefas-agendadas.ts`) |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | SPEC-07; PLAT-05 (agendador pg-boss) |
 | Bloqueia     | SPEC-12 |
-| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-20; `apps/server/src/features/cron/cron.service.ts:112-146`; `licenca-sessao.repository.ts:98-125`; `licenca.repository.ts:410`; regra `backend-architecture` §5 (tarefa é do módulo dono; `TarefasAgendadasNoBoot`); exemplo: BKP-04 |
+| Referência   | [acordo](../../../docs/licenca/ACORDO.md) D-20; `apps/server/src/features/cron/cron.service.ts:112-146`; `licenca-sessao.repository.ts:98-125`; `licenca.repository.ts:410`; regra `backend-architecture` §5 (tarefa é do módulo dono; `TarefasAgendadasNoBoot`); exemplo: BKP-04 |
 
 > **Revisão 1 (2026-12-23) — conferida contra o acordo §2.1.** A D-20 está fechada (tarefas desligadas por padrão) e o desenho não muda.
 > Só fica explícito o efeito no guard global: ver a §6.
@@ -81,9 +81,9 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] Com `LICENCA_TAREFAS_ATIVAS=false`, nenhuma agenda `licenca.*` existe no pg-boss depois do boot.
-- [ ] Com `true`, as duas agendas existem com os crons da §3.
-- [ ] Os casos da §10 passam.
+- [x] Com `LICENCA_TAREFAS_ATIVAS=false`, nenhuma agenda `licenca.*` existe no pg-boss depois do boot.
+- [x] Com `true`, as duas agendas existem com os crons da §3.
+- [x] Os casos da §10 passam.
 
 ## 10. Casos de teste
 
@@ -96,3 +96,14 @@ Nenhum.
 **`tarefas.integracao.test.ts`**
 5. As duas tarefas rodam contra o `public` semeado e gravam o esperado.
 6. Boot com tarefas desligadas remove uma agenda que existia.
+
+## 11. Notas de revisão (2026-12-23)
+
+1. **Travas em ordem:** as duas tarefas trancam várias licenças de uma vez, sempre em ordem de `id`. Às 01:00 elas rodam juntas; sem a ordem,
+   poderiam ficar uma esperando a outra (*deadlock*).
+2. **Heartbeat no meio da limpeza (melhor que o legado):** a sessão só é apagada depois de trancar a licença e conferir a hora de novo. Um
+   caixa que volta a bater naquele instante não perde a vaga (teste 5c). Por isso `apagarSessoesMortas` devolve `{ apagadas, licencas }`.
+3. **Diário a cada execução, mesmo com zero:** a linha prova que a tarefa rodou, que é o que se observa na virada. São 6 linhas por hora.
+4. As tarefas ficam no `LicencaDoErpModule`, e não no `LicencaModule`, para o fiscal e o backup não dependerem delas.
+5. **Atenção na virada (SPEC-12):** com as tarefas ligadas nos dois sistemas, o histórico pode ganhar linhas repetidas. Desligar no legado
+   (`LICENCA_TAREFAS_NO_LEGADO=false`) antes de ligar aqui.

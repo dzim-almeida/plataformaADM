@@ -7,6 +7,7 @@ import { Test } from '@nestjs/testing'
 import jwt from 'jsonwebtoken'
 import { Writable } from 'node:stream'
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest'
+import { AGENDADOR } from '../../../../plataforma/agendador/agendador'
 import { BancoDeDados } from '../../../../plataforma/banco/banco-de-dados'
 import { BancoModule } from '../../../../plataforma/banco/banco.module'
 import { CONFIGURACAO } from '../../../../plataforma/config/configuracao'
@@ -31,10 +32,11 @@ async function subir(rotasAtivas: boolean) {
     providers: [
       { provide: CONFIGURACAO, useValue: configuracao },
       // Desligadas, a chave privada nem existe: é assim que a produção está hoje.
-      { provide: CONFIGURACAO_DA_LICENCA, useValue: { LICENCA_ROTAS_ATIVAS: rotasAtivas, LICENCA_PRIVATE_KEY: rotasAtivas ? CHAVE_PRIVADA : undefined } },
+      { provide: CONFIGURACAO_DA_LICENCA, useValue: { LICENCA_ROTAS_ATIVAS: rotasAtivas, LICENCA_PRIVATE_KEY: rotasAtivas ? CHAVE_PRIVADA : undefined, LICENCA_TAREFAS_ATIVAS: false } },
+      { provide: AGENDADOR, useValue: { registrar: async () => {}, remover: async () => {} } }, // as tarefas (SPEC-09) têm teste próprio
       { provide: LOGGER, useValue: logger },
     ],
-    exports: [CONFIGURACAO, CONFIGURACAO_DA_LICENCA, LOGGER],
+    exports: [CONFIGURACAO, CONFIGURACAO_DA_LICENCA, AGENDADOR, LOGGER],
   })
   class BaseDeTeste {}
   const modulo = await Test.createTestingModule({ imports: [BaseDeTeste, BancoModule, HttpModule, SegurancaModule, LicencaDoErpModule] }).compile()

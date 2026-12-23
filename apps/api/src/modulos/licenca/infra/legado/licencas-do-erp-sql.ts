@@ -11,6 +11,7 @@
 //
 // ORDEM DAS TRAVAS: quem mexe em licencas_sessoes tranca ANTES a linha da licença. Se um método fizesse o
 // contrário, duas chamadas da mesma máquina poderiam ficar uma esperando a outra para sempre ("deadlock").
+// As tarefas agendadas trancam várias licenças de uma vez: sempre em ordem de id, pelo mesmo motivo.
 // ============================================================================
 import { randomUUID } from 'node:crypto'
 import type { BancoDeDados } from '../../../../plataforma/banco/banco-de-dados'
@@ -114,6 +115,59 @@ export class LicencasDoErpSql implements LicencasDoErp {
               "atualizadoEm" = (now() AT TIME ZONE 'UTC')
         WHERE id = $1`,
       [licencaId, ultimoHeartbeat?.toISOString() ?? null, ultimaSincronizacao?.toISOString() ?? null, totalUsuarios ?? null],
+    )
+  }
+
+  // ── Tarefas agendadas (SPEC-09) ────────────────────────────────────────────
+  async marcarVencidasAte(agora: Date): Promise<number> {
+    // 1. Acha e tranca as vencidas. Se um pagamento estiver renovando uma delas agora, esperamos por ele, e o
+    //    PostgreSQL confere a data de novo antes de nos entregar a linha.
+    const vencidas = await this.banco.consultar<{ id: string; chave: string }>(
+      `SELECT id, "chaveAtivacao" AS chave FROM public.licencas
+        WHERE status IN ('ATIVA', 'AGUARDANDO') AND "dataVencimento" < ($1::timestamptz AT TIME ZONE 'UTC')
+        ORDER BY id FOR UPDATE`,
+      [agora.toISOString()],
+    )
+    if (vencidas.length === 0) return 0
+    const ids = vencidas.map(l => l.id)
+    // 2. Marca todas de uma vez ("= ANY(lista)" = "é um dos ids da lista").
+    await this.banco.consultar(`UPDATE public.licencas SET status = 'VENCIDA', "atualizadoEm" = (now() AT TIME ZONE 'UTC') WHERE id = ANY($1::text[])`, [ids])
+    // 3. Uma linha no histórico para cada. "unnest" transforma as três listas em linhas de uma tabela.
+    await this.banco.consultar(
+      `INSERT INTO public.licencas_historico (id, "licencaId", tipo, "chaveAtivacao", observacao, "criadoEm")
+       SELECT nova.id, nova.licenca, 'VENCIMENTO', nova.chave, 'Licença expirada automaticamente pelo sistema', ($4::timestamptz AT TIME ZONE 'UTC')
+         FROM unnest($1::text[], $2::text[], $3::text[]) AS nova(id, licenca, chave)`,
+      [ids.map(() => randomUUID()), ids, vencidas.map(l => l.chave), agora.toISOString()],
+    )
+    return vencidas.length
+  }
+
+  async apagarSessoesMortas(agora: Date): Promise<{ apagadas: number; licencas: string[] }> {
+    const limite = inicioDaJanela(agora).toISOString() // a mesma janela da contagem das vagas
+    // 1. Tranca as licenças que têm sessão morta: um heartbeat que chegue agora espera (ou já renovou a dele).
+    const trancadas = await this.banco.consultar<{ id: string }>(
+      `SELECT l.id FROM public.licencas l
+        WHERE EXISTS (SELECT 1 FROM public.licencas_sessoes s WHERE s."licencaId" = l.id AND s."ultimoHeartbeat" < ($1::timestamptz AT TIME ZONE 'UTC'))
+        ORDER BY l.id FOR UPDATE`,
+      [limite],
+    )
+    if (trancadas.length === 0) return { apagadas: 0, licencas: [] }
+    // 2. Já com a trava, confere a hora de novo e apaga. "RETURNING" devolve o que foi apagado.
+    const apagadas = await this.banco.consultar<{ licencaId: string }>(
+      `DELETE FROM public.licencas_sessoes
+        WHERE "licencaId" = ANY($1::text[]) AND "ultimoHeartbeat" < ($2::timestamptz AT TIME ZONE 'UTC') RETURNING "licencaId"`,
+      [trancadas.map(l => l.id), limite],
+    )
+    return { apagadas: apagadas.length, licencas: [...new Set(apagadas.map(s => s.licencaId))] } // Set = sem repetir
+  }
+
+  async recalcularTotalUsuarios(licencas: string[]): Promise<void> {
+    // Conta TODAS as sessões que sobraram, como o legado (as mortas acabaram de ser apagadas).
+    await this.banco.consultar(
+      `UPDATE public.licencas l
+          SET "totalUsuarios" = (SELECT count(*)::int FROM public.licencas_sessoes s WHERE s."licencaId" = l.id), "atualizadoEm" = (now() AT TIME ZONE 'UTC')
+        WHERE l.id = ANY($1::text[])`,
+      [licencas],
     )
   }
 

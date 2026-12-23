@@ -16,5 +16,7 @@ export const RELOGIO = Symbol('RelogioDaLicenca')
 export const LICENCAS_DO_ERP = Symbol('LicencasDoErp')
 // Quem assina o token da licença com a chave RSA (a porta AssinadorDeToken).
 export const ASSINADOR_DE_TOKEN = Symbol('AssinadorDeToken')
+// O diário (log) das tarefas agendadas (a porta Diario de plataforma/nucleo/; SPEC-09).
+export const DIARIO = Symbol('DiarioDaLicenca')
 // O sorteio de bytes para chaves de ativação novas (a porta FonteDeBytes).
 export const FONTE_DE_BYTES = Symbol('FonteDeBytes')

@@ -1,5 +1,12 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — SPEC-09 Tarefas agendadas da licença (desligadas)
+**Módulos afetados:** licenca
+**Onde:** apps/api
+### Adicionado
+- Tarefas `licenca.limpar-sessoes` (a cada 10 minutos) e `licenca.marcar-vencidas` (01:00, São Paulo), com o mesmo efeito das do legado.
+- Variável `LICENCA_TAREFAS_ATIVAS` (padrão `false`: as agendas são removidas do pg-boss no boot).
+
 ## 2026-12-23 — SPEC-08 Rotas antigas da licença pelo `legado-erp` (desligadas)
 **Módulos afetados:** legado-erp, licenca, plataforma/seguranca
 **Onde:** apps/api

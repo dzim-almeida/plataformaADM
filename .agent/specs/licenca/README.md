@@ -27,7 +27,7 @@ Migração da licença (chave de ativação, conexão do ERP, vagas, heartbeat, 
 | SPEC-06 | [`SPEC-06-CASOS-DE-USO-ERP-LICENCA.md`](./completed/SPEC-06-CASOS-DE-USO-ERP-LICENCA.md) | Sistema novo | B | Concluída (2026-12-23) | Conectar, validar, heartbeat, desconectar e chave pública, com portas em memória |
 | SPEC-07 | [`SPEC-07-INFRA-V2-ERP-LICENCA.md`](./completed/SPEC-07-INFRA-V2-ERP-LICENCA.md) | Sistema novo | B | Concluída (2026-12-23) | SQL no `public` com a trava das vagas, assinatura RS256 (**S3**), 5 rotas `/v2/erp/*` com limite (**S6**) |
 | SPEC-08 | [`SPEC-08-LEGADO-ERP-LICENCA.md`](./completed/SPEC-08-LEGADO-ERP-LICENCA.md) | Sistema novo (`legado-erp`) | B | Concluída (2026-12-23) | Rotas antigas da licença no formato antigo, gravações verdes |
-| SPEC-09 | [`SPEC-09-TAREFAS-LICENCA.md`](./SPEC-09-TAREFAS-LICENCA.md) | Sistema novo | B | Backlog | Marcar vencidas e limpar sessões mortas no pg-boss, desligadas |
+| SPEC-09 | [`SPEC-09-TAREFAS-LICENCA.md`](./completed/SPEC-09-TAREFAS-LICENCA.md) | Sistema novo | B | Concluída (2026-12-23) | Marcar vencidas e limpar sessões mortas no pg-boss, desligadas |
 | SPEC-10 | [`SPEC-10-CHAVE-TAREFAS-LEGADO-LICENCA.md`](./SPEC-10-CHAVE-TAREFAS-LEGADO-LICENCA.md) | Legado | B | Backlog | `LICENCA_TAREFAS_NO_LEGADO` |
 | SPEC-11 | [`SPEC-11-CHAVE-FORTE-LEGADO-LICENCA.md`](./SPEC-11-CHAVE-FORTE-LEGADO-LICENCA.md) | Legado | B | Backlog | Um gerador só de chave de 128 bits nas 3 criações de licença (**S1**) |
 | SPEC-12 | [`SPEC-12-VIRADA-ERP-LICENCA.md`](./SPEC-12-VIRADA-ERP-LICENCA.md) | Infra (dono) | B | Backlog | Virada das rotas do ERP, volta e semana de observação |

@@ -12,6 +12,10 @@ describe('configuração da licença', () => {
     expect(ler()).toMatchObject({ LICENCA_ROTAS_ATIVAS: false })
     expect(ler({ LICENCA_ROTAS_ATIVAS: '', LICENCA_PRIVATE_KEY: '' })).toMatchObject({ LICENCA_ROTAS_ATIVAS: false, LICENCA_PRIVATE_KEY: undefined })
   })
+  it('as tarefas agendadas nascem desligadas; só "true" liga (SPEC-09)', () => {
+    for (const valor of [undefined, '', 'false']) expect(ler({ LICENCA_TAREFAS_ATIVAS: valor }).LICENCA_TAREFAS_ATIVAS).toBe(false)
+    expect(ler({ LICENCA_TAREFAS_ATIVAS: 'true' }).LICENCA_TAREFAS_ATIVAS).toBe(true)
+  })
   it('rotas ligadas sem a chave privada → a API não sobe', () => {
     for (const chave of [undefined, ''])
       expect(() => ler({ LICENCA_ROTAS_ATIVAS: 'true', LICENCA_PRIVATE_KEY: chave })).toThrow('LICENCA_PRIVATE_KEY é obrigatória com LICENCA_ROTAS_ATIVAS=true.')

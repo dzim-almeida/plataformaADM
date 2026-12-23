@@ -38,4 +38,12 @@ export interface LicencasDoErp {
   marcarComoVencida(licencaId: string, agora: Date): Promise<void>
   ativar(licencaId: string, agora: Date): Promise<void> // AGUARDANDO → ATIVA, com a data de ativação
   registrarAtividade(licencaId: string, marca: MarcaDeAtividade): Promise<void>
+
+  // ── Das tarefas agendadas (SPEC-09): mexem em VÁRIAS licenças de uma vez ──
+  // ATIVA e AGUARDANDO com a data vencida viram VENCIDA, com uma linha no histórico. Devolve quantas.
+  marcarVencidasAte(agora: Date): Promise<number>
+  // Apaga as sessões sem sinal de vida dentro da janela. Devolve quantas e de quais licenças (sem repetir).
+  apagarSessoesMortas(agora: Date): Promise<{ apagadas: number; licencas: string[] }>
+  // Reconta as sessões que sobraram em cada licença e grava em totalUsuarios.
+  recalcularTotalUsuarios(licencas: string[]): Promise<void>
 }
