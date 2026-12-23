@@ -25,8 +25,8 @@ import { modulosVigentes } from '../../dominio/modulos-vigentes'
 // A primeira consulta devolve quase todos os direitos. "Omit" = o mesmo formato, menos os campos citados;
 // no lugar deles vêm os dois números que formam o limite.
 type LinhaDaLicenca = Omit<DireitosDaLicenca, 'limiteDeSessoes' | 'modulos'> & { limiteUsuario: number | null; usuariosExtras: number }
-// Uma linha da consulta de módulos: "origem" diz se veio do plano ou se é um extra.
-type LinhaDeModulo = { origem: 'PLANO' | 'EXTRA'; identificador: string; ativo: boolean; venceEm: Date | null }
+// Uma linha da consulta de módulos: "origem" diz se veio do plano, se é um extra ou se é módulo-base.
+type LinhaDeModulo = { origem: 'PLANO' | 'EXTRA' | 'BASE'; identificador: string; ativo: boolean; venceEm: Date | null }
 
 // "implements" faz o TypeScript conferir que a classe tem todos os métodos da interface.
 export class LicencasSql implements LeituraDaLicenca {
@@ -67,25 +67,26 @@ export class LicencasSql implements LeituraDaLicenca {
     // Nenhuma linha = a licença não existe.
     if (!licenca) return null
 
-    // 2 e 3 não dependem uma da outra: "Promise.all" faz as duas ao mesmo tempo e espera ambas.
-    const [modulos, base] = await Promise.all([
-      // 2. Os módulos do plano e os extras, numa lista só (UNION ALL empilha os dois resultados).
-      //    Não filtramos "ativo" nem vencimento aqui: essa regra é do domínio (modulosVigentes).
-      this.banco.consultar<LinhaDeModulo>(
-        `SELECT 'PLANO' AS origem, m.identificador, m.ativo, NULL::timestamptz AS "venceEm"
-           FROM public.plano_modulos pm
-           JOIN public.modulos m ON m.id = pm."moduloId"
-          WHERE pm."planoId" = $1
-         UNION ALL
-         SELECT 'EXTRA' AS origem, m.identificador, m.ativo, (e."dataVencimento" AT TIME ZONE 'UTC') AS "venceEm"
-           FROM public.licencas_modulos_extras e
-           JOIN public.modulos m ON m.id = e."moduloId"
-          WHERE e."licencaId" = $2`,
-        [licenca.planoId, licenca.licencaId],
-      ),
-      // 3. Os módulos-base: valem para toda licença, qualquer que seja o plano.
-      this.banco.consultar<{ identificador: string }>(`SELECT identificador FROM public.modulos WHERE "incluidoPorPadrao" = true`),
-    ])
+    // 2. Os módulos do plano, os extras e os módulos-base (que valem para toda licença), numa consulta só
+    //    (UNION ALL empilha os três resultados). Uma só, e não duas ao mesmo tempo, porque os casos de uso do ERP
+    //    leem dentro de uma TRANSAÇÃO, que tem uma conexão só: o pg não aceita duas consultas juntas nela.
+    //    Não filtramos "ativo" nem vencimento aqui: essa regra é do domínio (modulosVigentes).
+    const modulos = await this.banco.consultar<LinhaDeModulo>(
+      `SELECT 'PLANO' AS origem, m.identificador, m.ativo, NULL::timestamptz AS "venceEm"
+         FROM public.plano_modulos pm
+         JOIN public.modulos m ON m.id = pm."moduloId"
+        WHERE pm."planoId" = $1
+       UNION ALL
+       SELECT 'EXTRA' AS origem, m.identificador, m.ativo, (e."dataVencimento" AT TIME ZONE 'UTC') AS "venceEm"
+         FROM public.licencas_modulos_extras e
+         JOIN public.modulos m ON m.id = e."moduloId"
+        WHERE e."licencaId" = $2
+       UNION ALL
+       SELECT 'BASE' AS origem, identificador, ativo, NULL::timestamptz AS "venceEm"
+         FROM public.modulos
+        WHERE "incluidoPorPadrao" = true`,
+      [licenca.planoId, licenca.licencaId],
+    )
 
     // Separa os dois números do limite do resto: "...fatos" fica com todos os outros campos da linha.
     const { limiteUsuario, usuariosExtras, ...fatos } = licenca
@@ -97,7 +98,7 @@ export class LicencasSql implements LeituraDaLicenca {
       // A regra do domínio decide quais módulos valem neste instante.
       modulos: modulosVigentes(
         {
-          base: base.map(m => m.identificador),
+          base: modulos.filter(m => m.origem === 'BASE').map(m => m.identificador),
           doPlano: modulos.filter(m => m.origem === 'PLANO'),
           extras: modulos.filter(m => m.origem === 'EXTRA'),
         },

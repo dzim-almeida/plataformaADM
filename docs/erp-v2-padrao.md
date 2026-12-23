@@ -1,6 +1,6 @@
 # Padrão das rotas do ERP no `/v2` (`/v2/erp/*`)
 
-Página de referência: **como toda rota do ERP no sistema novo funciona**. Vale para o backup (`/v2/erp/backups/*`) e para o fiscal (`/v2/erp/fiscal/*`), e para qualquer módulo que ganhar rota do ERP depois. É a fonte do padrão: a regra completa está em [`.agent/rules/api-contract.md`](../.agent/rules/api-contract.md); aqui está o resumo que o time do ERP precisa.
+Página de referência: **como toda rota do ERP no sistema novo funciona**. Vale para o backup (`/v2/erp/backups/*`), para o fiscal (`/v2/erp/fiscal/*`) e para a licença (conectar, validar, heartbeat), e para qualquer módulo que ganhar rota do ERP depois. É a fonte do padrão: a regra completa está em [`.agent/rules/api-contract.md`](../.agent/rules/api-contract.md); aqui está o resumo que o time do ERP precisa.
 
 > **Estado hoje:** as rotas abaixo estão **construídas e testadas, mas o ERP instalado nas lojas ainda não as chama** (o ERP segue nas rotas antigas `/erp/*`, no legado). Elas serão usadas por uma versão futura do ERP, depois da virada de cada módulo. Mapa das rotas antigas em [`erp-portas-de-entrada.md`](./erp-portas-de-entrada.md).
 
@@ -26,6 +26,8 @@ Toda rota `/v2/erp/*` confere, **nesta ordem**, e para no primeiro problema:
 3. **Guard da licença** (um só, para todas as rotas): a máquina foi revogada? (`401 LICENCA_HWID_REVOGADO`), a licença existe? (`404 LICENCA_NAO_ENCONTRADA`), está ativa e no prazo? (`403 LICENCA_<STATUS>`) e tem o módulo que a rota exige? (`403`).
 4. **Corpo** (validação do formato) → `422 ENTRADA_INVALIDA` com a lista de campos.
 5. **Caso de uso** (a regra de negócio).
+
+Exceção: conectar, validar e chave pública (§6, Licença) rodam **antes** de existir um token. Nelas não há os passos 1 e 3: só a versão, o corpo e o caso de uso, que confere a licença pela chave.
 
 Consequência prática: uma máquina revogada recebe `401` **mesmo mandando um corpo errado**.
 
@@ -81,7 +83,7 @@ Exceção: rotas que devolvem **arquivo** (XML, PDF) mandam os bytes puros, sem 
 ## 5. Checklist: "criei uma rota do ERP"
 
 - [ ] O caminho começa com `/v2/erp/` e o controller se chama `erp-<assunto>.controller.ts`.
-- [ ] A rota tem `@RotaDoErp()` (token RS256 + `X-ERP-Versao` obrigatório). O teste de conformidade (`apps/api/testes/rotas-do-erp-padrao.test.ts`) **quebra o CI** se uma rota `/v2/erp/*` não tiver o carimbo, ou se uma `@RotaDoErp()` estiver fora de `/v2/erp/`.
+- [ ] A rota tem `@RotaDoErp()` (token RS256 + `X-ERP-Versao` obrigatório). O teste de conformidade (`apps/api/testes/rotas-do-erp-padrao.test.ts`) **quebra o CI** se uma rota `/v2/erp/*` não tiver o carimbo (só três rotas da licença, listadas pelo nome no teste, usam `@RotaDoErpSemToken()`), ou se uma `@RotaDoErp()` estiver fora de `/v2/erp/`.
 - [ ] Quem é a licença vem do decorator `@LicencaDoErp()` (devolve `{ licencaId, hwid }`), nunca do corpo.
 - [ ] A licença já é conferida pelo guard global. Se a rota exige o módulo NFE, use `@ExigeModulo('NFE')`; para fugir da regra, só com `@PermiteCarencia()`, `@SemConferirSituacao(motivo)` ou `@SemVerificacaoDeLicenca(motivo)` (de `modulos/licenca`).
 - [ ] Schemas Zod de entrada e de saída; a saída não tem dado sensível (certificado, senha, token).
@@ -93,6 +95,26 @@ Exceção: rotas que devolvem **arquivo** (XML, PDF) mandam os bytes puros, sem 
 ---
 
 ## 6. As rotas que já seguem o padrão
+
+### Licença (desligada: `LICENCA_ROTAS_ATIVAS=false` responde `503 LICENCA_ROTAS_DESLIGADAS`)
+
+| Rota | Token | Sucesso | Para quê |
+|------|-------|---------|----------|
+| `POST /v2/erp/conexoes` | não | `201` | Conecta o computador e entrega o token. Corpo: `chave`, `hwid` (obrigatório) e `nomeComputador` (opcional) |
+| `POST /v2/erp/validacoes` | não | `200` | Troca o token por um novo e ativa a licença na primeira vez. Corpo: `chave` e `hwid` |
+| `POST /v2/erp/heartbeats` | sim | `200` | Sinal de vida do caixa. Sem corpo: a licença e a máquina vêm do token. Aceita licença vencida em carência |
+| `POST /v2/erp/conexoes/encerrar` | sim | `200` | Devolve a vaga. Sem corpo. Funciona mesmo com a licença recusada |
+| `GET /v2/erp/chave-publica` | não | `200` | A chave que confere o token sem internet (`chavePublicaPem`) |
+
+`conexoes` e `validacoes` aceitam 20 tentativas por minuto por IP (`429 LIMITE_EXCEDIDO`).
+
+| Código | Status | Quando |
+|--------|--------|--------|
+| `LICENCA_NAO_ENCONTRADA` | 404 | A chave (ou a licença do token) não existe |
+| `LICENCA_TRANSFERIDA` | 403 | Conectar ou validar pelo servidor antigo de uma licença que foi para outro computador |
+| `LICENCA_HWID_REVOGADO` | 401 | A mesma situação, no heartbeat |
+| `LICENCA_VENCIDA`, `LICENCA_SUSPENSA`, `LICENCA_REVOGADA`, `LICENCA_BLOQUEADA`, `LICENCA_AGUARDANDO` | 403 | A licença não pode ser usada. O validar também **recusa com erro** (na rota antiga era `valida: false`) |
+| `LIMITE_DISPOSITIVOS` | 409 | Todas as vagas estão ocupadas por computadores ativos nos últimos 10 minutos |
 
 ### Backup (`/v2/erp/backups/*`)
 

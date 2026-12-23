@@ -2,12 +2,12 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23) |
+| Status       | Concluída (2026-12-23) |
 | Lugar        | Sistema novo: `modulos/licenca/{infra,http}/`, `modulos/licenca/config.ts` e um carimbo novo em `plataforma/seguranca/` |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | SPEC-03 (guard global e carimbos da licença), SPEC-06 |
 | Bloqueia     | SPEC-08, SPEC-09, SPEC-13 |
-| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-02, D-11, D-13, D-14, D-16; F10, F12, F13; plano §6.1 (S1, S3, S6); regra `api-contract` §2 a §6; regra `backend-architecture` §3 (exemplo do controller) e §6 |
+| Referência   | [acordo](../../../docs/licenca/ACORDO.md) D-02, D-11, D-13, D-14, D-16; F10, F12, F13; plano §6.1 (S1, S3, S6); regra `api-contract` §2 a §6; regra `backend-architecture` §3 (exemplo do controller) e §6 |
 
 > **Revisão 1 (2026-12-23) — guard global da licença (SPEC-03 revisada).**
 > 1. A segurança do heartbeat e do encerrar vem do **guard global da licença**, que mora no módulo licença. A plataforma só confere
@@ -209,15 +209,15 @@ o `infra/nginx/proxy-comum.conf:5` manda o `X-Forwarded-For`).
 
 ## 9. Critérios de aceite
 
-- [ ] As 5 rotas respondem conforme §4 (teste HTTP com PostgreSQL real).
-- [ ] Token do `/v2/erp/conexoes` é aceito pelo `verificarTokenDoErp` da plataforma e por `jwt.verify` com a chave pública de teste
+- [x] As 5 rotas respondem conforme §4 (teste HTTP com PostgreSQL real).
+- [x] Token do `/v2/erp/conexoes` é aceito pelo `verificarTokenDoErp` da plataforma e por `jwt.verify` com a chave pública de teste
       (o mesmo que o legado faz).
-- [ ] Nenhum `@UseGuards` nas rotas da licença, e `plataforma/` não importa `modulos/` (`fronteiras`).
-- [ ] `rotas-do-erp-padrao.test.ts` verde, com as três exceções listadas pelo nome.
-- [ ] Corrida: 5 conectar ao mesmo tempo numa licença de 2 vagas → exatamente 2 sessões.
-- [ ] Boot falha sem `LICENCA_PRIVATE_KEY` com rotas ligadas, e com chaves que não formam par.
-- [ ] `openapi:conferir` "em dia"; `fronteiras` sem violação; `typecheck` ok.
-- [ ] Nenhuma chave (de ativação ou RSA) aparece no log das rotas (teste lê o log de teste).
+- [x] Nenhum `@UseGuards` nas rotas da licença, e `plataforma/` não importa `modulos/` (`fronteiras`).
+- [x] `rotas-do-erp-padrao.test.ts` verde, com as três exceções listadas pelo nome.
+- [x] Corrida: 5 conectar ao mesmo tempo numa licença de 2 vagas → exatamente 2 sessões.
+- [x] Boot falha sem `LICENCA_PRIVATE_KEY` com rotas ligadas, e com chaves que não formam par.
+- [x] `openapi:conferir` "em dia"; `fronteiras` sem violação; `typecheck` ok.
+- [x] Nenhuma chave (de ativação ou RSA) aparece no log das rotas (teste lê o log de teste).
 
 ## 10. Casos de teste
 
@@ -251,3 +251,21 @@ o `infra/nginx/proxy-comum.conf:5` manda o `X-Forwarded-For`).
 22. Encerrar com licença `REVOGADA`, e com máquina revogada → `200`, e a sessão some (D8). Sem token → `401`.
 23. Conectar sem token não consulta o cache do guard: licença reativada agora mesmo conecta na hora.
 24. Heartbeat com os fatos ainda no cache e a máquina revogada agora mesmo no banco → `401 LICENCA_HWID_REVOGADO`, nunca `LICENCA_TRANSFERIDA` (P-11).
+
+## 11. Notas de revisão (2026-12-23)
+
+1. **Módulo Nest separado:** as rotas ficaram em `licenca-do-erp.module.ts` (`LicencaDoErpModule`), e não no `licenca.module.ts`. O fiscal e
+   o backup importam o segundo só para ler a licença; juntos, a emissão de nota passaria a depender das variáveis e da chave novas.
+2. **Rotas desligadas** respondem `503` por um interceptor na classe do controller (`http/rotas-ligadas.interceptor.ts`): depois dos guards e
+   antes do corpo. Desligadas, a chave privada nem é lida; o par só é conferido no boot com as rotas ligadas.
+3. **Ordem das travas:** renovar e encerrar a sessão também trancam a linha da licença antes. No legado cada comando é solto; aqui tudo está
+   numa transação, e o heartbeat (sessão → licença) cruzaria com o conectar (licença → sessão) em *deadlock*. O teste 3c falha sem isso.
+4. **`marcarComoVencida(id, agora)`** confere a data de novo no `UPDATE`, e `ativar` só age em `AGUARDANDO` ou `VENCIDA`: um pagamento ou uma
+   suspensão que entra no meio da chamada não é atropelado.
+5. **`obterDireitos` (SPEC-01)** passou a ler os módulos numa consulta só. Duas ao mesmo tempo na conexão da transação são recusadas a
+   partir do `pg` 9 (hoje dão aviso).
+6. **`detalhes` é `null`** em todos os erros destas rotas, menos no `422` (regra `api-contract` §5): o controller tira o `motivo` e o `limite`
+   que os casos de uso põem ali para a tradução das rotas antigas.
+7. `SESSAO_INEXISTENTE` não acontece no `/v2` (só no heartbeat sem token). O texto de `LICENCA_PRIVATE_KEY` vazia conta como ausente.
+8. **Proposta para o time (regra não alterada):** o exemplo da `backend-architecture` §3 cita `@LimiteDeTentativas`, que não existe; o padrão
+   em uso é o `@Throttle`.

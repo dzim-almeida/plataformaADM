@@ -28,9 +28,9 @@
 | 11 | `POST /v2/erp/backups/envios` e `/restauracoes` | Status diferente de `ATIVA`, ou vencida | 403 `BACKUP_PLANO_INATIVO`, "Licença <status> — backup em nuvem indisponível." | 403 `LICENCA_<STATUS>` ou `LICENCA_VENCIDA`, mensagem única da licença | **Código** e mensagem | Decidido (P-09); aguarda o ERP. **Implementado na SPEC-03 (2026-12-23)** |
 | 12 | `GET /v2/erp/backups/status` | Status diferente de `ATIVA`, ou vencida | **200** com `planoPermiteBackup: false`, `motivoBloqueio` e `codigoBloqueio` | Igual: 200 com o motivo | Nada | Decidido (P-09): sem mudança. **Implementado na SPEC-03 (2026-12-23)** |
 | 13 | `POST /v2/erp/backups/envios/{uploadId}/confirmar` | Licença recusada depois de o arquivo já ter subido | Confirma normalmente (a licença não é conferida) | Igual: confirma | Nada | Decidido (P-09): sem mudança. **Implementado na SPEC-03 (2026-12-23)** |
-| 14 | `POST /v2/erp/heartbeats` (rota nova) | `ATIVA` com a data vencida e sem carência | Rota antiga: 201 `{ ok: true }` até a rotina da madrugada marcar `VENCIDA` | 403 `LICENCA_VENCIDA` | Só para quem passar a usar o `/v2`: o caixa para no vencimento, e não na madrugada seguinte | Consequência da D5; avisar o ERP |
-| 15 | `POST /v2/erp/heartbeats` (rota nova) | Máquina revogada | Rota antiga: 401 `LICENCA_HWID_REVOGADO` com token; 400 `LICENCA_TRANSFERIDA` sem token | Sempre 401 `LICENCA_HWID_REVOGADO` | Só para quem bate heartbeat sem token hoje: o código e o status mudam ao passar para o `/v2` | Decidido (P-11); avisar o ERP |
-| 16 | `POST /v2/erp/conexoes/encerrar` (rota nova) | Licença não existe | Rota antiga: 201 `{ msg: 'OK' }` | 404 `LICENCA_NAO_ENCONTRADA`. Com licença recusada: 200 (D8) | Só para quem passar a usar o `/v2` | Avisar o ERP |
+| 14 | `POST /v2/erp/heartbeats` (rota nova) | `ATIVA` com a data vencida e sem carência | Rota antiga: 201 `{ ok: true }` até a rotina da madrugada marcar `VENCIDA` | 403 `LICENCA_VENCIDA` | Só para quem passar a usar o `/v2`: o caixa para no vencimento, e não na madrugada seguinte | Consequência da D5; avisar o ERP. **Implementado na SPEC-07 (2026-12-23), com as rotas desligadas** |
+| 15 | `POST /v2/erp/heartbeats` (rota nova) | Máquina revogada | Rota antiga: 401 `LICENCA_HWID_REVOGADO` com token; 400 `LICENCA_TRANSFERIDA` sem token | Sempre 401 `LICENCA_HWID_REVOGADO` | Só para quem bate heartbeat sem token hoje: o código e o status mudam ao passar para o `/v2` | Decidido (P-11); avisar o ERP. **Implementado na SPEC-07 (2026-12-23), com as rotas desligadas** |
+| 16 | `POST /v2/erp/conexoes/encerrar` (rota nova) | Licença não existe | Rota antiga: 201 `{ msg: 'OK' }` | 404 `LICENCA_NAO_ENCONTRADA`. Com licença recusada: 200 (D8) | Só para quem passar a usar o `/v2` | Avisar o ERP. **Implementado na SPEC-07 (2026-12-23), com as rotas desligadas** |
 | 17 | `POST /v2/erp/fiscal/nfe*` | Loja **sem ficha fiscal** que também manda um corpo inválido | 409 `EMPRESA_FISCAL_NAO_CONFIGURADA` (a ficha vinha antes do corpo) | 422 `ENTRADA_INVALIDA`; com o corpo certo, o mesmo 409 | Só a ordem dos dois erros | Decidido (P-15). **Implementado na SPEC-03 (2026-12-23)** |
 | 18 | `POST /v2/erp/backups/envios` e `/restauracoes` | Licença recusada que também tem outro problema (corpo inválido, trial, não é o servidor) | O erro do outro problema podia vir primeiro | `LICENCA_<STATUS>`, `LICENCA_VENCIDA` ou `LICENCA_NAO_ENCONTRADA` vem sempre primeiro | Só a ordem | Consequência do guard global (item 11). **Implementado na SPEC-03 (2026-12-23)** |
 
@@ -61,6 +61,7 @@
 
 | Data | O que foi decidido |
 |------|--------------------|
+| 2026-12-23 | SPEC-07 implementada: itens 14 a 16 valem no código do `/v2`, com as rotas desligadas (`LICENCA_ROTAS_ATIVAS=false`). |
 | 2026-12-23 | SPEC-03 implementada: itens 1 a 8 e 10 a 13 valem no código do `/v2`. Itens 17 e 18 novos (ordem dos erros; P-15). |
 | 2026-12-23 | P-10, P-11 e P-12 respondidas: itens 9 e 15 fechados e textos únicos aprovados. |
 | 2026-12-23 | P-07, P-08, P-09 e P-13 respondidas: itens 8, 9, 11, 12 e 13 fechados. |

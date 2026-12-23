@@ -37,7 +37,7 @@ export function conferirRotasNoBoot(app: INestApplication) {
 
   if (semCarimbo.length > 0)
     throw new Error(
-      'Rotas sem segurança declarada (use @RotaDoAdmin, @RotaDoErp, @RotaDoErpLegada ou @RotaPublica):\n- ' +
+      'Rotas sem segurança declarada (use @RotaDoAdmin, @RotaDoErp, @RotaDoErpSemToken, @RotaDoErpLegada ou @RotaPublica):\n- ' +
         semCarimbo.join('\n- '),
     )
 }

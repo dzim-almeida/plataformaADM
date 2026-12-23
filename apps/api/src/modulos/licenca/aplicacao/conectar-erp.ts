@@ -63,7 +63,7 @@ export class ConectarErp {
     const agora = this.relogio.agora() // uma hora só para a chamada inteira
     const decisao = decidirConexao({ direitos: licenca, hwidRevogado }, agora)
     if (decisao.tipo === 'RECUSA') {
-      if (decisao.marcarComoVencida) await this.licencas.marcarComoVencida(licencaId)
+      if (decisao.marcarComoVencida) await this.licencas.marcarComoVencida(licencaId, agora)
       return recusaDeAcesso(decisao.motivo)
     }
 

@@ -43,6 +43,131 @@
         ]
       }
     },
+    "/v2/erp/conexoes": {
+      "post": {
+        "operationId": "ErpLicencaController_conectar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeConexaoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conexao"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "licença (ERP)"
+        ]
+      }
+    },
+    "/v2/erp/validacoes": {
+      "post": {
+        "operationId": "ErpLicencaController_validar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeValidacaoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Validacao"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "licença (ERP)"
+        ]
+      }
+    },
+    "/v2/erp/heartbeats": {
+      "post": {
+        "operationId": "ErpLicencaController_heartbeat",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Heartbeat"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "licença (ERP)"
+        ]
+      }
+    },
+    "/v2/erp/conexoes/encerrar": {
+      "post": {
+        "operationId": "ErpLicencaController_encerrar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Encerramento"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "licença (ERP)"
+        ]
+      }
+    },
+    "/v2/erp/chave-publica": {
+      "get": {
+        "operationId": "ErpLicencaController_chavePublica",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChavePublica"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "licença (ERP)"
+        ]
+      }
+    },
     "/v2/erp/backups/status": {
       "get": {
         "operationId": "ErpBackupsController_status",
@@ -1871,6 +1996,281 @@
             "required": [
               "versao",
               "servidor"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PedidoDeConexaoDto": {
+        "type": "object",
+        "properties": {
+          "chave": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "hwid": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "nomeComputador": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "chave",
+          "hwid"
+        ]
+      },
+      "Conexao": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "licencaId": {
+                "type": "string"
+              },
+              "limite": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Quantos computadores podem ficar conectados ao mesmo tempo"
+              },
+              "venceEm": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "nullable": true
+              },
+              "token": {
+                "type": "string",
+                "description": "Token RS256 da licença: vai no cabeçalho Authorization das outras rotas"
+              },
+              "proximaValidacaoEm": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "gracePeriodDias": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "emCarencia": {
+                "type": "boolean"
+              },
+              "dataLimiteCarencia": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "nullable": true
+              },
+              "diasRestantes": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              },
+              "diasRestantesCarencia": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              },
+              "reconexao": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "licencaId",
+              "limite",
+              "venceEm",
+              "token",
+              "proximaValidacaoEm",
+              "gracePeriodDias",
+              "emCarencia",
+              "dataLimiteCarencia",
+              "diasRestantes",
+              "diasRestantesCarencia",
+              "reconexao"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PedidoDeValidacaoDto": {
+        "type": "object",
+        "properties": {
+          "chave": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "hwid": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "chave",
+          "hwid"
+        ]
+      },
+      "Validacao": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "licencaId": {
+                "type": "string"
+              },
+              "limite": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Quantos computadores podem ficar conectados ao mesmo tempo"
+              },
+              "venceEm": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "nullable": true
+              },
+              "token": {
+                "type": "string",
+                "description": "Token RS256 da licença: vai no cabeçalho Authorization das outras rotas"
+              },
+              "proximaValidacaoEm": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "gracePeriodDias": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "emCarencia": {
+                "type": "boolean"
+              },
+              "dataLimiteCarencia": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "nullable": true
+              },
+              "diasRestantes": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              },
+              "diasRestantesCarencia": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ATIVA",
+                  "SUSPENSA",
+                  "REVOGADA",
+                  "VENCIDA",
+                  "BLOQUEADA",
+                  "AGUARDANDO"
+                ]
+              },
+              "isTrial": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "licencaId",
+              "limite",
+              "venceEm",
+              "token",
+              "proximaValidacaoEm",
+              "gracePeriodDias",
+              "emCarencia",
+              "dataLimiteCarencia",
+              "diasRestantes",
+              "diasRestantesCarencia",
+              "status",
+              "isTrial"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "Heartbeat": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "Encerramento": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "encerrada": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              }
+            },
+            "required": [
+              "encerrada"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ChavePublica": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "chavePublicaPem": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "chavePublicaPem"
             ]
           }
         },

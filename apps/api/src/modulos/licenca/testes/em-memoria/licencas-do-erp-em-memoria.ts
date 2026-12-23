@@ -65,7 +65,10 @@ export class LicencasDoErpEmMemoria implements LicencasDoErp, UnidadeDeTrabalho 
   }
   async renovarSessao(licencaId: string, hwid: string, agora: Date) { this.sessao(licencaId, hwid)!.ultimoHeartbeat = agora }
   async encerrarSessao(licencaId: string, hwid: string) { this.sessoes = this.sessoes.filter(s => !(s.licencaId === licencaId && s.hwid === hwid)) }
-  async marcarComoVencida(licencaId: string) { this.licenca(licencaId).status = 'VENCIDA' }
+  async marcarComoVencida(licencaId: string, agora: Date) {
+    const { venceEm } = this.licenca(licencaId)
+    if (venceEm !== null && venceEm < agora) this.licenca(licencaId).status = 'VENCIDA'
+  }
   async ativar(licencaId: string, agora: Date) { Object.assign(this.licenca(licencaId), { status: 'ATIVA', dataAtivacao: agora }) }
   async registrarAtividade(licencaId: string, marca: MarcaDeAtividade) { Object.assign(this.licenca(licencaId), marca) }
 

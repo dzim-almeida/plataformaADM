@@ -6,6 +6,9 @@
 
 // O módulo Nest (para o app.module.ts e para quem precisar da leitura) e o token da porta de leitura.
 export { LicencaModule, LEITURA_DA_LICENCA, SERVIDOR_DA_LICENCA } from './licenca.module'
+// As rotas do ERP (conectar, validar, heartbeat e encerrar) e as variáveis de ambiente delas, para o app.module.ts (SPEC-07).
+export { LicencaDoErpModule } from './licenca-do-erp.module'
+export { configuracaoDaLicenca } from './config'
 // O formato da leitura: o que outro módulo pode perguntar à licença (só o tipo, sem código).
 export type { LeituraDaLicenca } from './aplicacao/portas/leitura-da-licenca'
 // Os tipos das respostas da leitura: quem importa a licença usa só estes nomes.

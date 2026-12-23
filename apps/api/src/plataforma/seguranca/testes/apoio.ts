@@ -9,7 +9,7 @@ import { CONFIGURACAO } from '../../config/configuracao'
 import { HttpModule } from '../../http/http.module'
 import { FormatoLegado } from '../../http/formato-legado.decorator'
 import { LOGGER, criarLogger } from '../../logs/logger'
-import { RotaDoAdmin, RotaDoErp, RotaDoErpLegada, RotaPublica } from '../decorators'
+import { RotaDoAdmin, RotaDoErp, RotaDoErpLegada, RotaDoErpSemToken, RotaPublica } from '../decorators'
 import { SegurancaModule } from '../seguranca.module'
 
 // Par de chaves RSA e segredo HS256 gerados na hora, só para os testes.
@@ -44,6 +44,7 @@ export class RotasDeTeste {
   @Get('v2/publica') @RotaPublica() publica() { return { ok: true } }
   @Get('v2/admin') @RotaDoAdmin() admin(@Req() req: Request) { return req.admin }
   @Get('v2/erp/teste') @RotaDoErp() erp(@Req() req: Request) { return req.erp }
+  @Get('v2/erp/sem-token') @RotaDoErpSemToken() erpSemToken(@Req() req: Request) { return { erp: req.erp ?? null } }
 }
 
 // Rotas antigas: formato legado e sem exigir a versão do ERP.

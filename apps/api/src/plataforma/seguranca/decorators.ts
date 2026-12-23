@@ -14,7 +14,7 @@ import type { Request } from 'express'
 // Parte 1. Carimbos de quem pode chamar cada rota.
 // ----------------------------------------------------------------------------
 export const QUEM_PODE_CHAMAR = 'quemPodeChamar'
-export type QuemPodeChamar = 'admin' | 'erp' | 'erp-legado' | 'publico'
+export type QuemPodeChamar = 'admin' | 'erp' | 'erp-sem-token' | 'erp-legado' | 'publico'
 
 // Painel: token HS256 do admin (o mesmo do cookie do painel) COM o papel ADMIN (DV-35).
 // "applyDecorators" junta dois decorators num só: o carimbo que o guard lê e a documentação
@@ -26,6 +26,10 @@ export const RotaDoAdmin = () => applyDecorators(
 
 // ERP no /v2: token RS256 da licença + cabeçalho X-ERP-Versao obrigatório.
 export const RotaDoErp = () => SetMetadata(QUEM_PODE_CHAMAR, 'erp' satisfies QuemPodeChamar)
+
+// ERP no /v2 ANTES de ter um token (conectar, validar e chave pública): só o cabeçalho X-ERP-Versao é obrigatório.
+// Quem confere a chave de ativação é o caso de uso da rota. Usar só nas rotas que CRIAM o token.
+export const RotaDoErpSemToken = () => SetMetadata(QUEM_PODE_CHAMAR, 'erp-sem-token' satisfies QuemPodeChamar)
 
 // ERP nas rotas antigas (legado-erp): token RS256; X-ERP-Versao opcional (o ERP antigo não manda).
 export const RotaDoErpLegada = () => SetMetadata(QUEM_PODE_CHAMAR, 'erp-legado' satisfies QuemPodeChamar)

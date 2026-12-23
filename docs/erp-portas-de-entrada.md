@@ -135,6 +135,7 @@ As rotas antigas do fiscal (NF-e, configuração, certificado, ativação) já t
 O sistema novo tem rotas `/v2/erp/*` com um padrão único (token da licença, `X-ERP-Versao` obrigatório, sucesso em `{ data }`, erro em `{ erro }`). **O ERP instalado nas lojas ainda não as chama**: continue nas rotas acima. Elas serão usadas por uma versão futura do ERP, depois da virada de cada módulo.
 
 - **Padrão e lista completa das rotas:** [`erp-v2-padrao.md`](./erp-v2-padrao.md).
+- **Licença:** `/v2/erp/conexoes`, `/v2/erp/validacoes`, `/v2/erp/heartbeats`, `/v2/erp/conexoes/encerrar` e `/v2/erp/chave-publica`. Desligadas (respondem `503`).
 - **Backup:** `/v2/erp/backups/*` (4 rotas).
 - **Fiscal (NF-e, homologação):** `/v2/erp/fiscal/*` (12 rotas: `config`, conferir, emitir, consultar, cancelar, carta de correção, inutilizar, XML e DANFE). O CNPJ vem da licença, nunca da URL. Hoje o ERP continua emitindo pela Focus em `/erp/fiscal/*`.
 

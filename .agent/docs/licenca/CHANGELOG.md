@@ -1,5 +1,16 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — SPEC-07 Rotas `/v2/erp` da licença (desligadas)
+**Módulos afetados:** licenca, plataforma/seguranca
+**Onde:** apps/api
+### Adicionado
+- `POST /v2/erp/conexoes`, `/validacoes`, `/heartbeats`, `/conexoes/encerrar` e `GET /v2/erp/chave-publica`, com 20 tentativas por minuto nas duas primeiras.
+- SQL nas tabelas do legado (`licencas-do-erp-sql.ts`), com a mesma trava de vagas, e assinatura RS256 com a chave do legado.
+- Variáveis `LICENCA_ROTAS_ATIVAS` (padrão `false`: `503 LICENCA_ROTAS_DESLIGADAS`) e `LICENCA_PRIVATE_KEY` (obrigatória só com as rotas ligadas).
+- Carimbo `@RotaDoErpSemToken()`, aceito só nas três rotas listadas em `rotas-do-erp-padrao.test.ts`.
+### Alterado
+- A leitura dos módulos da licença virou uma consulta só. Nenhuma resposta mudou.
+
 ## 2026-12-23 — SPEC-06 Casos de uso do ERP na licença
 **Módulos afetados:** licenca
 **Onde:** apps/api

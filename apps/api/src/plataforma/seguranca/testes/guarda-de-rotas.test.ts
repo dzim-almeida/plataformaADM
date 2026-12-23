@@ -68,6 +68,15 @@ describe('GuardaDeRotas', () => {
     expect(velha).toEqual({ status: 426, corpo: { erro: { codigo: 'ERP_DESATUALIZADO', mensagem: 'Atualize o StartBIG para continuar.', detalhes: null } } })
   })
 
+  it('3b. rota do ERP sem token: passa só com a versão; sem versão 400; abaixo da mínima 426 (licença SPEC-07)', async () => {
+    // Um token ruim no cabeçalho é ignorado: a rota não olha para ele, nem preenche o req.erp.
+    const comVersao = await chamar('/v2/erp/sem-token', { 'X-ERP-Versao': '2.14.0', Authorization: 'Bearer lixo' })
+    expect(comVersao).toEqual({ status: 200, corpo: { data: { erp: null } } })
+    expect(await chamar('/v2/erp/sem-token')).toMatchObject({ status: 400, corpo: { erro: { codigo: 'ERP_VERSAO_AUSENTE' } } })
+    configuracaoDeTeste.ERP_VERSAO_MINIMA = '3.0.0'
+    expect(await chamar('/v2/erp/sem-token', { 'X-ERP-Versao': '2.14.0' })).toMatchObject({ status: 426, corpo: { erro: { codigo: 'ERP_DESATUALIZADO' } } })
+  })
+
   it('4. rota antiga do ERP: sem versão passa; token inválido sai no formato do legado', async () => {
     const semVersao = await chamar('/erp/teste', { Authorization: `Bearer ${tokenDoErp()}` }, 'POST')
     expect(semVersao).toEqual({ status: 201, corpo: { licencaId: 'lic-1', hwid: 'HWID-1' } })

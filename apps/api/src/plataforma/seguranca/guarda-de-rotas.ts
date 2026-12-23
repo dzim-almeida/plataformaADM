@@ -45,6 +45,10 @@ export class GuardaDeRotas implements CanActivate {
         // É a mesma regra do RolesGuard do legado, que exige ADMIN quando a rota não pede outro papel.
         if (req.admin.role !== PAPEL_DO_ADMIN) throw semPermissao()
         return true
+      case 'erp-sem-token':
+        // Ainda não há token para conferir: só a versão do ERP, que é obrigatória como em todo o /v2.
+        conferirVersaoDoErp(req, this.config.ERP_VERSAO_MINIMA, { obrigatoria: true })
+        return true
       case 'erp':
       case 'erp-legado':
         req.erp = verificarTokenDoErp(req, this.config.licencaChavePublicaPem) // { licencaId, hwid }

@@ -58,7 +58,7 @@ export class ValidarLicenca {
     const decisao = decidirValidacao({ direitos: licenca, hwidRevogado }, agora)
 
     // A marca VENCIDA vale tanto na recusa quanto na carência (o legado grava nos dois casos).
-    if (decisao.marcarComoVencida) await this.licencas.marcarComoVencida(licencaId)
+    if (decisao.marcarComoVencida) await this.licencas.marcarComoVencida(licencaId, agora)
     if (decisao.tipo === 'RECUSA') return invalida(decisao.motivo, licenca)
     if (decisao.ativarAgora) await this.licencas.ativar(licencaId, agora) // primeira ativação
 

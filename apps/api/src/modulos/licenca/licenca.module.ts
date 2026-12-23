@@ -4,7 +4,8 @@
 // Oferece a LEITURA das tabelas do legado (LeituraDaLicenca) e uma única escrita
 // (ServidorDaLicenca), para que o backup e o fiscal não tenham SQL da licença.
 // Também registra o guard GLOBAL que autoriza as rotas do ERP no /v2 (SPEC-03).
-// Não tem rotas, nem schema próprio ainda (os dados continuam no "public": acordo D-02).
+// Não tem rotas (as do ERP ficam no licenca-do-erp.module.ts), nem schema próprio ainda (os dados continuam no
+// "public": acordo D-02).
 // ============================================================================
 // "Module" é o decorator que transforma a classe num módulo do Nest.
 import { Module } from '@nestjs/common'
@@ -49,7 +50,8 @@ export const SERVIDOR_DA_LICENCA = Symbol('ServidorDaLicenca')
     { provide: APP_GUARD, useClass: AutorizacaoDoErpGuard },
   ],
   // "exports" deixa os módulos que importarem o LicencaModule pedirem estes tokens.
-  exports: [LEITURA_DA_LICENCA, SERVIDOR_DA_LICENCA],
+  // O RELOGIO é só para o licenca-do-erp.module.ts, aqui do lado: o index.ts não o entrega a ninguém de fora.
+  exports: [LEITURA_DA_LICENCA, SERVIDOR_DA_LICENCA, RELOGIO],
 })
 // A classe fica vazia: quem trabalha é o decorator @Module acima.
 export class LicencaModule {}

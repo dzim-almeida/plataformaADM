@@ -34,7 +34,8 @@ export interface LicencasDoErp {
   encerrarSessao(licencaId: string, hwid: string): Promise<void>
   contarSessoesVivas(licencaId: string, agora: Date): Promise<number>
   // Marcas no registro da licença (as mesmas colunas que o legado atualiza).
-  marcarComoVencida(licencaId: string): Promise<void>
+  // Só marca se a data gravada AINDA está vencida: uma renovação que entrou agora mesmo não pode ser atropelada.
+  marcarComoVencida(licencaId: string, agora: Date): Promise<void>
   ativar(licencaId: string, agora: Date): Promise<void> // AGUARDANDO → ATIVA, com a data de ativação
   registrarAtividade(licencaId: string, marca: MarcaDeAtividade): Promise<void>
 }
