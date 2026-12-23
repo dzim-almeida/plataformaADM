@@ -1,0 +1,24 @@
+# Licença — Histórico de alterações
+
+## 2026-12-23 — Plano da fase 5 em specs (só documentação)
+
+**Módulos afetados:** licenca (plano); cita fiscal, backup, `legado-erp` e plataforma, sem mudar código deles
+**Onde:** `.agent/specs/licenca/`, `.agent/docs/licenca/`
+
+### Adicionado
+- `specs/licenca/README.md` e `ROTEIRO-IMPLEMENTACAO.md`: mapa, dependências, pré-requisitos de outros módulos, ordem e virada.
+- 16 specs (`SPEC-01` a `SPEC-16`), todas em Backlog. Onde cada achado é resolvido:
+  - **S1** (chave fraca e conectar sem HWID): SPEC-05 §6.4 e SPEC-07 (sistema novo); SPEC-11 (legado, espera a P-01); SPEC-08 (log `semHwid` na rota antiga).
+  - **S2** (token aceito depois de licença bloqueada ou revogada): SPEC-03 (guard do `/v2`, cache de 30 s).
+  - **S3** (chave privada no log e opcional): SPEC-07 §6.2 (no sistema novo, obrigatória com as rotas ligadas e nunca escrita no log).
+  - **S6** (sem limite de tentativas no conectar e no validar): SPEC-07 §6.4 (20 por minuto por IP no `/v2`).
+  - **Vagas** (corrida e sessões mortas): já corrigido no legado pela LIC-09 do legado; copiado na SPEC-05 §6.3 e na SPEC-07 §6.1 (`FOR UPDATE`).
+- `docs/licenca/ACORDO.md` (fatos F1–F22, decisões D-01–D-23, perguntas P-01–P-03) e `docs/licenca/adr/ADR-001-CONSTRUIR-ANTES-DA-FASE-4.md` (Proposta).
+
+### Alterado
+- `SUMMARY.md`: o fiscal já usa o `hwidRevogado` do embrião (commit `e1cfd36`); aponta para o plano.
+- `specs/README.md`: linha do módulo `licenca`.
+
+### Verificação
+- Só documentação: nenhum arquivo em `apps/`, `infra/`, `.github/` ou `prisma/` mudou. Links e caminhos citados conferidos
+  com `ls` e `grep` no dia.

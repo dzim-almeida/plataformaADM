@@ -1,6 +1,9 @@
 # Licença — Resumo da implementação
 
-_Última atualização: 2026-12-18 (fase 2 do plano de refatoração da `/v2`: embrião do módulo)_
+_Última atualização: 2026-12-23 (plano da fase 5 escrito em specs; código igual ao de 2026-12-18 + o fiscal usando o embrião)_
+
+> **Plano da fase 5:** [`specs/licenca/`](../../specs/licenca/README.md) (16 specs, Backlog), com o [acordo](./ACORDO.md) e a
+> [ADR-001](./adr/ADR-001-CONSTRUIR-ANTES-DA-FASE-4.md) da licença. Nada disso está implementado ainda.
 
 ## Onde o módulo está
 
@@ -24,8 +27,9 @@ quando o módulo migra de verdade. Até lá, a visão do assunto continua em [RE
 - **backup:** `infra/legado/licencas-do-backup-sql.ts` repassa `hwidRevogado` ao módulo, só pelo `index.ts`.
   A porta `LicencasDoBackup` e os casos de uso não mudaram. O resto do SQL (a `SituacaoDaLicenca`, o painel)
   e a escrita `assumirServidorSeVazio` (ADR-002 do backup; pergunta E-3 aberta) continuam no backup.
-- **fiscal:** ainda **não** usa. `fiscal/infra/legado/licencas-do-fiscal-sql.ts` tem o mesmo `hwidRevogado`
-  duplicado; passa para o módulo na fase 5.
+- **fiscal:** `fiscal/infra/legado/licencas-do-fiscal-sql.ts` repassa `hwidRevogado` ao módulo pelo `index.ts`
+  (commit `e1cfd36`). O resto do SQL do fiscal sobre a licença (`porId`, `ficha-fiscal-sql.ts`) continua no fiscal até a
+  SPEC-02 da licença.
 
 ## Regras
 
