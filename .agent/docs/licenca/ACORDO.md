@@ -120,7 +120,16 @@ Registradas a partir das respostas do dono. Quando uma decisão aqui contraria u
 - A ADR-003 do backup e o `_arquitetura/SUMMARY.md` precisam ser revisados por causa do D-22.
 - A SPEC-12 continua exigindo que as correções LIC-05, LIC-06 e LIC-09 do legado estejam em produção, e agora isso é verificado no projeto `aalan-big`, e não na `develop` deste fork.
 
-**Ainda abertos:** D-02, D-03, D-06, D-09, D-10, D-11, D-13, D-14, D-16 a D-21 (ver os itens acima), P-01, P-02 e P-03.
+| D-02 | Dados continuam no `public` até as fases 4 e 6 | Confirmação do dono (2026-12-23): recomendação aceita |
+| D-03 | Licença lê identidade e catálogo por `infra/legado` até a fase 4 | Idem |
+| D-06 | Nenhum evento nesta série | Idem |
+| D-09 | Domínio copia as regras do legado, com LIC-05, LIC-06 e LIC-09 | Idem |
+| D-16 | Nomes das rotas `/v2` | Idem |
+| D-17 | Nomes das specs `SPEC-NN` | Idem |
+| D-20 | Tarefas da licença desligadas por padrão | Idem |
+| D-21 | Virada da licença nunca na mesma janela do fiscal ou da cobrança | Idem |
+
+**Ainda abertos:** D-10, D-11, D-13, D-14 (Bloco B: dependem da P-01 e de decisões de segurança), D-15 (vale, com a exceção D4 da SPEC-03), D-18 e D-19 (Blocos C e D), P-01, P-02 e P-03.
 
 ## 3. Consequências
 
