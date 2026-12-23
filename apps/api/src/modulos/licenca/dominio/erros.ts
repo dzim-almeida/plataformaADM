@@ -4,9 +4,10 @@
 // Uma mensagem só por código, escrita num lugar só: o ERP nunca vê dois textos para o mesmo
 // problema, seja a rota do fiscal ou do backup. O "codigo" é o que o ERP usa para decidir; a
 // mensagem é para a pessoa; o "tipo" a plataforma traduz em status HTTP (401, 403, 404).
-// As rotas ANTIGAS não usam este arquivo: elas mantêm os textos delas até a SPEC-15.
+// As rotas ANTIGAS não mostram estes textos: o legado-erp traduz o código para o formato delas (SPEC-08).
 // ============================================================================
 import { ErroDeNegocio } from '../../../plataforma/erros/erro-de-negocio'
+import type { Motivo } from './acesso'
 import type { MotivoDeRecusa } from './autorizacao-do-erp'
 
 // 404: o token trouxe uma licença que não existe na base. (Função própria porque o fiscal também a usa.)
@@ -30,3 +31,29 @@ export function recusaDoErp(motivo: MotivoDeRecusa): ErroDeNegocio {
     }
   }
 }
+
+// ── Erros dos casos de uso do ERP (conectar, validar, heartbeat; SPEC-05 §6.6) ───────────────
+
+// O código do /v2 de cada motivo que o domínio devolve (acesso.ts).
+// "STATUS_SUSPENSA" vira "LICENCA_SUSPENSA": o mesmo código, e portanto o mesmo texto, do guard global.
+const codigoDoMotivo = (motivo: Exclude<Motivo, 'TRANSFERIDA'>) =>
+  (motivo === 'VENCIDA' ? 'LICENCA_VENCIDA' : motivo.replace('STATUS_', 'LICENCA_')) as MotivoDeRecusa
+
+// 403: a máquina não pode conectar, validar ou bater heartbeat. O motivo vai em "detalhes" (SPEC-06 §4).
+export function recusaDeAcesso(motivo: Motivo): ErroDeNegocio {
+  // "Transferida" é só destes casos de uso: o guard global chama a mesma situação de LICENCA_HWID_REVOGADO.
+  if (motivo === 'TRANSFERIDA')
+    return new ErroDeNegocio('LICENCA_TRANSFERIDA', 'Licença transferida para outro computador.', 'PROIBIDO', { motivo })
+  const { codigo, mensagem, tipo } = recusaDoErp(codigoDoMotivo(motivo)) // reaproveita o texto único do código
+  return new ErroDeNegocio(codigo, mensagem, tipo, { motivo })
+}
+
+// 409: todas as vagas estão ocupadas por máquinas vivas. O limite vai em "detalhes" para quem traduz o texto.
+export const limiteDeDispositivos = (limite: number) =>
+  new ErroDeNegocio('LIMITE_DISPOSITIVOS', `Limite de ${limite} dispositivo(s) simultâneo(s) atingido. Encerre outra sessão e tente novamente.`, 'CONFLITO', { limite })
+
+// 404: heartbeat SEM token (versões antigas do app) de uma máquina que não está conectada. Só a rota antiga chega aqui.
+export const sessaoInexistente = () => new ErroDeNegocio('SESSAO_INEXISTENTE', 'Sessão não encontrada. Conecte o caixa de novo.', 'NAO_ENCONTRADO')
+
+// 403: o corpo diz uma licença e o token é de outra. Também só na rota antiga (no /v2 tudo vem do token).
+export const licencaDoTokenDivergente = () => new ErroDeNegocio('HEARTBEAT_LICENCA_DIVERGENTE', 'O token não é desta licença.', 'PROIBIDO')

@@ -17,6 +17,8 @@ import type { BancoDeDados } from '../../../../plataforma/banco/banco-de-dados'
 import type { Relogio } from '../../../../plataforma/nucleo/relogio'
 // A interface que esta classe promete cumprir e os formatos das respostas.
 import type { DireitosDaLicenca, LeituraDaLicenca, ResumoDaLicenca, StatusDaLicenca } from '../../aplicacao/portas/leitura-da-licenca'
+// O número de computadores quando o plano não diz.
+import { LIMITE_PADRAO } from '../../dominio/constantes'
 // A regra pura "quais módulos valem agora" (base + plano + extras).
 import { modulosVigentes } from '../../dominio/modulos-vigentes'
 
@@ -89,9 +91,9 @@ export class LicencasSql implements LeituraDaLicenca {
     const { limiteUsuario, usuariosExtras, ...fatos } = licenca
     return {
       ...fatos,
-      // Limite do plano + usuários extras contratados. "?? 1" = sem limite no plano, vale 1 (a mesma conta do
+      // Limite do plano + usuários extras contratados. "??" = sem limite no plano, vale o padrão, 1 (a mesma conta do
       // legado, dispositivo.service.ts, limiteDe).
-      limiteDeSessoes: (limiteUsuario ?? 1) + usuariosExtras,
+      limiteDeSessoes: (limiteUsuario ?? LIMITE_PADRAO) + usuariosExtras,
       // A regra do domínio decide quais módulos valem neste instante.
       modulos: modulosVigentes(
         {

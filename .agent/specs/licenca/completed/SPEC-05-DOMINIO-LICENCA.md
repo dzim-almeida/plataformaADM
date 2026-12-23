@@ -2,12 +2,12 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23) |
+| Status       | Concluída (2026-12-23) |
 | Lugar        | Sistema novo (`apps/api/src/modulos/licenca/dominio/`) |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | SPEC-01 (`StatusDaLicenca`, `modulosVigentes`) |
 | Bloqueia     | SPEC-06 |
-| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-09, D-10, D-11; F7, F10, F11; `dispositivo.service.ts:206-335`, `:753-1034`; plano §4.5 e §6.1 (S1) |
+| Referência   | [acordo](../../../docs/licenca/ACORDO.md) D-09, D-10, D-11; F7, F10, F11; `dispositivo.service.ts:206-335`, `:753-1034`; plano §4.5 e §6.1 (S1) |
 
 > **Revisão 1 (2026-12-23) — a licença é a única autorização do ERP (acordo §2.1).**
 > 1. O domínio da licença passa a ter **duas** regras, com papéis diferentes, e as duas moram aqui:
@@ -177,11 +177,11 @@ nunca ver dois textos para o mesmo código. Textos aprovados pelo dono em 2026-1
 
 ## 9. Critérios de aceite
 
-- [ ] Nenhum import de fora do `dominio/` além de `plataforma/erros/erro-de-negocio.ts` (`fronteiras`).
-- [ ] Todos os casos da §10 passam com `npm run test:unidade --workspace=apps/api`.
-- [ ] `carenciaAte > agora` aparece só em `carencia.ts`, e cada código do `/v2` tem um texto só.
-- [ ] Os testes da SPEC-03 passam sem alteração depois da troca em `autorizacao-do-erp.ts`.
-- [ ] As mensagens da coluna "rota antiga" batem com as gravações da SPEC-04 (conferido à mão uma vez, e pelo SPEC-08 para sempre).
+- [x] Nenhum import de fora do `dominio/` além de `plataforma/erros/erro-de-negocio.ts` (`fronteiras`).
+- [x] Todos os casos da §10 passam com `npm run test:unidade --workspace=apps/api`.
+- [x] `carenciaAte > agora` aparece só em `carencia.ts`, e cada código do `/v2` tem um texto só.
+- [x] Os testes da SPEC-03 passam sem alteração depois da troca em `autorizacao-do-erp.ts`.
+- [x] As mensagens da coluna "rota antiga" batem com as gravações da SPEC-04 (conferido à mão uma vez, e pelo SPEC-08 para sempre).
 
 ## 10. Casos de teste
 
@@ -215,3 +215,16 @@ nunca ver dois textos para o mesmo código. Textos aprovados pelo dono em 2026-1
 
 **`erros.test.ts`**
 21. Cada código da §6.6 → o status e a mensagem do `/v2` (tabela). `LICENCA_NAO_ENCONTRADA` é 404, nunca 401 (SPEC-03, D1).
+
+## 11. Notas de revisão (2026-12-23)
+
+1. **`erros.ts` só tem a coluna do `/v2`.** A §2 pedia ali também o equivalente da rota antiga, mas a SPEC-08 §6.2 já dá essa tradução ao
+   `legado-erp` (`traduzir-licenca.ts`). Escrita nos dois lugares, uma das cópias envelheceria. O domínio continua sem saber de status HTTP.
+2. **Código a mais em `vencimento.ts`:** `dataPassou(venceEm, agora)`, porque o conectar e o guard do `/v2` olham só a data, e `vencida`
+   olha o status também. A `autorizacao-do-erp.ts` usa as duas funções comuns; os testes da SPEC-03 passaram sem mudança.
+3. **`STATUS_VENCIDA` existe** só por causa do heartbeat: lá a VENCIDA sem carência é recusada pelo status (`Licença vencida. Conexão
+   encerrada pelo servidor.` na rota antiga). No `/v2` ela vira o mesmo `LICENCA_VENCIDA`.
+4. **A decisão do validar carrega `marcarComoVencida` também quando libera:** em carência, o legado responde "válida" e mesmo assim grava
+   `VENCIDA` (gravação V8 da SPEC-04).
+5. **`LIMITE_PADRAO`** passou a ser usado também pela leitura da SPEC-01 (`licencas-sql.ts`), que tinha o `1` escrito à mão.
+6. **Testes de data juntos** em `carencia-e-vencimento.test.ts` (as duas contas têm uma linha cada).

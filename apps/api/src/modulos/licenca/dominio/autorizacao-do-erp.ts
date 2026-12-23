@@ -6,7 +6,9 @@
 // sem HTTP: por isso dá para testar cada caso em milissegundos.
 // É o único lugar do /v2 que decide isso; fiscal e backup não repetem esta conta.
 // ============================================================================
+import { carenciaVigente } from './carencia' // a única conta de carência do módulo (SPEC-05)
 import type { DireitosDaLicenca, StatusDaLicenca } from './direitos-da-licenca'
+import { dataPassou } from './vencimento' //    e a única conta de vencimento
 
 // O que a rota pediu nos carimbos dela (http/carimbos.ts).
 export interface ExigenciasDaRota {
@@ -42,14 +44,13 @@ export function motivoDeRecusaDoErp(fatos: FatosDaLicenca, exigencias: Exigencia
   if (exigencias.semSituacao) return null
 
   // 4. A carência só ajuda se a rota permite E se a data dela ainda não passou.
-  const carenciaVale = exigencias.permiteCarencia && d.carenciaAte !== null && d.carenciaAte > agora
+  const carenciaVale = exigencias.permiteCarencia && carenciaVigente(d.carenciaAte, agora)
 
   // 5. Status: só ATIVA passa (D5). A exceção é a VENCIDA dentro da carência.
   if (d.status !== 'ATIVA' && !(d.status === 'VENCIDA' && carenciaVale)) return `LICENCA_${d.status}`
 
   // 6. Vencimento: ainda ATIVA no banco, mas com a data no passado (a rotina noturna ainda não marcou).
-  //    "<" (e não "<=") faz o instante exato do vencimento ainda valer.
-  if (d.venceEm !== null && d.venceEm < agora && !carenciaVale) return 'LICENCA_VENCIDA'
+  if (dataPassou(d.venceEm, agora) && !carenciaVale) return 'LICENCA_VENCIDA'
 
   // 7. Módulo exigido pela rota (D3). A carência perdoa o vencimento, não a falta do módulo.
   if (exigencias.modulo !== null && !d.modulos.includes(exigencias.modulo)) return 'MODULO_FISCAL_NAO_CONTRATADO'

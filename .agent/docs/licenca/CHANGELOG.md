@@ -1,5 +1,15 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — SPEC-05 Regras puras da licença
+**Módulos afetados:** licenca
+**Onde:** apps/api
+### Adicionado
+- `dominio/acesso.ts`: quem pode conectar, validar e bater heartbeat, na ordem do legado.
+- `dominio/{carencia,vencimento,vagas,token,constantes}.ts` e `dominio/chave-de-ativacao.ts` (formato novo de 128 bits; o antigo continua reconhecido).
+- Erros dos casos de uso em `dominio/erros.ts`, com o mesmo texto do guard global para o mesmo código (P-12).
+### Alterado
+- O guard global do `/v2` usa a conta única de carência e de vencimento. Nenhuma resposta mudou.
+
 ## 2026-12-23 — SPEC-04 Gravações de contrato das rotas antigas da licença
 **Módulos afetados:** legado-erp (só testes), plataforma (ferramenta de contrato, só testes)
 **Onde:** apps/api
