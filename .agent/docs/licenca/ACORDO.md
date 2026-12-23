@@ -129,7 +129,12 @@ Registradas a partir das respostas do dono. Quando uma decisão aqui contraria u
 | D-20 | Tarefas da licença desligadas por padrão | Idem |
 | D-21 | Virada da licença nunca na mesma janela do fiscal ou da cobrança | Idem |
 
-**Ainda abertos:** D-10, D-11, D-13, D-14 (Bloco B: dependem da P-01 e de decisões de segurança), D-15 (vale, com a exceção D4 da SPEC-03), D-18 e D-19 (Blocos C e D), P-01, P-02 e P-03.
+| D-10 | Chave nova: `START-` + 32 hexadecimais maiúsculos (128 bits), gerada num lugar só. As chaves antigas continuam valendo | Resposta do dono (Bloco B). A SPEC-11 só começa com a P-01 respondida |
+| D-11 | O `/v2` exige `hwid` no conectar e no validar (422 se faltar). A rota antiga aceita sem `hwid` e registra `semHwid` no log até zerar por uma semana | Resposta do dono (Bloco B) |
+| D-13 | Limite de 20 por minuto por IP nas rotas `/v2` de conectar e validar. A rota antiga mantém 100 por minuto | Resposta do dono (Bloco B) |
+| D-14 | `LICENCA_PRIVATE_KEY` obrigatória no boot quando as rotas da licença estão ligadas, a mesma chave do legado | Resposta do dono (Bloco B) |
+
+**Ainda abertos:** D-18 e D-19 (Blocos C e D), P-01 (time do ERP: aceita chave de 38 caracteres? bloqueia a SPEC-11), P-02 (módulo NFE-base, bloqueia a SPEC-02) e P-03.
 
 ## 3. Consequências
 
