@@ -1,150 +1,234 @@
-# Licença 03 — Guard do `/v2/erp/*` confere a situação da licença (S2)
+# Licença 03 — A licença é a única autorização do ERP (guard global)
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
-| Lugar        | Sistema novo: `plataforma/seguranca/` (a porta e o guard) e `modulos/licenca/` (a implementação) |
+| Status       | Backlog (revisada em 2026-12-23, **bloqueada pelas decisões da §0**) |
+| Lugar        | Sistema novo: `modulos/licenca/` (guard, regra e caso de uso), `modulos/fiscal/` e `modulos/backup/` (saem os guards próprios), `app.module.ts` (ordem dos guards) |
 | Fase         | 5 · Licença (bloco A) |
-| Dependências | SPEC-01 |
+| Dependências | SPEC-01 (`obterDireitos`), SPEC-02 (dados pelo `index.ts`) |
 | Bloqueia     | SPEC-07 |
-| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-12, F9, F14; plano §6.1 (S2); regra `backend-architecture` §2 regra 5 e §6 ("O guard da licença consulta `obterDireitos` com cache curto") |
+| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-08, D-12, F9, F14, F7, F23; [DIFERENCAS-PARA-O-ERP](../../docs/licenca/DIFERENCAS-PARA-O-ERP.md); [CHANGELOG](../../docs/licenca/CHANGELOG.md) (decisões de 2026-12-23); regra `backend-architecture` §2 regra 5 |
 
-**Pré-requisitos pendentes:** decisão D-12 (escopo e cache de 30 s). Nenhum de outro módulo: as rotas `/v2/erp/*` ainda não têm
-tráfego do ERP, então mudar a recusa delas não afeta loja nenhuma.
+> **Revisão 1 (2026-12-23).** A versão anterior criava uma porta `AcessoDoErp` na plataforma e só cobria as rotas `/v2` com
+> cache de resultado. Duas coisas a tornaram errada:
+> 1. **Decisão do dono:** a licença é a única autorização do ERP. Não existe porta na plataforma: a plataforma só confere
+>    assinatura, versão e JWT do admin. O guard fica no módulo licença, registrado globalmente.
+> 2. **Dois erros de desenho da versão anterior:** (a) ela deixava `VENCIDA` com carência passar, mas o fiscal e o backup
+>    recusam tudo que não é `ATIVA` hoje; (b) o cache guardava o resultado por licença e máquina, mas as rotas exigem coisas
+>    diferentes (um módulo, ou só status), então a mesma licença poderia passar numa rota e ser recusada em outra.
 
-> **Guard** é o código que roda antes de cada rota e decide se a chamada pode passar. **S2** é o achado "licença revogada continua
-> valendo por até 7 dias": o token do ERP vale até 7 dias, e quem só confere a assinatura dele não percebe que a licença foi
-> revogada, suspensa ou bloqueada nesse meio tempo.
+> **Guard** é o porteiro que roda antes da rota. **Carimbo** é um marcador colocado na rota (ex.: `@ExigeModulo('NFE')`) que
+> diz ao guard o que conferir. **Fato** é um dado da licença (status, vencimento, módulos, máquina revogada).
+
+## 0. Decisões que travam esta spec
+
+Esta spec não pode ser implementada antes de cada item abaixo ter resposta. Os itens 1 a 3 e 9 mudam o que o ERP recebe em
+produção; por isso estão ligados a `DIFERENCAS-PARA-O-ERP.md`.
+
+| # | Decisão | Opções | Recomendação |
+|---|---------|--------|--------------|
+| D1 | Código quando a licença não existe | Hoje há três: o fiscal responde 404 `FISCAL_LICENCA_NAO_ENCONTRADA`; o backup, 404 `BACKUP_LICENCA_NAO_ENCONTRADA`; e a proposta, 401 `LICENCA_NAO_ENCONTRADA`. 401 pede reconexão ao ERP | Um só código para todos, com status 404 (não 401). Precisa combinar com o time do ERP |
+| D2 | Mensagens de recusa | Manter as do fiscal e do backup, ou as da licença | Uma única mensagem por código, escrita na licença. Só se o ERP não lê a mensagem |
+| D3 | Código quando o módulo NFE não está contratado | Manter `MODULO_FISCAL_NAO_CONTRATADO` ou usar `MODULO_NAO_CONTRATADO` | Manter o atual até o ERP ser avisado |
+| D4 | Rotas antigas (`@RotaDoErpLegada`, 15 rotas) entram na checagem? | Sim (muda resposta de rota em produção, inclusive a ponte do fiscal); não, até a SPEC-15 | Não, até a SPEC-15. Mas é uma exceção a "todas as rotas do ERP" e precisa de decisão sua |
+| D5 | Regra padrão para status diferente de `ATIVA` | Padrão recusa tudo (como fiscal e backup hoje); padrão aceita carência (como o conectar do legado) | Padrão recusa tudo. A rota que precisa de carência declara `@PermiteCarencia()` (ex.: heartbeat) |
+| D6 | Ordem: máquina revogada antes ou depois de licença inexistente | — | Máquina antes, igual ao fiscal e ao backup |
+| D7 | O cache de fatos atrasa a reativação em até 30 s | Aceitar o atraso; ou não cachear | Aceitar. O atraso de bloqueio também existe (item 10 do DIFERENCAS). Confirmar |
+| D8 | Desconectar (`/v2/erp/conexoes/encerrar`) fica fora da checagem? | Sim, para a loja poder sair sempre; não | Sim, com `@SemVerificacaoDeLicenca()` e motivo escrito |
+| D9 | A regra "esta máquina é o servidor da loja" do backup (`carregarLicencaDoServidor`, com `ASSUMIR` e `naoEhOServidor`) sai do caso de uso e vai para a licença? | Sair (usa `hwidDoCorpo` em algumas rotas, então precisa de cuidado); ficar no backup como regra de negócio | Ficar no backup, lendo o fato `hwidServidor` pela licença. O guard só cuida da máquina revogada |
+| D10 | Como o emitente (CNPJ e ambiente da ficha) chega às rotas do fiscal sem o guard do fiscal | Chamada explícita no controller; parâmetro de decorator | Chamada explícita no caso de uso, como já é o `ResolverEmitente` |
 
 ## 1. Objetivo
 
-Fechar o S2 em **todas** as rotas `/v2/erp/*`: além da assinatura do token, o guard pergunta à licença se ela pode usar o ERP
-agora e se a máquina do token não foi revogada. A resposta fica guardada por 30 segundos por licença e máquina.
+Em toda rota que usa o token do ERP, o **guard global da licença** confere, nesta ordem:
+1. a máquina do token não foi revogada;
+2. a licença existe;
+3. o status permite a rota (regra D5);
+4. o vencimento não passou, sem carência vigente (quando a rota não permite carência);
+5. o módulo que a rota exige está liberado (`@ExigeModulo`).
+
+A plataforma continua verificando assinatura, versão do ERP e JWT do admin. Nenhum módulo tem guard próprio para isso.
 
 ## 2. Escopo
 
 **Dentro do escopo**
-- Porta `AcessoDoErp` em `plataforma/seguranca/` (a plataforma não importa módulos; ela só declara o que precisa).
-- Implementação no módulo licença: caso de uso `VerificarAcessoDoErp` + regra pura `motivoDeRecusaDoErp` (domínio).
-- O guard global fica assíncrono e, no caso `erp` (rotas `/v2`), chama a porta.
-- Cache em memória de 30 s, dentro da implementação da licença.
+- Guard global na licença, registrado com `APP_GUARD` no `LicencaModule`.
+- Regra pura `motivoDeRecusaDoErp` e caso de uso `VerificarAutorizacaoDoErp`, ambos dentro de `modulos/licenca/`.
+- Carimbos publicados pelo `index.ts`: `@ExigeModulo(id)`, `@PermiteCarencia()`, `@SemVerificacaoDeLicenca(motivo)`.
+- Cache de **fatos** por 30 s (licença, máquina), e não de resultado (ver §6.3).
+- Retirada dos guards próprios do fiscal (`ErpFiscalGuard`) e do backup (`MaquinaNaoRevogadaGuard`), e da checagem de licença dentro de `exigirDireitoFiscal`.
 
 **Fora do escopo**
-- Rotas `erp-legado` (as antigas atendidas pelo `legado-erp`): **não mudam** (D-12). Elas já conferem no caso de uso (fiscal,
-  backup) e a licença confere nas dela (SPEC-06).
-- O guard do legado (`core/guards/erp-licenca.guard.ts`): fica como a LIC-05 do legado deixou. O S2 residual nas rotas
-  `/erp/usuario/*` do legado fica até a `identidade` migrar (D-12, registrado no acordo).
+- Plataforma: assinatura, versão do ERP e JWT do admin não mudam.
+- Ficha fiscal (CNPJ, ambiente), emitente e regras de cota: continuam nos casos de uso do fiscal (D10).
+- Rotas `@RotaDoErpLegada` (D4): sem checagem até a SPEC-15, salvo decisão contrária.
+- O guard do legado (`core/guards/erp-licenca.guard.ts`): fica como a LIC-05 do legado deixou.
+- Rotas do admin (`@RotaDoAdmin`): não passam pela licença.
 
 ## 3. Arquivos afetados
 
 | Arquivo | Ação | O quê |
 |---------|------|-------|
-| `plataforma/seguranca/acesso-do-erp.ts` | criar | Interface `AcessoDoErp` e token `ACESSO_DO_ERP` |
-| `plataforma/seguranca/guarda-de-rotas.ts` | alterar | `canActivate` assíncrono; no caso `erp`, chama `AcessoDoErp.conferir` |
-| `plataforma/seguranca/seguranca.module.ts` | alterar | Recebe o `ACESSO_DO_ERP` (opcional: sem ele, o boot falha se existir rota `@RotaDoErp()`) |
-| `licenca/dominio/acesso-do-erp.ts` | criar | `motivoDeRecusaDoErp(direitos, hwidRevogado, agora)` |
-| `licenca/aplicacao/verificar-acesso-do-erp.ts` | criar | Caso de uso com o cache de 30 s |
-| `licenca/licenca.module.ts` | alterar | Fornece `ACESSO_DO_ERP` com `useClass: VerificarAcessoDoErp` |
-| `app.module.ts` | alterar | Liga o `ACESSO_DO_ERP` da licença à segurança (sem a plataforma importar a licença) |
-| `licenca/testes/acesso-do-erp.test.ts` | criar | Domínio |
-| `licenca/testes/verificar-acesso-do-erp.test.ts` | criar | Caso de uso com a leitura em memória e o relógio parado |
-| `apps/api/testes/guarda-com-licenca.integracao.test.ts` | criar | Sobe a segurança e a licença juntas (fora de `src/plataforma/`: aprendizado `_shared/learn/2026-12-14-teste-que-sobe-modulos-fica-fora-do-src.md`) |
-| `plataforma/seguranca/testes/guarda-de-rotas.test.ts` | alterar | O caso `erp` passa a usar uma `AcessoDoErp` falsa |
+| `licenca/dominio/autorizacao-do-erp.ts` | criar | `motivoDeRecusaDoErp(fatos, exigencias, agora)`, regra pura |
+| `licenca/aplicacao/verificar-autorizacao-do-erp.ts` | criar | Caso de uso com o cache de fatos de 30 s |
+| `licenca/http/autorizacao-do-erp.guard.ts` | criar | Guard global: lê os carimbos e chama o caso de uso |
+| `licenca/http/carimbos.ts` | criar | `ExigeModulo`, `PermiteCarencia`, `SemVerificacaoDeLicenca` |
+| `licenca/licenca.module.ts` | alterar | `APP_GUARD` com o guard da licença |
+| `licenca/index.ts` | alterar | Exporta os três carimbos |
+| `app.module.ts` | alterar | Ordem de importação: `SegurancaModule` antes de `LicencaModule` (o guard da licença precisa do `req.erp`) |
+| `fiscal/http/erp-fiscal.guard.ts` | remover | Substituído pelo guard global |
+| `fiscal/http/erp-nfe*.controller.ts` e `erp-fiscal.controller.ts` | alterar | Tira `@UseGuards(ErpFiscalGuard)`; põe `@ExigeModulo('NFE')` nas rotas que emitem; a rota de config não declara o módulo |
+| `fiscal/aplicacao/erp/resolver-emitente.ts` | alterar | Sai a checagem de licença (status, vencimento, NFE); fica a ficha (`EMPRESA_FISCAL_NAO_CONFIGURADA`) e o emitente |
+| `fiscal/dominio/direito-fiscal.ts` | alterar | `exigirDireitoFiscal` sai (as regras viram carimbos) |
+| `backup/http/maquina-nao-revogada.guard.ts` | remover | A máquina revogada passa a ser do guard global |
+| `backup/http/erp-backups.controller.ts` | alterar | Tira `@UseGuards(MaquinaNaoRevogadaGuard)` |
+| `backup/aplicacao/licenca-do-servidor.ts` | alterar | Sai `ConferirMaquina` (a revogação); fica `carregarLicencaDoServidor` (D9) |
+| `plataforma/seguranca/*` | não muda | Só confere assinatura, versão e JWT |
+| `licenca/testes/autorizacao-do-erp.test.ts` | criar | Regra pura |
+| `licenca/testes/verificar-autorizacao-do-erp.test.ts` | criar | Caso de uso com leitura em memória e relógio parado |
+| `apps/api/testes/guarda-global-da-licenca.integracao.test.ts` | criar | Sobe o app inteiro e confere as rotas `/v2` |
+| `fiscal/testes/*` e `backup/testes/*` | alterar | Testes que montavam o guard próprio passam a depender do global |
 
 ## 4. Contrato da API
 
-Respostas novas das rotas `/v2/erp/*` (todas no formato `{ erro: { codigo, mensagem, detalhes: null } }`):
+As respostas que mudam dependem de D1, D2 e D3. Até lá, a tabela mostra a **proposta** (e não o que está em produção hoje):
 
-| Situação | Status | `codigo` | `mensagem` |
-|----------|--------|----------|------------|
-| Licença do token não existe mais | 401 | `LICENCA_NAO_ENCONTRADA` | "Licença não encontrada. Conecte o sistema de novo." |
-| Máquina do token revogada | 401 | `LICENCA_HWID_REVOGADO` | "Esta máquina não é mais o servidor desta licença." (texto do legado) |
-| `SUSPENSA`, `REVOGADA`, `BLOQUEADA`, `AGUARDANDO` | 403 | `LICENCA_<STATUS>` | "Licença <status em minúsculas>. Fale com o suporte." |
-| Vencida (status `VENCIDA`, ou `ATIVA` com vencimento passado) **sem** carência | 403 | `LICENCA_VENCIDA` | "Sua licença está vencida. Renove a assinatura para continuar." |
+| Situação | Hoje | Proposta | Depende de |
+|----------|------|----------|------------|
+| Máquina revogada | 401 `LICENCA_HWID_REVOGADO` | Igual | — |
+| Licença não existe | 404 `FISCAL_LICENCA_NAO_ENCONTRADA` (fiscal) ou 404 `BACKUP_LICENCA_NAO_ENCONTRADA` (backup) | 404 com um código único (D1) | D1 |
+| Status diferente de `ATIVA` | 403 `LICENCA_<STATUS>` | 403 `LICENCA_<STATUS>` (D5) | D2 (mensagem) |
+| Vencida | 403 `LICENCA_VENCIDA` | 403 `LICENCA_VENCIDA` | D2 (mensagem) |
+| Módulo NFE não contratado | 403 `MODULO_FISCAL_NAO_CONTRATADO` | Igual, se D3 for mantido | D3 |
+| Ficha fiscal não configurada | 409 `EMPRESA_FISCAL_NAO_CONFIGURADA` | Igual (continua no fiscal) | — |
 
-`VENCIDA` com `carenciaAte` no futuro **passa** (mesma regra do conectar do legado, F7). Quem precisa de regra mais dura
-(o fiscal) continua aplicando a sua depois do guard.
-
-Os códigos `LICENCA_SUSPENSA`, `LICENCA_REVOGADA`, `LICENCA_VENCIDA` já são usados pelo fiscal no `/v2/erp/fiscal/*` com o
-mesmo status `403`: o ERP lê o mesmo código venha a recusa do guard ou do fiscal.
+Tudo continua no formato `{ erro: { codigo, mensagem, detalhes: null } }`. As respostas que mudam entram em
+`DIFERENCAS-PARA-O-ERP.md` antes da implementação.
 
 ## 5. Dados e eventos
 
-Nenhum dado novo. Leitura por `obterDireitos` e `hwidRevogado` (SPEC-01). Cache só em memória do processo.
+Nenhum dado novo. Leitura por `obterDireitos` e `hwidRevogado` (SPEC-01, SPEC-02). Cache só em memória do processo.
 
 ## 6. Especificação técnica
 
-### 6.1. A porta na plataforma
+### 6.1. A regra pura (domínio da licença)
 
 ```ts
-// plataforma/seguranca/acesso-do-erp.ts
-// A plataforma não conhece a licença (regra: plataforma/ não importa modulos/). Ela só diz o que precisa
-// perguntar; quem responde é o módulo licença, ligado no app.module.ts.
-
-// Quem está chamando, já tirado do token conferido.
-export type ChamadaDoErp = { licencaId: string; hwid: string | null }
-
-export interface AcessoDoErp {
-  // Termina sem erro se pode passar; lança ErroDeNegocio (401 ou 403) se não pode.
-  conferir(chamada: ChamadaDoErp): Promise<void>
+// Exigências de uma rota, lidas dos carimbos. Quem chama só preenche o que a rota pediu.
+export type ExigenciasDaRota = {
+  modulo: string | null     //  módulo que a rota exige (ex.: 'NFE'), ou null
+  permiteCarencia: boolean  //  true quando a rota aceita licença vencida dentro da carência
 }
 
-// O "nome" pelo qual o Nest entrega a implementação (interfaces somem quando o código roda).
-export const ACESSO_DO_ERP = Symbol('AcessoDoErp')
+// Recebe fatos já lidos e devolve o código da recusa, ou null se pode passar.
+export function motivoDeRecusaDoErp(
+  fatos: { direitos: DireitosDaLicenca | null; hwidRevogado: boolean },
+  exigencias: ExigenciasDaRota,
+  agora: Date,
+): string | null {
+  if (fatos.hwidRevogado) return 'LICENCA_HWID_REVOGADO' //     máquina antes de tudo (D6)
+  const d = fatos.direitos
+  if (d === null) return 'LICENCA_NAO_ENCONTRADA'            //     código ainda em aberto (D1)
+  const carenciaVale = d.carenciaAte !== null && d.carenciaAte > agora
+  // Status: só ATIVA passa, salvo VENCIDA com carência quando a rota permite (D5).
+  if (d.status === 'VENCIDA' && exigencias.permiteCarencia && carenciaVale) return null
+  if (d.status !== 'ATIVA') return `LICENCA_${d.status}`
+  // Vencimento: ATIVA com data passada e sem carência vale recusa (o instante exato ainda vale).
+  if (d.venceEm !== null && d.venceEm < agora && !(exigencias.permiteCarencia && carenciaVale)) return 'LICENCA_VENCIDA'
+  // Módulo exigido pela rota.
+  if (exigencias.modulo !== null && !d.modulos.includes(exigencias.modulo)) return 'MODULO_FISCAL_NAO_CONTRATADO' // D3
+  return null
+}
 ```
 
-### 6.2. A regra (domínio da licença)
+### 6.2. O guard global
 
-Ordem, igual à do legado (máquina revogada vem antes de qualquer status, `dispositivo.service.ts:761`):
+```ts
+@Injectable()
+export class AutorizacaoDoErpGuard implements CanActivate {
+  constructor(
+    private readonly verificar: VerificarAutorizacaoDoErp, // o caso de uso que tem o cache
+    private readonly reflector: Reflector,                  // lê os carimbos da rota
+  ) {}
 
-1. `direitos === null` → `LICENCA_NAO_ENCONTRADA`.
-2. `hwidRevogado` → `LICENCA_HWID_REVOGADO`.
-3. `status === 'VENCIDA'` e sem carência vigente → `LICENCA_VENCIDA`.
-4. `status` diferente de `ATIVA` e de `VENCIDA` → `LICENCA_<STATUS>`.
-5. `ATIVA` com `venceEm < agora` e sem carência → `LICENCA_VENCIDA`.
-6. Senão, passa.
+  async canActivate(contexto: ExecutionContext): Promise<boolean> {
+    // Lê se a rota (ou o controller) pediu para ser deixada de fora.
+    const dispensa = this.reflector.getAllAndOverride<boolean>(SEM_VERIFICACAO, [contexto.getHandler(), contexto.getClass()])
+    if (dispensa) return true
+    const req = contexto.switchToHttp().getRequest()
+    // Rota pública: não tem token do ERP, então não há licença para conferir.
+    if (!req.erp) return true
+    // Lê os carimbos de módulo e de carência da mesma forma.
+    const exigencias: ExigenciasDaRota = {
+      modulo: this.reflector.getAllAndOverride<string | null>(EXIGE_MODULO, [contexto.getHandler(), contexto.getClass()]) ?? null,
+      permiteCarencia: this.reflector.getAllAndOverride<boolean>(PERMITE_CARENCIA, [contexto.getHandler(), contexto.getClass()]) ?? false,
+    }
+    await this.verificar.executar({ licencaId: req.erp.licencaId, hwid: req.erp.hwid }, exigencias)
+    return true
+  }
+}
+```
 
-"Carência vigente" = `carenciaAte !== null && carenciaAte > agora` (`dispositivo.service.ts:206`).
+**Por que `if (!req.erp) return true`:** a rota pública não traz token. Uma rota com token do ERP sem `req.erp` preenchido seria erro
+de programação; o guard da plataforma já recusa esse caso antes, então aqui basta deixar passar.
 
-### 6.3. O cache
+### 6.3. O cache de fatos
 
-- Chave: `licencaId + '|' + (hwid ?? '')`. Guarda o **resultado** (passou ou o erro) por 30 s, contados pelo `Relogio`.
-- Até 10 000 entradas; acima disso, apaga a mais antiga. Nada de biblioteca nova.
+- Chave: `licencaId + '|' + (hwid ?? '')`. **Não inclui as exigências**, porque a regra roda a cada chamada, em cima dos fatos.
+- Guarda `{ direitos, hwidRevogado }` por 30 s, contados pelo `Relogio`. Nunca guarda uma recusa, só fatos.
+- Até 10 000 entradas; acima disso, apaga a mais antiga.
+- Consequência (D7): uma licença reativada pode continuar recusada por até 30 s, porque os fatos antigos ainda estão no cache.
+
+### 6.4. Ordem dos guards
+
+O guard da licença precisa do `req.erp`, preenchido pelo guard da plataforma. Os `APP_GUARD` rodam na ordem em que os módulos são
+importados. O `app.module.ts` importa `SegurancaModule` antes de `LicencaModule`. Um teste de integração confere essa ordem.
 
 ## 7. Decisões desta spec
 
-1. A recusa da máquina revogada no `/v2` passa a ser do guard (401), antes da regra do módulo. O fiscal continua tendo a dele
-   (`maquinaRevogadaNoToken`), que deixa de ser alcançada no `/v2` mas segue valendo no `erp-legado`.
-2. Sem `ACESSO_DO_ERP` registrado e com alguma rota `@RotaDoErp()`, o boot falha (mesma ideia do "rota sem carimbo").
+1. Não há porta na plataforma. O guard fica no módulo licença, e a plataforma não conhece a licença.
+2. A regra vive num único lugar. Fiscal e backup perdem os guards próprios e a checagem de licença dentro dos casos de uso.
+3. O cache guarda fatos, e não resultados (ver §6.3).
+4. A regra padrão recusa quando o status não é `ATIVA` (D5). Carência é uma exceção declarada na rota.
+5. Desconectar fica fora da checagem (D8), porque a loja precisa poder sair mesmo com a licença recusada.
 
-## 8. Ajustes em outras specs
+## 8. Ajustes em outras specs e docs
 
-- Testes `/v2/erp/fiscal/*` e `/v2/erp/backups/*` que montam o app precisam registrar uma `AcessoDoErp` (a falsa "sempre passa"
-  ou a real com a licença semeada). Listar no commit cada arquivo de teste tocado.
+- `DIFERENCAS-PARA-O-ERP.md`: marcar os itens 1 a 4, 8 e 10 com a decisão e o status da SPEC-03.
+- `ACORDO.md`: revisar D-08 (regra de acesso passa a ser da licença), D-12 (guard global, cache de fatos) e D-15 (rotas antigas, D4).
+- Testes de `/v2/erp/fiscal/*` e `/v2/erp/backups/*` que montavam o guard próprio: listar cada arquivo tocado no commit.
 
 ## 9. Critérios de aceite
 
-- [ ] Rota `@RotaDoErp()` com token de licença revogada → `403 LICENCA_REVOGADA` (teste de integração).
-- [ ] Rota `@RotaDoErpLegada()` com o mesmo token → comportamento de antes (o guard não pergunta à licença).
-- [ ] Contratos do fiscal e do backup verdes.
-- [ ] `fronteiras`: nenhum import de `modulos/` dentro de `plataforma/`.
-- [ ] Testes de `/v2/erp/backups` e `/v2/erp/fiscal` verdes.
+- [ ] Toda rota `@RotaDoErp()` passa pelo guard global, ou tem `@SemVerificacaoDeLicenca()` com motivo.
+- [ ] `grep -rn "ErpFiscalGuard\|MaquinaNaoRevogadaGuard" apps/api/src` não acha nada.
+- [ ] Uma rota de módulo NFE com licença sem NFE → 403 (código de D3).
+- [ ] Licença `VENCIDA` com carência, numa rota sem `@PermiteCarencia()` → 403 `LICENCA_VENCIDA`.
+- [ ] Mesma licença em duas rotas com exigências diferentes → cada uma recebe a própria resposta (o cache não mistura).
+- [ ] Ordem dos guards conferida por teste de integração (plataforma antes da licença).
+- [ ] Contratos do fiscal e do backup verdes, com as diferenças de `DIFERENCAS-PARA-O-ERP.md` aprovadas e registradas.
+- [ ] `fronteiras` sem violação: `plataforma/` não importa `modulos/`.
 
 ## 10. Casos de teste
 
-**`licenca/testes/acesso-do-erp.test.ts`**
-1. Licença inexistente → `LICENCA_NAO_ENCONTRADA`.
-2. Máquina revogada numa licença `SUSPENSA` → `LICENCA_HWID_REVOGADO` (a máquina vem antes).
-3. `SUSPENSA`, `REVOGADA`, `BLOQUEADA`, `AGUARDANDO` → `LICENCA_<STATUS>` (4 casos em tabela).
-4. `VENCIDA` sem carência → `LICENCA_VENCIDA`; com carência até amanhã → passa.
+**`licenca/testes/autorizacao-do-erp.test.ts`** (regra pura)
+1. Máquina revogada com licença inexistente → `LICENCA_HWID_REVOGADO` (D6).
+2. Licença inexistente → `LICENCA_NAO_ENCONTRADA` (código sujeito a D1).
+3. `SUSPENSA`, `REVOGADA`, `BLOQUEADA`, `AGUARDANDO` → `LICENCA_<STATUS>`, em tabela.
+4. `VENCIDA` com carência até amanhã, rota sem `@PermiteCarencia()` → `LICENCA_VENCIDA`; com `@PermiteCarencia()` → passa.
 5. `ATIVA` vencida ontem sem carência → `LICENCA_VENCIDA`; vencendo daqui a 1 minuto → passa.
-6. `hwid` nulo no token → não pergunta por revogação e passa se a licença estiver ativa.
+6. Rota com `modulo = 'NFE'` e licença sem NFE → código de D3; com NFE → passa.
+7. Rota sem exigência de módulo e licença sem NFE → passa.
 
-**`licenca/testes/verificar-acesso-do-erp.test.ts`**
-7. Segunda chamada em 10 s não lê o banco de novo (leitura em memória conta as chamadas).
-8. Chamada 31 s depois lê de novo; revogada nesse meio tempo → recusa.
-9. Erro também fica no cache (não martela o banco com uma licença recusada).
+**`licenca/testes/verificar-autorizacao-do-erp.test.ts`** (caso de uso, leitura em memória)
+8. Duas chamadas em 10 s leem o banco uma vez só.
+9. Chamada 31 s depois lê de novo; licença revogada nesse meio tempo → recusa (D7: atraso aceito, o teste documenta o caso).
+10. Uma recusa não fica no cache: a chamada seguinte, com a licença já ativa, passa.
+11. Mesma licença, duas rotas com exigências diferentes → cada uma recebe a própria resposta.
 
-**`apps/api/testes/guarda-com-licenca.integracao.test.ts`**
-10. Token bom, licença `ATIVA` no `public` → `200` numa rota `@RotaDoErp()` de teste.
-11. Mesmo token, licença `REVOGADA` → `403 LICENCA_REVOGADA`; em rota `@RotaDoErpLegada()` → `200`.
+**`apps/api/testes/guarda-global-da-licenca.integracao.test.ts`** (app completo)
+12. Token bom, licença `ATIVA` → `200` numa rota `@RotaDoErp()` de teste.
+13. Mesmo token, licença `REVOGADA` → `403 LICENCA_REVOGADA`.
+14. Rota `@SemVerificacaoDeLicenca()` com licença `REVOGADA` → `200`.
+15. Rota pública (`@RotaPublica()`) sem token → `200`, sem consulta à licença.
+16. Ordem dos guards: a licença recebe `req.erp` preenchido (plataforma antes).
