@@ -16,6 +16,8 @@ const perguntas: [string, string][] = []
 const leituraFalsa: LeituraDaLicenca = {
   // Guarda a pergunta recebida e responde.
   hwidRevogado: async (licencaId, hwid) => { perguntas.push([licencaId, hwid]); return licencaId === 'LIC-A' && hwid === 'VELHO' },
+  // Pergunta nova da porta (licença SPEC-01). Este adaptador ainda não a usa: se chamar, o teste acusa.
+  obterDireitos: async () => { throw new Error('obterDireitos não deveria ser chamado aqui') },
 }
 
 // Semeia e guarda para apagar no fim.

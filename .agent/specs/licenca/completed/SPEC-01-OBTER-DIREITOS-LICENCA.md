@@ -2,14 +2,14 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Concluída (2026-12-23) |
 | Lugar        | Sistema novo (`apps/api/src/modulos/licenca/`) |
 | Fase         | 5 · Licença (bloco A) |
-| Dependências | Embrião da licença (2026-12-18); [ADR-001 da licença](../../docs/licenca/adr/ADR-001-CONSTRUIR-ANTES-DA-FASE-4.md) aceita |
+| Dependências | Embrião da licença (2026-12-18); [ADR-001 da licença](../../../docs/licenca/adr/ADR-001-CONSTRUIR-ANTES-DA-FASE-4.md) aceita |
 | Bloqueia     | SPEC-02, SPEC-03, SPEC-05 |
-| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-02, D-03, D-04, D-07, D-08, F1, F3, F6; regra `backend-architecture` §2.1 e §4.3; plano §4.3 |
+| Referência   | [acordo](../../../docs/licenca/ACORDO.md) D-02, D-03, D-04, D-07, D-08, F1, F3, F6; regra `backend-architecture` §2.1 e §4.3; plano §4.3 |
 
-**Pré-requisitos pendentes:** só a ADR-001 (Proposta). Nada de outro módulo.
+**Pré-requisitos pendentes:** nenhum (a ADR-001 está aceita).
 
 ## 1. Objetivo
 
@@ -147,11 +147,11 @@ export function modulosVigentes(origens: OrigensDosModulos, agora: Date): string
 
 ## 9. Critérios de aceite
 
-- [ ] `obterDireitos` devolve os 10 campos da §6.1 para uma licença existente e `null` para uma inexistente.
-- [ ] A regra dos módulos é a da §6.2, coberta pelos testes de unidade.
-- [ ] `index.ts` exporta só os tipos novos (nenhuma classe interna).
-- [ ] `npm run fronteiras --workspace=apps/api` sem violação; `npm run typecheck --workspace=apps/api` ok.
-- [ ] Os testes atuais do embrião, do backup e do fiscal continuam verdes (nada mudou para eles).
+- [x] `obterDireitos` devolve os 10 campos da §6.1 para uma licença existente e `null` para uma inexistente.
+- [x] A regra dos módulos é a da §6.2, coberta pelos testes de unidade.
+- [x] `index.ts` exporta só os tipos novos (nenhuma classe interna).
+- [x] `npm run fronteiras --workspace=apps/api` sem violação; `npm run typecheck --workspace=apps/api` ok.
+- [x] Os testes atuais do embrião, do backup e do fiscal continuam verdes (nada mudou para eles).
 
 ## 10. Casos de teste
 
@@ -172,3 +172,18 @@ export function modulosVigentes(origens: OrigensDosModulos, agora: Date): string
 12. `hwidServidor` e `isTrial` voltam como gravados; `null` quando vazios.
 13. Módulos: base + plano (um ativo, um inativo) + extras (vigente, vencido) → só os que valem.
 14. Licença inexistente → `null`.
+
+## 11. Notas de revisão (2026-12-23)
+
+O que saiu diferente do texto da spec, e por quê:
+
+1. **Os tipos moram em `dominio/direitos-da-licenca.ts`** (arquivo fora da §3), e a porta só os reexporta. A regra de acesso
+   (SPEC-03 e SPEC-05) é do domínio e precisa deles, e o dependency-cruiser proíbe o domínio de importar `aplicacao/`. Para quem usa o
+   `index.ts`, nada muda.
+2. **Caso 10:** a coluna `planos.limiteUsuario` é obrigatória com padrão 1, então o "nulo" não existe no banco. O teste usa um plano
+   criado sem informar o limite. O `?? 1` do código ficou, igual ao legado.
+3. **Dois testes de outros módulos** (`licencas-do-fiscal-sql` e `licencas-do-backup-sql`) ganharam o método `obterDireitos` na leitura
+   de mentira, só para o TypeScript aceitar a porta nova. Nenhuma conferência deles mudou.
+
+**Verificado:** unidade 800/800; integração 439/439 (inclui os contratos do fiscal e do backup); tipos e fronteiras sem erro. Três defeitos
+colocados de propósito (fuso, usuários extras, extra de outra licença) foram pegos pelos testes.

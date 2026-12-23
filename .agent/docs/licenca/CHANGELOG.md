@@ -1,5 +1,16 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — SPEC-01 Leitura pública `obterDireitos`
+**Módulos afetados:** licenca (fiscal e backup: só a leitura de mentira de um teste de cada um)
+**Onde:** apps/api
+### Adicionado
+- `obterDireitos(licencaId)` no `index.ts`: status, vencimento, carência, trial, servidor, limite de computadores e módulos liberados.
+- `dominio/modulos-vigentes.ts`: a regra dos módulos, igual à do token do legado (base + plano + extras).
+- Relógio próprio do módulo (`tokens.ts`), para os testes poderem parar a hora.
+### Decisões
+- Os tipos moram no `dominio/`, e não na porta: a regra de acesso da SPEC-03 precisa deles, e o domínio não pode importar `aplicacao/`.
+- Ninguém usa `obterDireitos` ainda (chega na SPEC-02): nenhuma resposta de rota mudou.
+
 ## 2026-12-23 — P-01, P-02, P-03, P-04 e P-06 respondidas: nenhuma pergunta aberta (só documentação)
 
 **Módulos afetados:** licenca (specs e acordo)

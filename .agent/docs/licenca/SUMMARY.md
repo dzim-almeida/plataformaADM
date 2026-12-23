@@ -1,6 +1,6 @@
 # Licença — Resumo da implementação
 
-_Última atualização: 2026-12-18 (fase 2 do plano de refatoração da `/v2`: embrião do módulo)_
+_Última atualização: 2026-12-23 (SPEC-01: leitura pública `obterDireitos`)_
 
 ## Onde o módulo está
 
@@ -13,9 +13,10 @@ quando o módulo migra de verdade. Até lá, a visão do assunto continua em [RE
 
 | Parte | Arquivo | O quê |
 |-------|---------|-------|
-| Porta da frente | `index.ts` | `LicencaModule`, `LEITURA_DA_LICENCA` (token) e o tipo `LeituraDaLicenca` |
-| Porta | `aplicacao/portas/leitura-da-licenca.ts` | `hwidRevogado(licencaId, hwid)` — só leitura |
-| Infra | `infra/legado/licencas-sql.ts` | SQL em `public.licencas_hwids_revogados` (o único arquivo que conhece a tabela) |
+| Porta da frente | `index.ts` | `LicencaModule`, `LEITURA_DA_LICENCA` (token) e os tipos `LeituraDaLicenca`, `DireitosDaLicenca`, `StatusDaLicenca` |
+| Porta | `aplicacao/portas/leitura-da-licenca.ts` | `hwidRevogado(licencaId, hwid)` e `obterDireitos(licencaId)` — só leitura |
+| Domínio | `dominio/direitos-da-licenca.ts`, `dominio/modulos-vigentes.ts` | O formato dos direitos e a regra dos módulos (base + plano + extras) |
+| Infra | `infra/legado/licencas-sql.ts` | SQL nas tabelas da licença, dos planos e dos módulos do legado |
 | Nest | `licenca.module.ts` | Liga o token ao `LicencasSql`; registrado no `app.module.ts` |
 | Testes | `testes/licencas-sql.integracao.test.ts` | PostgreSQL de verdade (banco descartável) |
 
@@ -29,8 +30,8 @@ quando o módulo migra de verdade. Até lá, a visão do assunto continua em [RE
 
 ## Regras
 
-- Só entra aqui uma leitura que sirva a **mais de um** módulo **no mesmo formato**. Formatos próprios
-  (`SituacaoDaLicenca` do backup, `LicencaFiscal` do fiscal) ficam nos módulos.
+- A licença oferece **fatos** pelo `index.ts` (`obterDireitos`, `hwidRevogado`). Cada módulo monta com eles o seu formato
+  (`SituacaoDaLicenca` do backup, `LicencaFiscal` do fiscal), sem SQL próprio na tabela da licença (acordo D-04).
 - Nada de escrita no embrião.
 - O dependency-cruiser aceita `backup → licenca/index.ts` e recusa qualquer arquivo interno; a `licenca`
   (Núcleo) não pode importar módulos de Negócio.

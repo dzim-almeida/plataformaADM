@@ -1,17 +1,25 @@
 // ============================================================================
-// Porta: o que OUTROS módulos podem LER da licença (fase 2 do plano de refatoração).
+// Porta: o que OUTROS módulos podem LER da licença (licença SPEC-01; acordo D-04).
 //
-// É só leitura. Gravar na licença continua com quem já grava hoje até a fase 5,
-// quando o módulo licenca migrar de verdade (schema próprio, casos de uso, rotas).
+// Uma PORTA é uma interface: diz O QUE dá para perguntar, sem dizer COMO a resposta é
+// achada. Quem responde de verdade é infra/legado/licencas-sql.ts (com SQL); nos testes,
+// entra uma versão em memória.
 //
-// Cada pergunta aqui tem que servir a MAIS DE UM módulo do mesmo jeito. Formatos
-// próprios (a SituacaoDaLicenca do backup, a LicencaFiscal do fiscal) ficam nos
-// módulos que os usam.
+// É só leitura e só FATOS. Gravar na licença não passa por aqui, e a regra de quem pode
+// entrar em cada rota é da própria licença, não de quem lê.
 // ============================================================================
+// Os formatos da resposta moram no domínio (a regra de acesso também vai usá-los).
+import type { DireitosDaLicenca } from '../../dominio/direitos-da-licenca'
+
+// Reexporta os tipos: quem importa a porta acha tudo num lugar só.
+export type { DireitosDaLicenca, StatusDaLicenca } from '../../dominio/direitos-da-licenca'
 
 // "interface" descreve só o formato: quais métodos existem e o que devolvem (não tem código).
 export interface LeituraDaLicenca {
   // Esta máquina (hwid) foi revogada nesta licença? Acontece com o servidor antigo depois de uma troca.
   // Devolve true se está na lista de revogados e false se não está.
   hwidRevogado(licencaId: string, hwid: string): Promise<boolean>
+  // O que esta licença pode fazer agora (status, vencimento, módulos, limite...); null se ela não existe.
+  // Lê do banco a CADA chamada, sem guardar nada: um bloqueio vale já na próxima pergunta.
+  obterDireitos(licencaId: string): Promise<DireitosDaLicenca | null>
 }
