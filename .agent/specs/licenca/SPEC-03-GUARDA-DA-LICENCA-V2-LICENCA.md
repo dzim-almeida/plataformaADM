@@ -41,7 +41,10 @@ produção; por isso estão ligados a `DIFERENCAS-PARA-O-ERP.md`.
 > **Decisões de 2026-12-23 (D1 a D5):** D1 código único `LICENCA_NAO_ENCONTRADA`, 404 (falta combinar com o ERP);
 > D2 mensagem única da licença; D3 mantém `MODULO_FISCAL_NAO_CONTRATADO`; D4 rotas antigas (`@RotaDoErpLegada`) fora até a
 > SPEC-15 (exceção a "todas as rotas do ERP"); D5 padrão recusa tudo fora de `ATIVA`, carência só com `@PermiteCarencia()`.
-> D6 a D10 continuam abertas.
+> **Decisões de 2026-12-23 (D6 a D10):** D6 máquina revogada antes de licença inexistente; D7 aceita o atraso de até 30 s
+> na reativação (cache de fatos); D8 desconectar fica fora da checagem (`@SemVerificacaoDeLicenca()`); D9 a regra "esta
+> máquina é o servidor da loja" continua no backup, lendo o fato `hwidServidor` pela licença, e o guard só cuida da máquina
+> revogada; D10 o emitente é chamado explicitamente no caso de uso do fiscal. **Todas as decisões da §0 estão fechadas.**
 
 ## 1. Objetivo
 

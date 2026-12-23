@@ -11,6 +11,13 @@
 - **D4:** rotas antigas (`@RotaDoErpLegada`) ficam fora da checagem até a SPEC-15. **Exceção** a "todas as rotas do ERP com token".
 - **D5:** o padrão recusa qualquer status diferente de `ATIVA`. Carência só nas rotas com `@PermiteCarencia()`.
 
+### Decidido (D6 a D10)
+- **D6:** máquina revogada é checada antes de licença inexistente, como no fiscal e no backup hoje.
+- **D7:** o cache de fatos por 30 s atrasa bloqueio e reativação em até 30 s. Aceito.
+- **D8:** desconectar fica fora da checagem, com `@SemVerificacaoDeLicenca()` e motivo registrado.
+- **D9:** a regra "esta máquina é o servidor da loja" fica no backup. O guard da licença cuida só da máquina revogada. É o ponto que mais se afasta de "a licença é o único segurança"; fica registrado para revisão quando a regra de servidor for tratada.
+- **D10:** o emitente é chamado explicitamente no caso de uso do fiscal, e não mais pelo guard.
+
 ### Confirmação
 O dono aceitou expressamente as recomendações de D1 a D5 ("D1 a D5 aceito a recomendação"). Não há código alterado nesta entrada.
 
