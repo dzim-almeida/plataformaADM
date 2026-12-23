@@ -2,14 +2,23 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Backlog (revisada em 2026-12-23) |
 | Lugar        | Sistema novo (`apps/api/src/modulos/licenca/aplicacao/`) |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | SPEC-05; PLAT-02 (`ErroDeNegocio`, `UnidadeDeTrabalho`) |
 | Bloqueia     | SPEC-07 |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-09, D-11, D-18; F10, F15, F16; `dispositivo.service.ts:753-1034`; plano §4.5 (exemplo `ConectarErp`) |
 
-**Pré-requisitos pendentes:** D-11 (HWID obrigatório só no `/v2`) e D-18 (o login fica com a `identidade`).
+> **Revisão 1 (2026-12-23) — a licença é a única autorização do ERP (acordo §2.1).**
+> 1. Estes casos de uso **não** usam o cache de fatos do guard global (SPEC-03 §6.3): leem a licença do banco, dentro da transação.
+>    O guard decide "este token pode usar esta rota?"; o caso de uso decide "este computador pode ocupar ou renovar a vaga?".
+> 2. O `DesconectarErp` passa a aceitar também o `licencaId`: o `/v2/erp/conexoes/encerrar` (SPEC-07) tem corpo vazio e só conhece a
+>    licença do token. A versão anterior só aceitava a chave de ativação.
+> 3. O `DesconectarErp` não olha status, vencimento nem revogação: a loja sempre pode sair (SPEC-03, D8).
+> 4. D-11 está fechada. A D-18 continua **aberta**: esta spec segue a recomendação dela (login fora).
+
+**Pré-requisitos pendentes:** **D-18** (o login fica com a `identidade`), ainda aberta. Se o dono decidir o contrário, o escopo desta
+spec muda (entra o modo `autenticado`/`servidor`).
 
 > **Caso de uso:** uma classe por ação, com um método `executar`. Ela busca os dados pelas **portas** (interfaces), pede a
 > decisão ao domínio e grava. Não sabe se a porta é o PostgreSQL ou uma lista em memória: por isso dá para testar sem banco.
@@ -58,7 +67,8 @@ lança `ErroDeNegocio` com o código do `/v2` e, em `detalhes`, o `motivo` do do
 
 ## 5. Dados e eventos
 
-Sem evento (D-06). Cada `executar` é **uma** transação (`UnidadeDeTrabalho`), inclusive a trava da vaga.
+Sem evento (D-06). Cada `executar` é **uma** transação (`UnidadeDeTrabalho`), inclusive a trava da vaga. Sem cache: a leitura é sempre
+do banco.
 
 ## 6. Especificação técnica
 
@@ -120,10 +130,24 @@ Entrada: `{ licencaId, hwid: string | null, doToken: { licencaId, hwid } | null 
    `ocuparVagaSeCouber`, não coube → `LIMITE_DISPOSITIVOS`.
 5. `registrarAtividade({ ultimoHeartbeat: agora })`; resultado `{ ok: true }`.
 
+No `/v2`, o guard global roda antes com `@PermiteCarencia()` (SPEC-07). O passo 3 continua necessário: atende a rota antiga, que está
+fora do guard até a SPEC-15, e pega um bloqueio feito nos até 30 s em que o guard ainda usa os fatos do cache. Nessa janela, uma
+máquina recém-revogada recebe `LICENCA_TRANSFERIDA` do caso de uso, e não `LICENCA_HWID_REVOGADO` do guard: ver **P-11**.
+
 ### 6.5. `DesconectarErp`
 
-Entrada: `{ chave, hwid }`. Não achou → resultado `{ encontrada: false }` (o legado responde `{ msg: 'OK' }`). Com `hwid`:
-`encerrarSessao` e `registrarAtividade({ totalUsuarios: contarSessoesVivas })`. Resultado `{ encontrada: true }`.
+Entrada: `{ licenca, hwid }`, em que `licenca` diz por onde procurar:
+
+```ts
+// A rota antiga manda a CHAVE no corpo; o /v2 conhece só o ID, que vem do token.
+// O "|" (união) obriga quem chama a mandar um dos dois, nunca nenhum.
+export type LicencaADesconectar =
+  | { chave: string } //      rota antiga: procura com porChave
+  | { licencaId: string } //  /v2: procura com porId
+```
+
+Não achou → resultado `{ encontrada: false }` (a rota antiga responde `{ msg: 'OK' }`; o `/v2`, `404 LICENCA_NAO_ENCONTRADA`). Não confere
+status, vencimento nem máquina revogada (SPEC-03, D8). Com `hwid`: `encerrarSessao` e `registrarAtividade({ totalUsuarios: contarSessoesVivas })`. Resultado `{ encontrada: true }`.
 
 ## 7. Decisões desta spec
 
@@ -173,3 +197,5 @@ Nenhum.
 **`desconectar-erp.test.ts`**
 21. Com hwid conectado → sessão sai, `totalUsuarios` recalculado.
 22. Chave inexistente → `{ encontrada: false }`, nada gravado.
+23. Pelo `licencaId`, com hwid conectado → mesmo resultado do caso 21.
+24. Licença `REVOGADA` ou `SUSPENSA`, ou hwid revogado → a sessão sai do mesmo jeito (D8).

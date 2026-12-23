@@ -1,5 +1,33 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — Respostas do dono às P-07, P-08, P-09 e P-13 (só documentação)
+
+**Módulos afetados:** licenca (SPEC-03 e as que dependem dela); fiscal e backup citados, sem mudar código
+
+- **P-07:** guards do fiscal e do backup continuam nas rotas antigas até a SPEC-15; saem só do `/v2`.
+- **P-08:** o guard global só age em rota com o carimbo `'erp'`.
+- **P-09:** `status` e `confirmar` do backup continuam respondendo com licença recusada (`@SemConferirSituacao`); máquina revogada segue recusada.
+- **P-13:** o teste 10 da SPEC-03 aceita o atraso de até 30 s.
+- A SPEC-03 não tem mais pergunta aberta; falta a SPEC-02, que espera a P-02, a P-04 e a P-06.
+
+## 2026-12-23 — SPEC-04 a SPEC-16 alinhadas às decisões fechadas (só documentação)
+
+**Módulos afetados:** licenca (specs e acordo); cita fiscal, backup, `legado-erp` e plataforma, sem mudar código deles
+
+### Alterado
+- **SPEC-05:** duas regras com papéis separados (guard global × conectar/validar/heartbeat), uma conta só de carência, tabela da mensagem única.
+- **SPEC-06:** casos de uso sem cache; o `DesconectarErp` aceita também o `licencaId` (o `/v2` não tinha como chamá-lo).
+- **SPEC-07:** `@PermiteCarencia()` no heartbeat, `@SemVerificacaoDeLicenca()` no encerrar; inclui o teste `rotas-do-erp-padrao.test.ts`, que o carimbo novo quebraria.
+- **SPEC-08:** heartbeat antigo fora do guard global; log `semHwid` no conectar e no validar.
+- **SPEC-12 e SPEC-14:** fiscal em produção no mesmo processo, nginx real antes da virada, Portão A obrigatório (ADR-001), PR ao `aalan-big`.
+- **SPEC-13:** atraso de 30 s também na reativação; rotas do admin fora do guard. **SPEC-15:** fim da exceção das rotas antigas.
+- **SPEC-04, 09, 10, 11 e 16:** conferidas; só pré-requisitos e referências.
+- `README.md` e `ROTEIRO-IMPLEMENTACAO.md` das specs: linhas que ainda descreviam a SPEC-03 antiga.
+- `DIFERENCAS-PARA-O-ERP.md`: item 8 levantado, item 9 corrigido, itens 11 a 16 novos.
+
+### Em aberto
+- P-04 e P-06 a P-13 no acordo §6.1. (A P-07, a P-08, a P-09 e a P-13 foram respondidas depois: ver a entrada acima.)
+
 ## 2026-12-23 — Decisões D1 a D5 da SPEC-03 (só documentação)
 
 **Módulos afetados:** licenca (regra de autorização do ERP); fiscal e backup (códigos de erro, sem código alterado ainda)

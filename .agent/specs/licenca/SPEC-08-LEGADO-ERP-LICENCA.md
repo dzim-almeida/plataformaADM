@@ -2,12 +2,19 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Backlog (revisada em 2026-12-23) |
 | Lugar        | Sistema novo: `modulos/legado-erp/licenca/` e um carimbo novo em `plataforma/seguranca/` |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | SPEC-04 (gravações), SPEC-07 |
 | Bloqueia     | SPEC-12 |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-11, D-15; F9, F10, F11; regra `strangler-migration` §6 ("não melhorar a resposta"); regra `legacy-server` §2 (três formatos de erro); skill `strangler` §4; exemplo: `legado-erp/backup/` |
+
+> **Revisão 1 (2026-12-23) — rotas antigas fora do guard global até a SPEC-15 (SPEC-03, D4).**
+> 1. O heartbeat antigo tem token, então o guard global da licença também o enxerga. O carimbo novo
+>    `'erp-legado-opcional'` fica de fora sozinho, porque o guard só age no carimbo `'erp'` (P-08, respondida): sem isso, uma licença suspensa receberia `403 LICENCA_SUSPENSA` no lugar do `400`
+>    da gravação H9.
+> 2. A plataforma continua só com assinatura e versão: o carimbo novo não faz a plataforma conhecer a licença.
+> 3. A linha de log ganha o campo `semHwid: true` e vale para conectar **e** validar, como a D-11 (fechada) e a SPEC-12 pedem.
 
 **Pré-requisitos pendentes:** nenhum para construir. Para a virada, os da SPEC-12.
 
@@ -26,7 +33,7 @@ verdes contra o adaptador.
 - Dois controllers (`/erp` e `/licenca`), finos, chamando a mesma tradução.
 - `traduzir-licenca.ts`: resultado e erro da SPEC-06 → corpo e status antigos (tabela da SPEC-05 §6.6).
 - Carimbo novo `@RotaDoErpLegadaTokenOpcional()`: o heartbeat antigo aceita **com ou sem** token (LIC-09 do legado).
-- Registro no log de cada conectar e validar **sem HWID** (`semHwid: true`, com a versão do ERP, se veio), para decidir D-11.
+- Registro no log de cada conectar e validar **sem HWID** (`semHwid: true`, com a versão do ERP, se veio), para saber quando a rota antiga pode passar a recusar (D-11: zero por uma semana).
 - `index.ts` da licença exporta os casos de uso usados aqui.
 
 **Fora do escopo**
@@ -48,7 +55,7 @@ verdes contra o adaptador.
 | `plataforma/seguranca/decorators.ts` | alterar | `RotaDoErpLegadaTokenOpcional` (carimbo `'erp-legado-opcional'`) |
 | `plataforma/seguranca/guarda-de-rotas.ts` | alterar | Caso novo: sem `Authorization` → `req.erp = null`; com → confere como o `erp-legado` |
 | `plataforma/seguranca/testes/guarda-de-rotas.test.ts` | alterar | Casos do carimbo novo |
-| `legado-erp/testes/contrato/licenca/adaptador-confere.integracao.test.ts` | criar | Gravações × adaptador |
+| `legado-erp/testes/contrato/licenca/adaptador-confere.integracao.test.ts` | criar | Gravações × adaptador, com o app completo (o guard global ligado) |
 | `legado-erp/testes/traduzir-licenca.test.ts` | criar | Unidade da tradução |
 
 ## 4. Contrato da API
@@ -79,6 +86,9 @@ Nenhum dado próprio: grava pelos casos de uso (SPEC-06/07). Nenhum evento.
 | conectar, validar, desconectar, chave-publica | `@RotaPublica()` | No legado são `@Public()` sem guard |
 | heartbeat | `@RotaDoErpLegadaTokenOpcional()` | `ErpLicencaGuardOpcional` (LIC-09 do legado) |
 
+**Guard global da licença:** conectar, validar, desconectar e chave-publica são públicas, sem `req.erp`, e ele as deixa passar. O
+heartbeat com token preenche `req.erp`, então quem o tira da checagem é o carimbo. Esta exceção acaba na SPEC-15 (**P-10**).
+
 No heartbeat com token, o controller confere `hwidRevogado` do token **antes** do caso de uso (o guard do legado faz isso,
 `erp-licenca.guard.ts:55-61`) e responde `401 { codigo: 'LICENCA_HWID_REVOGADO', message: 'Esta máquina não é mais o servidor desta licença.' }`.
 
@@ -107,7 +117,8 @@ export function erroDoConectarAntigo(erro: ErroDeNegocio): { status: number; cor
 
 ### 6.3. Log do "sem HWID" (D-11)
 
-Uma linha `info` do diário da licença: `{ evento: 'conectar_sem_hwid', rota, licencaId, versaoErp }`. **Sem** a chave.
+Uma linha `info` do diário da licença, no conectar e no validar: `{ evento: 'licenca_sem_hwid', semHwid: true, rota, licencaId, versaoErp }`.
+`rota` diz qual das duas foi. **Sem** a chave.
 
 ## 7. Decisões desta spec
 
@@ -116,14 +127,15 @@ Uma linha `info` do diário da licença: `{ evento: 'conectar_sem_hwid', rota, l
 
 ## 8. Ajustes em outras specs
 
-Nenhum.
+- SPEC-15: é onde a exceção das rotas antigas acaba (**P-10**).
 
 ## 9. Critérios de aceite
 
 - [ ] `adaptador-confere` verde para **todas** as gravações da SPEC-04 (inclusive as gêmeas).
 - [ ] `legado-confere` continua verde (o legado não mudou).
 - [ ] `fronteiras`: o `legado-erp` importa só `../licenca` (`index.ts`); ninguém importa o `legado-erp`.
-- [ ] A linha `conectar_sem_hwid` aparece no cenário C3 e não tem a chave.
+- [ ] A linha `licenca_sem_hwid`, com `semHwid: true`, aparece no cenário C3 e num validar sem HWID, e não tem a chave.
+- [ ] Com o guard global ligado, H7 (`401`), H9 (`400`) e H3 (`400`) saem no formato antigo.
 
 ## 10. Casos de teste
 
@@ -140,3 +152,6 @@ Nenhum.
 
 **`guarda-de-rotas.test.ts`**
 7. `'erp-legado-opcional'` sem cabeçalho → passa com `req.erp = null`; token ruim → `401 Token de licença inválido ou expirado.`
+
+**App completo (guard global ligado)**
+8. Heartbeat antigo com token de licença `SUSPENSA` → `400` com a mensagem antiga, nunca `403 LICENCA_SUSPENSA`.

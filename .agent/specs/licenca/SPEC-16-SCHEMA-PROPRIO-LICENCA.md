@@ -2,12 +2,15 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (**bloqueada**) |
+| Status       | Backlog (revisada em 2026-12-23; **bloqueada**) |
 | Lugar        | Sistema novo (`apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/`, `modulos/licenca/infra/`) |
 | Fase         | 5 · Licença (bloco D) — só executável depois das fases 4 e 6 |
 | Dependências | SPEC-15; fase 4 (`identidade` e catálogo fora do legado); fase 6 (`cobranca` fora do legado) |
 | Bloqueia     | Nada nesta série |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-02, D-03; `prisma/schema.prisma:297-349` (`Licenca` e as 14 relações), `:353` (`licencas_historico`), `:438` (`licencas_sessoes`), `:462` (`licencas_hwids_revogados`), `:1032` (`licencas_modulos_extras`); `apps/api/prisma/schema.prisma:17` (`schemas = ["fiscal"]`); regra `backend-architecture` §4 |
+
+> **Revisão 1 (2026-12-23) — conferida contra o acordo §2.1.** A D-02 está fechada e confirma o bloqueio até as fases 4 e 6. Quando
+> desbloquear, o guard global e o `obterDireitos` não mudam: eles falam com as portas, e só o `infra/` troca de tabela.
 
 **Pré-requisitos pendentes (todos abertos em 2026-12-23):**
 - Fase 4: `clientes`, `planos`, `modulos` e `plano_modulos` com dono novo (a licença aponta para eles).

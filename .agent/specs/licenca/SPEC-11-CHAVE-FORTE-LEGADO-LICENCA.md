@@ -2,12 +2,15 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (**espera a P-01**) |
+| Status       | Backlog (revisada em 2026-12-23; **espera a P-01**) |
 | Lugar        | Legado (`packages/database`, `apps/server/src/features/cliente`, `apps/server/src/features/financeiro`) |
 | Fase         | 5 · Licença (bloco B, independente) |
 | Dependências | Resposta da P-01 (time do ERP); SPEC-05 §6.4 (o mesmo formato no sistema novo) |
 | Bloqueia     | Nada |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-10, P-01; achado **S1**; geradores fracos em `apps/server/src/features/cliente/cliente.service.ts:149`, `apps/server/src/features/financeiro/financeiro.service.ts:299`, `packages/database/src/repositories/licenca.repository.ts:94` |
+
+> **Revisão 1 (2026-12-23) — D-10 fechada (acordo §2.1).** O formato está decidido; a spec continua parada só pela **P-01**. Corrigido o §1:
+> o legado cria licenças até as fases 2, 4 e 6, e não "até a SPEC-13 virar" (a SPEC-13 deixa `criar` e `renovar` no legado).
 
 **Pré-requisitos pendentes:** **P-01** — o ERP aceita (digitar, colar, guardar, mostrar) uma chave de 38 caracteres
 (`START-` + 32)? Sem a resposta, a spec não começa.
@@ -18,7 +21,8 @@
 
 ## 1. Objetivo
 
-Fechar a parte "chave fraca" do achado **S1** no legado, que continua criando licenças até a SPEC-13 virar: as três criações
+Fechar a parte "chave fraca" do achado **S1** no legado, que continua criando licenças depois desta série
+(`criar` e `renovar` até a fase 2, o cadastro até a fase 4, o financeiro até a fase 6): as três criações
 de chave passam a usar **um gerador só**, com 128 bits. As chaves antigas continuam valendo.
 
 ## 2. Escopo

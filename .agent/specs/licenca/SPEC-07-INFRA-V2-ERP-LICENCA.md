@@ -2,14 +2,22 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Backlog (revisada em 2026-12-23) |
 | Lugar        | Sistema novo: `modulos/licenca/{infra,http}/`, `modulos/licenca/config.ts` e um carimbo novo em `plataforma/seguranca/` |
 | Fase         | 5 · Licença (bloco B) |
-| Dependências | SPEC-03 (guard do `/v2`), SPEC-06 |
+| Dependências | SPEC-03 (guard global e carimbos da licença), SPEC-06 |
 | Bloqueia     | SPEC-08, SPEC-09, SPEC-13 |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-02, D-11, D-13, D-14, D-16; F10, F12, F13; plano §6.1 (S1, S3, S6); regra `api-contract` §2 a §6; regra `backend-architecture` §3 (exemplo do controller) e §6 |
 
-**Pré-requisitos pendentes:** D-13 (limite de 20/min por IP), D-14 (mesma chave privada do legado), D-16 (nomes das rotas).
+> **Revisão 1 (2026-12-23) — guard global da licença (SPEC-03 revisada).**
+> 1. A segurança do heartbeat e do encerrar vem do **guard global da licença**, que mora no módulo licença. A plataforma só confere
+>    assinatura do token, versão do ERP e JWT do admin: não há porta da licença nela, e nenhuma rota daqui tem guard próprio.
+> 2. O heartbeat leva `@PermiteCarencia()` e o encerrar leva `@SemVerificacaoDeLicenca(motivo)` (SPEC-03, D5 e D8).
+> 3. O carimbo `@RotaDoErpSemToken()` **quebra** o teste `apps/api/testes/rotas-do-erp-padrao.test.ts`, que hoje exige `@RotaDoErp()` em
+>    toda rota `v2/erp/*`. O teste entra em "Arquivos afetados".
+> 4. D-11, D-13, D-14 e D-16 estão fechadas.
+
+**Pré-requisitos pendentes:** nenhuma decisão. A SPEC-03 precisa estar pronta.
 Portão A **não** é preciso para construir: as rotas ficam desligadas (`LICENCA_ROTAS_ATIVAS=false`) e o ERP ainda não as chama.
 
 ## 1. Objetivo
@@ -42,7 +50,8 @@ chave privada obrigatória no boot quando as rotas estão ligadas (S3).
 | `licenca/config.ts` | criar | §6.3 (`ParteDaConfiguracao`, como `backup/config.ts`) |
 | `licenca/http/erp-licenca.controller.ts` | criar | As 5 rotas (§4) |
 | `licenca/http/esquemas.ts` | criar | Entrada e saída Zod |
-| `licenca/licenca.module.ts` | alterar | Liga portas, controller e config |
+| `licenca/licenca.module.ts` | alterar | Liga portas, controller e config. O `APP_GUARD` da SPEC-03 não muda |
+| `apps/api/testes/rotas-do-erp-padrao.test.ts` | alterar | Aceitar `erp-sem-token` sob `v2/erp/`, só nas três rotas listadas pelo nome (conectar, validar e chave pública). Qualquer outra continua exigindo `@RotaDoErp()` |
 | `licenca/index.ts` | alterar | Exporta `configuracaoDaLicenca` |
 | `app.module.ts` | alterar | Junta a parte de config da licença |
 | `plataforma/seguranca/decorators.ts` | alterar | `RotaDoErpSemToken` (carimbo `'erp-sem-token'`) |
@@ -62,8 +71,8 @@ Com `LICENCA_ROTAS_ATIVAS=false`, todas respondem `503 LICENCA_ROTAS_DESLIGADAS`
 |------|-----------|-------|---------|
 | `POST /v2/erp/conexoes` | `@RotaDoErpSemToken()` + 20/min por IP | `{ chave, hwid, nomeComputador? }` | `201 { data: Conexao }` |
 | `POST /v2/erp/validacoes` | `@RotaDoErpSemToken()` + 20/min por IP | `{ chave, hwid }` | `200 { data: Validacao }` |
-| `POST /v2/erp/heartbeats` | `@RotaDoErp()` | vazio (licença e máquina vêm do token) | `200 { data: { ok: true } }` |
-| `POST /v2/erp/conexoes/encerrar` | `@RotaDoErp()` | vazio | `200 { data: { encerrada: true } }` |
+| `POST /v2/erp/heartbeats` | `@RotaDoErp()` + `@PermiteCarencia()` | vazio (licença e máquina vêm do token) | `200 { data: { ok: true } }` |
+| `POST /v2/erp/conexoes/encerrar` | `@RotaDoErp()` + `@SemVerificacaoDeLicenca('A loja precisa poder sair mesmo com a licença recusada.')` | vazio | `200 { data: { encerrada: true } }` |
 | `GET /v2/erp/chave-publica` | `@RotaDoErpSemToken()` | — | `200 { data: { chavePublicaPem } }` |
 
 ```ts
@@ -79,8 +88,18 @@ Com `LICENCA_ROTAS_ATIVAS=false`, todas respondem `503 LICENCA_ROTAS_DESLIGADAS`
 **Erros** (`{ erro: { codigo, mensagem, detalhes } }`): `404 LICENCA_NAO_ENCONTRADA`; `403 LICENCA_TRANSFERIDA`, `LICENCA_VENCIDA`,
 `LICENCA_SUSPENSA`, `LICENCA_REVOGADA`, `LICENCA_BLOQUEADA`, `LICENCA_AGUARDANDO`; `409 LIMITE_DISPOSITIVOS` (`detalhes: null`,
 mensagem com o limite); `404 SESSAO_INEXISTENTE` (heartbeat sem sessão e sem vaga é `409 LIMITE_DISPOSITIVOS`); `422` corpo inválido
-(inclui `hwid` ausente, D-11); `429 LIMITE_EXCEDIDO` (código que o filtro da plataforma já usa); no heartbeat e no encerrar,
-os `401`/`403` do guard (SPEC-03).
+(inclui `hwid` ausente, D-11); `429 LIMITE_EXCEDIDO` (código que o filtro da plataforma já usa).
+
+**O que o guard global faz em cada rota (SPEC-03):**
+
+| Rota | Guard global | Recusas dele |
+|------|--------------|--------------|
+| `conexoes`, `validacoes`, `chave-publica` | Deixa passar: o carimbo não é `'erp'` (P-08). Quem recusa é o caso de uso | — |
+| `heartbeats` | Confere máquina, existência, status e vencimento, aceitando carência. Não exige módulo | `401 LICENCA_HWID_REVOGADO`, `404 LICENCA_NAO_ENCONTRADA`, `403 LICENCA_<STATUS>`, `403 LICENCA_VENCIDA` |
+| `conexoes/encerrar` | Dispensado (D8). O token ainda é conferido pela plataforma | — (o caso de uso responde `404 LICENCA_NAO_ENCONTRADA` se a licença não existe) |
+
+Diferença para a rota antiga: licença `ATIVA` com a data vencida e sem carência recebe `403 LICENCA_VENCIDA` no heartbeat do `/v2`; o
+heartbeat antigo só olha o status e aceita até a rotina da madrugada marcar `VENCIDA` (item 14 do `DIFERENCAS-PARA-O-ERP.md`).
 
 No `/v2` o validar recusa com **erro** (`403 LICENCA_<X>`), não com `valida: false`: o formato antigo é só da rota antiga.
 
@@ -124,6 +143,9 @@ async ocuparVagaSeCouber(licencaId: string, hwid: string, limite: number, nomeCo
 
 `porChave` e `porId` reaproveitam as consultas de `obterDireitos` (SPEC-01) mais `planos.nome`.
 
+**Sem cache aqui.** Estas leituras vão sempre ao banco. O cache de fatos de 30 s é só do guard global (SPEC-03 §6.3); contar vaga com
+dado guardado deixaria passar do limite.
+
 ### 6.2. Assinatura (`assinador-rs256.ts`)
 
 - `jsonwebtoken` (já é dependência do `apps/api`), `algorithm: 'RS256'`, `expiresIn` em segundos (SPEC-05 §6.5).
@@ -139,6 +161,30 @@ async ocuparVagaSeCouber(licencaId: string, hwid: string, limite: number, nomeCo
 | `LICENCA_ROTAS_ATIVAS` | `booleano` da plataforma, padrão `false` |
 | `LICENCA_PRIVATE_KEY` | Texto base64. **Obrigatória** quando `LICENCA_ROTAS_ATIVAS=true` (o boot falha com "LICENCA_PRIVATE_KEY é obrigatória com LICENCA_ROTAS_ATIVAS=true.") |
 
+Os carimbos no controller (trecho):
+
+```ts
+@Post('heartbeats')
+@HttpCode(200) //        POST responde 201 por padrão; aqui nada é criado para quem chama
+@RotaDoErp() //          a plataforma confere a assinatura do token e a versão do ERP
+@PermiteCarencia() //    o guard da licença aceita licença vencida que ainda está na carência
+heartbeat(@LicencaDoErp() licenca: LicencaDoToken) {
+  // A licença e a máquina vêm do token assinado, nunca do corpo: ninguém bate heartbeat por outra loja.
+  return this.registrarHeartbeat.executar({ licencaId: licenca.licencaId, hwid: licenca.hwid, doToken: licenca })
+}
+
+@Post('conexoes/encerrar')
+@HttpCode(200) //        encerrar não cria nada
+@RotaDoErp() //          o token continua obrigatório: só a própria loja encerra a própria sessão
+@SemVerificacaoDeLicenca('A loja precisa poder sair mesmo com a licença recusada.') // dispensa o guard da licença (D8)
+async encerrar(@LicencaDoErp() licenca: LicencaDoToken) {
+  // Procura pelo id do token (SPEC-06 §6.5), porque o corpo desta rota é vazio.
+  const { encontrada } = await this.desconectarErp.executar({ licenca: { licencaId: licenca.licencaId }, hwid: licenca.hwid })
+  if (!encontrada) throw licencaNaoEncontrada() // 404 LICENCA_NAO_ENCONTRADA (dominio/erros.ts)
+  return { encerrada: true } //                    a plataforma embrulha em { data }
+}
+```
+
 ### 6.4. Limite de tentativas (S6)
 
 `@Throttle({ default: { limit: 20, ttl: 60_000 } })` do `@nestjs/throttler` (já instalado, `seguranca.module.ts:10`) em
@@ -153,6 +199,7 @@ o `infra/nginx/proxy-comum.conf:5` manda o `X-Forwarded-For`).
 
 ## 8. Ajustes em outras specs
 
+- `DIFERENCAS-PARA-O-ERP.md`: itens 14 a 16 (heartbeat e encerrar do `/v2`).
 - Regra `backend-architecture` §3: o exemplo cita `@LimiteDeTentativas({ porMinuto: 5 })`, que não existe; o padrão do projeto é
   `@Throttle` (proposta de ajuste no relatório, a regra é do time).
 
@@ -161,6 +208,8 @@ o `infra/nginx/proxy-comum.conf:5` manda o `X-Forwarded-For`).
 - [ ] As 5 rotas respondem conforme §4 (teste HTTP com PostgreSQL real).
 - [ ] Token do `/v2/erp/conexoes` é aceito pelo `verificarTokenDoErp` da plataforma e por `jwt.verify` com a chave pública de teste
       (o mesmo que o legado faz).
+- [ ] Nenhum `@UseGuards` nas rotas da licença, e `plataforma/` não importa `modulos/` (`fronteiras`).
+- [ ] `rotas-do-erp-padrao.test.ts` verde, com as três exceções listadas pelo nome.
 - [ ] Corrida: 5 conectar ao mesmo tempo numa licença de 2 vagas → exatamente 2 sessões.
 - [ ] Boot falha sem `LICENCA_PRIVATE_KEY` com rotas ligadas, e com chaves que não formam par.
 - [ ] `openapi:conferir` "em dia"; `fronteiras` sem violação; `typecheck` ok.
@@ -191,4 +240,9 @@ o `infra/nginx/proxy-comum.conf:5` manda o `X-Forwarded-For`).
 16. `POST /v2/erp/heartbeats` sem token → `401`; com token e sessão → `200`.
 17. `POST /v2/erp/conexoes/encerrar` → sessão some.
 18. `GET /v2/erp/chave-publica` → o PEM de teste.
-19. `LICENCA_ROTAS_ATIVAS=false` → `503 LICENCA_ROTAS_DESLIGADAS` nas 5.
+19. `LICENCA_ROTAS_ATIVAS=false` → `503 LICENCA_ROTAS_DESLIGADAS` nas 5 (heartbeat e encerrar chamados com token válido de licença
+    `ATIVA`, porque os guards rodam antes).
+20. Heartbeat com licença `VENCIDA` em carência → `200` (`@PermiteCarencia()`); sem carência → `403 LICENCA_VENCIDA`.
+21. Heartbeat com licença `REVOGADA` → `403 LICENCA_REVOGADA`; com máquina revogada → `401 LICENCA_HWID_REVOGADO`.
+22. Encerrar com licença `REVOGADA`, e com máquina revogada → `200`, e a sessão some (D8). Sem token → `401`.
+23. Conectar sem token não consulta o cache do guard: licença reativada agora mesmo conecta na hora.

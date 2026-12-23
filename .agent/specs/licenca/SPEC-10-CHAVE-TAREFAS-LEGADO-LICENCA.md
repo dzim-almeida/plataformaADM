@@ -2,12 +2,14 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Backlog (revisada em 2026-12-23) |
 | Lugar        | Legado (`apps/server/src/features/cron/cron.service.ts`, `apps/server/.env.example`) |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | Nenhuma para construir |
 | Bloqueia     | SPEC-12 |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-20; `cron.service.ts:108-110` (a chave igual do backup, `BACKUP_TAREFAS_NO_LEGADO`), `:112-131` (GC das sessões), `:133-146` (marcar vencidas); regra `strangler-migration` (o legado só recebe bug, segurança e o que a migração pede); exemplo: BKP-06 |
+
+> **Revisão 1 (2026-12-23) — conferida contra o acordo §2.1.** A D-20 está fechada. Nenhuma mudança no desenho.
 
 **Pré-requisitos pendentes:** nenhum. A chave só é usada na janela da virada (SPEC-12).
 

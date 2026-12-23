@@ -135,6 +135,7 @@ Registradas a partir das respostas do dono. Quando uma decisão aqui contraria u
 | D-14 | `LICENCA_PRIVATE_KEY` obrigatória no boot quando as rotas da licença estão ligadas, a mesma chave do legado | Resposta do dono (Bloco B) |
 
 **Ainda abertos:** D-18 e D-19 (Blocos C e D), P-01 (time do ERP: aceita chave de 38 caracteres? bloqueia a SPEC-11), P-02 (módulo NFE-base, bloqueia a SPEC-02) e P-03.
+A revisão das SPEC-04 a SPEC-16 (2026-12-23) abriu a P-04 e as P-06 a P-13 (§6). A P-07, a P-08, a P-09 e a P-13 foram respondidas no mesmo dia; seguem abertas a P-04, a P-06, a P-10, a P-11 e a P-12.
 
 ## 3. Consequências
 
@@ -163,6 +164,51 @@ As decisões marcadas **(decisão do dono)** acima. Além delas:
 - P-02 Algum módulo com `incluidoPorPadrao = true` é `NFE` em produção? O dono pode conferir com `scripts/auditar-modulos.ts` (D-07).
 - P-03 O acordo da licença citado nos comentários (D-04, D-37, D-38, "ADR-004") existe em outro lugar? Se existir, vale trazer para `docs/licenca/` (F21).
 
+### 6.1. Perguntas abertas na revisão das SPEC-04 a SPEC-16 (2026-12-23)
+
+Nenhuma reabre uma decisão fechada: são pontos em que duas decisões, ou uma decisão e o código, não combinam. A recomendação é do agente;
+**vale só depois da resposta do dono**. (A SPEC-02 já citava a P-04 e a P-06, mas elas não estavam escritas em lugar nenhum. O número P-05
+não foi usado. O fato F23, citado nas SPEC-02 e 03, também não está na tabela da §1.2: é "a ponte `/erp/fiscal/*` está em produção".)
+
+- **P-04 — O nginx real da VPS pode ser versionado?** O `rotas.conf` do repositório ainda manda `/erp/fiscal/` para o legado, mas a ponte está
+  em produção no sistema novo. Publicar o arquivo do repositório tiraria a emissão da NotaBig. *Recomendação:* o dono copia a configuração
+  real para `infra/nginx/` antes de qualquer virada. **Bloqueia:** SPEC-12 e SPEC-14 (e a SPEC-02, que já a citava).
+- **P-06 — Quantas notas o sistema novo já emitiu em produção?** Citada pela SPEC-02 como conferência antes de trocar o adaptador do
+  fiscal. **Bloqueia:** SPEC-02.
+- **P-07 — O que protege as rotas antigas quando os guards do fiscal e do backup saírem?** A SPEC-03 apaga o `ErpFiscalGuard` e o
+  `MaquinaNaoRevogadaGuard`, e a D4 deixa as rotas antigas fora do guard global. Mas são esses dois guards que protegem as rotas antigas
+  hoje (`legado-erp/fiscal/nfe-legado.controller.ts:33`, `config-legado.controller.ts:27`, `legado-erp/backup/erp-backup-legado.controller.ts:27`).
+  Fazendo as duas coisas, a ponte do fiscal **em produção** ficaria sem conferir máquina revogada, status, vencimento e módulo NFE, e sem o
+  emitente que o guard descobre. *Recomendação:* (a) tirar os guards só dos controllers do `/v2` e mantê-los, com
+  `exigirDireitoFiscal`, só para as rotas antigas até a SPEC-15. Alternativa: (b) pôr as rotas antigas no guard global já, com tradução para
+  o formato antigo (contraria a D4). A (a) muda o critério de aceite da SPEC-03 que pede `grep` sem resultado. **Bloqueia:** SPEC-03.
+  **Respondida pelo dono (2026-12-23):** opção (a): os guards saem só do `/v2` e ficam nas rotas antigas até a SPEC-15.
+- **P-08 — Como o guard global pula as rotas antigas?** O código da SPEC-03 §6.2 confere toda rota que tenha `req.erp`, e as antigas têm: do
+  jeito escrito, a D4 não acontece. *Recomendação:* o guard lê o carimbo da plataforma (`QUEM_PODE_CHAMAR`) e só age quando ele é `'erp'`.
+  **Bloqueia:** SPEC-03 e SPEC-08.
+  **Respondida pelo dono (2026-12-23):** o guard lê o carimbo da plataforma e só age em `'erp'`.
+- **P-09 — O que o backup do `/v2` responde com licença recusada?** A tabela da SPEC-03 §4 diz que hoje é `403 LICENCA_<STATUS>`, mas isso é só
+  o fiscal. No backup (`backup/dominio/direito-ao-backup.ts`, `aplicacao/consultar-status.ts`, `confirmar-envio.ts`): envio e restauração
+  respondem `403 BACKUP_PLANO_INATIVO`; o `status` responde **`200`** com `planoPermiteBackup: false` e o motivo; e o `confirmar` nem olha a
+  licença. Com o guard global, os três viram `403 LICENCA_<STATUS>`: o ERP perde a tela que explica o bloqueio, e um envio já feito
+  quando a licença é suspensa não consegue ser confirmado. *Recomendação:* aceitar o código novo no envio e na restauração, e
+  dispensar `status` e `confirmar` com `@SemVerificacaoDeLicenca(motivo)`, mantendo neles a conferência de máquina revogada.
+  **Bloqueia:** SPEC-03.
+  **Respondida pelo dono (2026-12-23):** `status` e `confirmar` continuam como hoje, ainda recusando máquina revogada; envio e restauração passam a `403 LICENCA_<STATUS>`. Na SPEC-03 virou o carimbo `@SemConferirSituacao(motivo)`, porque o `@SemVerificacaoDeLicenca` não confere nem a máquina.
+- **P-10 — O que acontece com as rotas antigas na SPEC-15?** A D4 diz "fora até a SPEC-15"; a D-15 diz que a resposta das rotas antigas
+  é idêntica ao legado. Entrar no guard global muda respostas gravadas (ex.: `BACKUP_PLANO_INATIVO`). *Recomendação:* na SPEC-15 elas
+  passam a usar a regra da licença com o erro **traduzido** para o formato antigo pelo `legado-erp`; os contratos continuam verdes.
+  **Bloqueia:** parte da SPEC-15.
+- **P-11 — Máquina revogada no heartbeat do `/v2`: um código ou dois?** O guard responde `401 LICENCA_HWID_REVOGADO`; se a revogação aconteceu
+  há menos de 30 s, o cache ainda não sabe e quem recusa é o caso de uso, com `403 LICENCA_TRANSFERIDA`. *Recomendação:* no heartbeat do
+  `/v2`, o controller traduz para o mesmo `401 LICENCA_HWID_REVOGADO`; `LICENCA_TRANSFERIDA` fica só no conectar e no validar.
+  **Bloqueia:** nada na construção; responder antes de o `/v2` receber tráfego.
+- **P-12 — Qual o texto da mensagem única (D2)?** A D2 decidiu que há uma só, mas não o texto. A proposta está na SPEC-05 §6.6. **Bloqueia:**
+  o tráfego nas rotas `/v2`, não a construção.
+- **P-13 — O teste 10 da SPEC-03 contradiz a D7?** Ele espera que a licença reativada passe já na chamada seguinte. Com o cache de fatos, ela
+  continua recusada por até 30 s, que é o que a D7 aceitou. *Recomendação:* reescrever o teste 10 para "31 s depois, passa".
+  **Bloqueia:** SPEC-03 (só o texto do teste).
+
 ## 7. Fora do escopo (registrado)
 
 - Login, auto-cadastro, usuário do ERP: fase 4 (`identidade`), D-18.
@@ -170,3 +216,4 @@ As decisões marcadas **(decisão do dono)** acima. Além delas:
 - E-mails da licença (aviso de troca, chave renovada, alerta de vencimento): fase 2 (`comunicacao`), D-20.
 - Telas do painel (`apps/web/src/app/dispositivos/`, `ModalDetalhe.tsx`): fora desta série.
 - Cotas por módulo no `obterDireitos` (o plano cita "cotas"): sem consumidor hoje (a FIS-10 foi arquivada). Entra quando alguém precisar.
+  **Respondida pelo dono (2026-12-23):** o teste 10 foi reescrito; a D7 não muda.

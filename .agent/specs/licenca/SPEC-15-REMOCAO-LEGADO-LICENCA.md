@@ -2,14 +2,19 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Backlog (revisada em 2026-12-23) |
 | Lugar        | Legado (`apps/server/src/features/dispositivos`, `features/erp`, `features/modulo`, `features/cron`, `packages/database`, `packages/schemas`) |
 | Fase         | 5 · Licença (bloco D) |
 | Dependências | SPEC-12 e SPEC-14 viradas e estáveis por 7 dias cada |
 | Bloqueia     | SPEC-16 |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-18, D-19, F15, F22; regra `strangler-migration` (remover só depois da observação); exemplo: BKP-08 |
 
-**Pré-requisitos pendentes:** as duas viradas estáveis. A remoção é **parcial**: o que a `identidade` (fase 4), a
+> **Revisão 1 (2026-12-23) — a exceção das rotas antigas termina aqui (SPEC-03, D4).** As rotas `@RotaDoErpLegada` ficam fora do guard global
+> da licença "até a SPEC-15", mas a versão anterior desta spec não dizia nada sobre isso. O **como** encosta no contrato idêntico das
+> rotas antigas (D-15) e está na pergunta **P-10**. Sem a resposta, a parte da §2 marcada com P-10 não começa; o resto pode andar.
+> A tabela "Fica no legado" segue as recomendações da D-18 e da D-19, ainda **abertas**.
+
+**Pré-requisitos pendentes:** as duas viradas estáveis; D-18 e D-19 respondidas; **P-10** para o fim da exceção das rotas antigas. A remoção é **parcial**: o que a `identidade` (fase 4), a
 `comunicacao` (fase 2) e a `cobranca` (fase 6) ainda usam fica.
 
 > **Remoção parcial:** apagar do legado só o código que nenhuma rota do legado usa mais depois das viradas. Apagar demais
@@ -45,6 +50,17 @@ escrito o que fica e por quê.
 | `ErpLicencaGuard` e `ErpLicencaGuardOpcional` | Rotas do fiscal, backup e usuário que ainda estiverem no legado | Quando a última delas virar |
 | Alerta de vencimento por e-mail no cron | — | Fase 2 |
 
+**Fim da exceção D4, no sistema novo (espera a P-10)**
+
+| Rotas antigas no `legado-erp` | Hoje | Depois |
+|-------------------------------|------|--------|
+| 11 do fiscal (`/erp/fiscal/*`, **em produção**) | Fora do guard global | Conforme a P-10 |
+| 4 do backup (`/erp/backup/*`) | Fora do guard global | Conforme a P-10 |
+| Heartbeat (`/erp/heartbeat` e `/licenca/heartbeat`) | Fora do guard global | Conforme a P-10 |
+
+Com a exceção encerrada, saem também o `ErpFiscalGuard`, o `MaquinaNaoRevogadaGuard`, o `ConferirMaquina`, o `ResolverEmitente` e o
+`exigirDireitoFiscal`, que a SPEC-03 manteve só para estas rotas (P-07). **Nunca antes:** eles protegem a emissão em produção.
+
 **Fora do escopo:** tabelas e dados (SPEC-16).
 
 ## 3. Arquivos afetados
@@ -56,7 +72,8 @@ servidor (`test/erp/login-bloqueio.test.ts`, `test/licenca/licenca-troca-servido
 
 ## 4. Contrato da API
 
-As rotas removidas já não chegam ao legado (o nginx as manda para o sistema novo). Nenhuma mudança para o ERP ou o painel.
+As rotas removidas já não chegam ao legado (o nginx as manda para o sistema novo). Nenhuma mudança para o ERP ou o painel **pela remoção**.
+O fim da exceção D4 pode mudar respostas das rotas antigas: depende da P-10 e, se mudar, entra antes no `DIFERENCAS-PARA-O-ERP.md`.
 
 ## 5. Dados e eventos
 
@@ -86,6 +103,7 @@ Nenhum.
 - [ ] Login do ERP (`/erp/auth/login`) continua funcionando (teste do legado e verificação manual).
 - [ ] `tsc` do legado e `npm test --workspace=apps/server` verdes; `npm run test:api` verde.
 - [ ] SUMMARY da licença atualizado.
+- [ ] A exceção D4 encerrada como a P-10 decidir, com os contratos do fiscal e do backup verdes, ou adiada com registro no acordo.
 
 ## 10. Casos de teste
 

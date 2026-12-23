@@ -2,19 +2,28 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Backlog (revisada em 2026-12-23) |
 | Lugar        | Infra (`infra/nginx/rotas.conf`, `infra/nginx/README.md`); execução na VPS **pelo dono** |
 | Fase         | 5 · Licença (bloco B, fim) |
-| Dependências | SPEC-08, SPEC-09, SPEC-10; Portão A; fiscal estável pela rota nova |
+| Dependências | SPEC-08, SPEC-09, SPEC-10; Portão A; P-04 (nginx real versionado); fiscal estável pela rota nova |
 | Bloqueia     | SPEC-15 |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-14, D-15, D-21, D-22, D-23; [roteiro](./ROTEIRO-IMPLEMENTACAO.md) §4; `infra/nginx/README.md` ("Virar e voltar um assunto"); regra `strangler-migration` §6; exemplo: BKP-07 |
 
+> **Revisão 1 (2026-12-23) — decisões vigentes e fiscal em produção.**
+> 1. A ponte `/erp/fiscal/*` **já está em produção** no sistema novo e emite pela NotaBig. O processo `api-nova` deixou de ser um processo
+>    sem tráfego: recarregá-lo nesta janela mexe com emissão de nota (§6, passo 5).
+> 2. O `rotas.conf` deste repositório **não** é o da VPS (nele, `/erp/fiscal/` ainda vai para o legado). Publicá-lo como está **devolveria o
+>    fiscal ao legado**. A virada só começa com a configuração real versionada (**P-04**).
+> 3. O código chega à produção por PR ao projeto `aalan-big` (D-22, fechada). Esse PR só é aberto com pedido explícito do dono.
+> 4. A §7, decisão 1, reabria o Portão A. A ADR-001, aceita, já responde: virada só com o Portão A atravessado.
+
 **Pré-requisitos pendentes:**
-- **Portão A** fechado: o ERP ainda não manda `X-ERP-Versao` (as rotas antigas não precisam dele, mas a observação por versão
-  precisa; ver §7, decisão 1).
-- **D-22:** confirmar que o código do fork chega à produção pelos PRs do projeto real e que **LIC-05, 06 e 09 do legado** já
-  estão em produção. Sem isso, a comparação "legado × sistema novo" da semana de observação compara coisas diferentes.
-- **D-23:** fiscal estável em produção pela rota nova há pelo menos 7 dias (D-21: nunca duas viradas de risco alto juntas).
+- **Portão A** ainda não atravessado: o ERP não manda `X-ERP-Versao`. Bloqueia a virada (ADR-001 §2, item 3; ver §7, decisão 1).
+- **P-04:** a configuração real do nginx da VPS versionada em `infra/nginx/`, com `/erp/fiscal/` no destino em que está hoje.
+- **D-22:** as **LIC-05, 06 e 09 do legado** conferidas no projeto real `aalan-big/plataformaADM` (e não na `develop` deste fork), e as
+  SPEC-01 a SPEC-10 em produção por PR àquele projeto. Sem isso, a semana de observação compara coisas diferentes.
+- **D-21 e D-23:** fiscal estável em produção há pelo menos 7 dias, com a data da virada dele confirmada pelo dono, e a troca do
+  adaptador do fiscal (SPEC-02) feita em **outra** janela, também há 7 dias.
 - Fuso da VPS conferido (SPEC-09 §7).
 
 > **Virada:** trocar, no nginx, quem responde uma rota: do legado (`http://legado`, porta 3001) para o sistema novo
@@ -67,6 +76,8 @@ não há corrida entre eles.
 (`/licenca/renovacao/*`) e do auto-cadastro. Um `location /licenca/` viraria tudo junto. Com `=`, só a rota exata vira.
 
 **Antes (no dia anterior):**
+0. Comparar o `rotas.conf` do repositório com o da VPS (`diff`). A única diferença aceita é o bloco novo da licença, ainda em `legado`.
+   Qualquer outra diferença, principalmente em `/erp/fiscal/`, **para a virada**.
 1. Deploy com `LICENCA_ROTAS_ATIVAS=true`, `LICENCA_PRIVATE_KEY` e `LICENCA_PUBLIC_KEY` **iguais às do legado** no
    `apps/api/.env` (sem isso, o token de um lado não vale no outro e a volta deixa de ser segura, D-14).
 2. Conferir, com o `curl` do roteiro, que `GET /v2/erp/chave-publica` devolve a mesma chave do `GET /erp/chave-publica`.
@@ -76,26 +87,29 @@ não há corrida entre eles.
 
 **Na janela (horário de pouco movimento, fora de dia de virada do fiscal ou da cobrança):**
 5. `LICENCA_TAREFAS_NO_LEGADO=false` no `apps/server/.env` e `LICENCA_TAREFAS_ATIVAS=true` no `apps/api/.env`;
-   `pm2 reload infra/pm2.config.js --update-env`.
+   `pm2 reload infra/pm2.config.js --update-env`. **Atenção:** o `api-nova` roda em um processo só e atende a emissão de nota em
+   produção; o `reload` o reinicia, com uma parada curta. Por isso a janela é fora do horário de emissão das lojas. Logo depois,
+   conferir que `GET /erp/fiscal/config` de uma loja responde como antes.
 6. No bloco da licença do `rotas.conf`, trocar `legado` por `api_nova` nas 10 linhas; `sudo nginx -t`;
    `sudo systemctl reload nginx`.
 7. Nos primeiros 15 minutos: acompanhar os logs do `api-nova` (5xx, `LIMITE_DISPOSITIVOS`, `LICENCA_TRANSFERIDA`, `semHwid`).
 
 **Volta (a qualquer momento, menos de um minuto):**
 8. Desfazer o passo 6 (`api_nova` → `legado`), `nginx -t`, `reload`.
-9. Desfazer o passo 5 (as tarefas voltam ao legado).
+9. Desfazer o passo 5 (as tarefas voltam ao legado). Vale o mesmo cuidado com a emissão de nota. O bloco `/erp/fiscal/` **não** é tocado
+   na volta da licença.
 10. Os ERPs conectados continuam: o token do sistema novo vale no legado (mesma chave, D-14).
 
 **Semana de observação** (sinais do [roteiro](./ROTEIRO-IMPLEMENTACAO.md) §4, anotados uma vez por dia no CHANGELOG):
-5xx por rota; p95; chamadas por `X-ERP-Versao` (quando o Portão A abrir); `LIMITE_DISPOSITIVOS` e `LICENCA_TRANSFERIDA` por
+5xx por rota (inclusive `/erp/fiscal/*`, que divide o processo); p95; chamadas por `X-ERP-Versao`; `LIMITE_DISPOSITIVOS` e `LICENCA_TRANSFERIDA` por
 dia comparados com a semana anterior; `conectar` com `semHwid`; nenhuma licença com mais sessões vivas que o limite
 (consulta SQL do roteiro). **Critério de volta:** 5xx acima do legado na semana anterior, qualquer licença acima do limite de
 vagas, ou reclamação de loja que o legado não teria.
 
 ## 7. Decisões desta spec
 
-1. Sem o Portão A, a virada pode acontecer (as rotas antigas não exigem `X-ERP-Versao`), mas a observação fica sem o sinal
-   "por versão". **Decisão do dono** (está na lista do relatório): virar sem o Portão A ou esperar.
+1. A virada **espera o Portão A**, como a ADR-001 (aceita em 2026-12-23) diz: sem `X-ERP-Versao` não dá para medir quem chama as rotas
+   antigas. A versão anterior desta spec deixava a escolha em aberto; a ADR vence.
 2. Virar as 10 rotas juntas, não uma por uma: o ERP chama `conectar` → `heartbeat` → `validar` em sequência e as respostas
    dependem do mesmo estado; dividir não reduz risco.
 
@@ -107,7 +121,8 @@ vagas, ou reclamação de loja que o legado não teria.
 
 - [ ] O bloco do `rotas.conf` existe no repositório apontando para `legado`, com as 10 rotas `location =`.
 - [ ] O `nginx -t` passa com o arquivo (num nginx local).
-- [ ] O roteiro do `README.md` tem os passos 1 a 10.
+- [ ] O roteiro do `README.md` tem os passos 0 a 10.
+- [ ] O `rotas.conf` versionado bate com o da VPS, fora o bloco novo (P-04 respondida).
 - [ ] Depois da virada (dono): 7 dias sem critério de volta, anotados no CHANGELOG.
 
 ## 10. Casos de teste
@@ -116,4 +131,5 @@ Feitos num nginx local antes de entregar, com os dois processos rodando (verific
 1. Com o bloco em `api_nova`, `POST /licenca/conectar` chega no 3002; `PATCH /licenca/<id>/bloquear` continua no 3001.
 2. `POST /licenca/renovacao/planos` e `POST /licenca/auto-cadastro` continuam no 3001.
 3. Volta no meio de um teste: o ERP conectado pelo 3002 faz heartbeat no 3001 com o mesmo token e recebe `200`.
-4. Tarefas: com as duas chaves trocadas, só o sistema novo apaga sessões mortas (contar linhas apagadas em cada log).
+4. Com o bloco virado e desvirado, `/erp/fiscal/config` continua no 3002 (o destino de produção).
+5. Tarefas: com as duas chaves trocadas, só o sistema novo apaga sessões mortas (contar linhas apagadas em cada log).

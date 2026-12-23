@@ -2,16 +2,21 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Backlog (revisada em 2026-12-23) |
 | Lugar        | Sistema novo (testes): `apps/api/src/modulos/legado-erp/testes/contrato/licenca/` e `apps/api/testes/contrato/` |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | PLAT-07 (gravador); LIC-05, LIC-06 e LIC-09 do legado na `develop` (já estão, PR #3) |
 | Bloqueia     | SPEC-08 |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-15, D-22, F10, F19, F20; [ADR-004](../../docs/_arquitetura/adr/ADR-004-CONTRATOS-DO-PORTAO-A-POR-MODULO.md); skill `strangler` §2; spec PLAT-07 §6 |
 
+> **Revisão 1 (2026-12-23) — decisões vigentes (acordo §2.1).** Os cenários não mudam. Muda o pré-requisito do D-22 (a conferência é
+> no projeto real `aalan-big`) e fica escrito que estas rotas estão **fora** do guard global da licença até a SPEC-15 (SPEC-03, D4):
+> quem recusa aqui é o caso de uso, no formato antigo, e não o guard.
+
 **Pré-requisitos pendentes:**
-- D-22: as gravações são feitas contra o legado da `develop`. Antes da virada (SPEC-12), o dono confirma que o legado **em
-  produção** no projeto real tem as LIC-05, 06 e 09 do legado; se não tiver, os cenários afetados são regravados.
+- D-22 (fechada): as gravações são feitas contra o legado da `develop`, e o código chega à produção por PR ao projeto real
+  `aalan-big/plataformaADM`. Antes da virada (SPEC-12), confere-se **naquele projeto** que o legado tem as LIC-05, 06 e 09 do
+  legado; se não tiver, os cenários afetados são regravados. Não bloqueia a construção.
 
 > **Gravação de contrato:** o teste sobe o legado com um banco descartável, faz o pedido do cenário, e salva o pedido e a
 > resposta num arquivo `.json`. Depois, o mesmo arquivo é usado para conferir que o sistema novo responde **igual**.
@@ -56,6 +61,8 @@ O contrato **é** o conteúdo das gravações. Formatos conhecidos do legado que
 - Recusa sem código: `message` do Nest (`BadRequestException('Licença suspensa. Acesso negado.')`).
 - Corpo inválido: `{ erro: 'Dados inválidos', detalhes: [...] }` com 400.
 - O validar recusa com `200` e `valida: false`, nunca com erro HTTP.
+- O heartbeat com token de licença `SUSPENSA` responde `400` (H9), e não o `403 LICENCA_SUSPENSA` do guard global: se uma gravação
+  passar a mostrar o `403` no adaptador, o guard global entrou numa rota antiga por engano (SPEC-03, D4).
 
 ## 5. Dados e eventos
 

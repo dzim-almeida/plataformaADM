@@ -2,7 +2,7 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23, **bloqueada pelas decisões da §0**) |
+| Status       | Backlog (revisão 2 em 2026-12-23; decisões da §0 fechadas) |
 | Lugar        | Sistema novo: `modulos/licenca/` (guard, regra e caso de uso), `modulos/fiscal/` e `modulos/backup/` (saem os guards próprios), `app.module.ts` (ordem dos guards) |
 | Fase         | 5 · Licença (bloco A) |
 | Dependências | SPEC-01 (`obterDireitos`), SPEC-02 (dados pelo `index.ts`) |
@@ -16,6 +16,14 @@
 > 2. **Dois erros de desenho da versão anterior:** (a) ela deixava `VENCIDA` com carência passar, mas o fiscal e o backup
 >    recusam tudo que não é `ATIVA` hoje; (b) o cache guardava o resultado por licença e máquina, mas as rotas exigem coisas
 >    diferentes (um módulo, ou só status), então a mesma licença poderia passar numa rota e ser recusada em outra.
+
+> **Revisão 2 (2026-12-23) — respostas do dono às P-07, P-08, P-09 e P-13 (acordo §6.1).**
+> 1. **P-07:** os guards do fiscal e do backup saem **só das rotas `/v2`**. Nas rotas antigas eles continuam até a SPEC-15, porque são a
+>    proteção da ponte `/erp/fiscal/*`, que está em produção.
+> 2. **P-08:** o guard global lê o carimbo da plataforma e só age quando ele é `'erp'`.
+> 3. **P-09:** `status` e `confirmar` do backup no `/v2` continuam respondendo com licença suspensa ou vencida, mas recusam máquina revogada.
+>    Para isso nasce o carimbo `@SemConferirSituacao(motivo)` (§6.2).
+> 4. **P-13:** o teste 10 passa a aceitar o atraso de até 30 s (D7).
 
 > **Guard** é o porteiro que roda antes da rota. **Carimbo** é um marcador colocado na rota (ex.: `@ExigeModulo('NFE')`) que
 > diz ao guard o que conferir. **Fato** é um dado da licença (status, vencimento, módulos, máquina revogada).
@@ -55,16 +63,18 @@ Em toda rota que usa o token do ERP, o **guard global da licença** confere, nes
 4. o vencimento não passou, sem carência vigente (quando a rota não permite carência);
 5. o módulo que a rota exige está liberado (`@ExigeModulo`).
 
-A plataforma continua verificando assinatura, versão do ERP e JWT do admin. Nenhum módulo tem guard próprio para isso.
+A plataforma continua verificando assinatura, versão do ERP e JWT do admin. No `/v2`, nenhum módulo tem guard próprio para isso; as
+rotas antigas mantêm os guards atuais até a SPEC-15 (P-07).
 
 ## 2. Escopo
 
 **Dentro do escopo**
 - Guard global na licença, registrado com `APP_GUARD` no `LicencaModule`.
 - Regra pura `motivoDeRecusaDoErp` e caso de uso `VerificarAutorizacaoDoErp`, ambos dentro de `modulos/licenca/`.
-- Carimbos publicados pelo `index.ts`: `@ExigeModulo(id)`, `@PermiteCarencia()`, `@SemVerificacaoDeLicenca(motivo)`.
+- Carimbos publicados pelo `index.ts`: `@ExigeModulo(id)`, `@PermiteCarencia()`, `@SemConferirSituacao(motivo)`, `@SemVerificacaoDeLicenca(motivo)`.
 - Cache de **fatos** por 30 s (licença, máquina), e não de resultado (ver §6.3).
-- Retirada dos guards próprios do fiscal (`ErpFiscalGuard`) e do backup (`MaquinaNaoRevogadaGuard`), e da checagem de licença dentro de `exigirDireitoFiscal`.
+- Retirada do `ErpFiscalGuard` e do `MaquinaNaoRevogadaGuard` dos controllers do `/v2`. As classes, o `ResolverEmitente` e o
+  `exigirDireitoFiscal` ficam, sem mudança, só para as rotas antigas (P-07).
 
 **Fora do escopo**
 - Plataforma: assinatura, versão do ERP e JWT do admin não mudam.
@@ -80,17 +90,18 @@ A plataforma continua verificando assinatura, versão do ERP e JWT do admin. Nen
 | `licenca/dominio/autorizacao-do-erp.ts` | criar | `motivoDeRecusaDoErp(fatos, exigencias, agora)`, regra pura |
 | `licenca/aplicacao/verificar-autorizacao-do-erp.ts` | criar | Caso de uso com o cache de fatos de 30 s |
 | `licenca/http/autorizacao-do-erp.guard.ts` | criar | Guard global: lê os carimbos e chama o caso de uso |
-| `licenca/http/carimbos.ts` | criar | `ExigeModulo`, `PermiteCarencia`, `SemVerificacaoDeLicenca` |
+| `licenca/http/carimbos.ts` | criar | `ExigeModulo`, `PermiteCarencia`, `SemConferirSituacao`, `SemVerificacaoDeLicenca` |
 | `licenca/licenca.module.ts` | alterar | `APP_GUARD` com o guard da licença |
-| `licenca/index.ts` | alterar | Exporta os três carimbos |
+| `licenca/index.ts` | alterar | Exporta os quatro carimbos |
 | `app.module.ts` | alterar | Ordem de importação: `SegurancaModule` antes de `LicencaModule` (o guard da licença precisa do `req.erp`) |
-| `fiscal/http/erp-fiscal.guard.ts` | remover | Substituído pelo guard global |
+| `fiscal/http/erp-fiscal.guard.ts` | não muda | Continua só nas rotas antigas até a SPEC-15 (P-07) |
 | `fiscal/http/erp-nfe*.controller.ts` e `erp-fiscal.controller.ts` | alterar | Tira `@UseGuards(ErpFiscalGuard)`; põe `@ExigeModulo('NFE')` nas rotas que emitem; a rota de config não declara o módulo |
-| `fiscal/aplicacao/erp/resolver-emitente.ts` | alterar | Sai a checagem de licença (status, vencimento, NFE); fica a ficha (`EMPRESA_FISCAL_NAO_CONFIGURADA`) e o emitente |
-| `fiscal/dominio/direito-fiscal.ts` | alterar | `exigirDireitoFiscal` sai (as regras viram carimbos) |
-| `backup/http/maquina-nao-revogada.guard.ts` | remover | A máquina revogada passa a ser do guard global |
-| `backup/http/erp-backups.controller.ts` | alterar | Tira `@UseGuards(MaquinaNaoRevogadaGuard)` |
-| `backup/aplicacao/licenca-do-servidor.ts` | alterar | Sai `ConferirMaquina` (a revogação); fica `carregarLicencaDoServidor` (D9) |
+| `fiscal/aplicacao/erp/ler-emitente-da-ficha.ts` | criar | Usado pelo `/v2` (D10): lê a ficha, responde `EMPRESA_FISCAL_NAO_CONFIGURADA` e devolve o emitente. Não confere a licença |
+| `fiscal/aplicacao/erp/resolver-emitente.ts` | não muda | Confere tudo; usado só pelo `ErpFiscalGuard` das rotas antigas (P-07) |
+| `fiscal/dominio/direito-fiscal.ts` | não muda | `exigirDireitoFiscal` fica só para as rotas antigas; sai na SPEC-15 |
+| `backup/http/maquina-nao-revogada.guard.ts` | não muda | Continua só nas rotas antigas até a SPEC-15 (P-07) |
+| `backup/http/erp-backups.controller.ts` | alterar | Tira `@UseGuards(MaquinaNaoRevogadaGuard)`; põe `@SemConferirSituacao(motivo)` em `status` e `confirmar` (P-09) |
+| `backup/aplicacao/licenca-do-servidor.ts` | não muda | `carregarLicencaDoServidor` fica (D9); `ConferirMaquina` fica para o guard das rotas antigas |
 | `plataforma/seguranca/*` | não muda | Só confere assinatura, versão e JWT |
 | `licenca/testes/autorizacao-do-erp.test.ts` | criar | Regra pura |
 | `licenca/testes/verificar-autorizacao-do-erp.test.ts` | criar | Caso de uso com leitura em memória e relógio parado |
@@ -105,7 +116,9 @@ As respostas que mudam dependem de D1, D2 e D3. Até lá, a tabela mostra a **pr
 |----------|------|----------|------------|
 | Máquina revogada | 401 `LICENCA_HWID_REVOGADO` | Igual | — |
 | Licença não existe | 404 `FISCAL_LICENCA_NAO_ENCONTRADA` (fiscal) ou 404 `BACKUP_LICENCA_NAO_ENCONTRADA` (backup) | 404 com um código único (D1) | D1 |
-| Status diferente de `ATIVA` | 403 `LICENCA_<STATUS>` | 403 `LICENCA_<STATUS>` (D5) | D2 (mensagem) |
+| Status diferente de `ATIVA`, ou vencida, no fiscal | 403 `LICENCA_<STATUS>` | 403 `LICENCA_<STATUS>` (D5) | D2 (mensagem) |
+| O mesmo, em `envios` e `restauracoes` do backup | 403 `BACKUP_PLANO_INATIVO` | 403 `LICENCA_<STATUS>` | P-09 (fechada) |
+| O mesmo, em `status` e `confirmar` do backup | 200 (o `status` explica o motivo) | Igual | P-09 (fechada) |
 | Vencida | 403 `LICENCA_VENCIDA` | 403 `LICENCA_VENCIDA` | D2 (mensagem) |
 | Módulo NFE não contratado | 403 `MODULO_FISCAL_NAO_CONTRATADO` | Igual, se D3 for mantido | D3 |
 | Ficha fiscal não configurada | 409 `EMPRESA_FISCAL_NAO_CONFIGURADA` | Igual (continua no fiscal) | — |
@@ -126,6 +139,7 @@ Nenhum dado novo. Leitura por `obterDireitos` e `hwidRevogado` (SPEC-01, SPEC-02
 export type ExigenciasDaRota = {
   modulo: string | null     //  módulo que a rota exige (ex.: 'NFE'), ou null
   permiteCarencia: boolean  //  true quando a rota aceita licença vencida dentro da carência
+  semSituacao: boolean      //  true = confere só a máquina e se a licença existe (P-09)
 }
 
 // Recebe fatos já lidos e devolve o código da recusa, ou null se pode passar.
@@ -137,6 +151,8 @@ export function motivoDeRecusaDoErp(
   if (fatos.hwidRevogado) return 'LICENCA_HWID_REVOGADO' //     máquina antes de tudo (D6)
   const d = fatos.direitos
   if (d === null) return 'LICENCA_NAO_ENCONTRADA'            //     código ainda em aberto (D1)
+  // Rota que precisa responder mesmo com a licença recusada (ex.: o status do backup, que explica o motivo): para aqui.
+  if (exigencias.semSituacao) return null
   const carenciaVale = d.carenciaAte !== null && d.carenciaAte > agora
   // Status: só ATIVA passa, salvo VENCIDA com carência quando a rota permite (D5).
   if (d.status === 'VENCIDA' && exigencias.permiteCarencia && carenciaVale) return null
@@ -160,16 +176,21 @@ export class AutorizacaoDoErpGuard implements CanActivate {
   ) {}
 
   async canActivate(contexto: ExecutionContext): Promise<boolean> {
+    // O carimbo da plataforma diz quem pode chamar a rota. Só 'erp' (o /v2) é assunto deste guard (P-08): rota pública, do admin
+    // e as antigas ('erp-legado') passam direto. As antigas têm os guards delas até a SPEC-15.
+    const quem = this.reflector.getAllAndOverride<QuemPodeChamar | undefined>(QUEM_PODE_CHAMAR, [contexto.getHandler(), contexto.getClass()])
+    if (quem !== 'erp') return true
     // Lê se a rota (ou o controller) pediu para ser deixada de fora.
     const dispensa = this.reflector.getAllAndOverride<boolean>(SEM_VERIFICACAO, [contexto.getHandler(), contexto.getClass()])
     if (dispensa) return true
     const req = contexto.switchToHttp().getRequest()
-    // Rota pública: não tem token do ERP, então não há licença para conferir.
-    if (!req.erp) return true
+    // Rota 'erp' sem req.erp só acontece se a ordem dos guards estiver errada: falha alto, em vez de deixar passar sem conferir.
+    if (!req.erp) throw new Error('Guard da licença rodou antes do guard da plataforma.')
     // Lê os carimbos de módulo e de carência da mesma forma.
     const exigencias: ExigenciasDaRota = {
       modulo: this.reflector.getAllAndOverride<string | null>(EXIGE_MODULO, [contexto.getHandler(), contexto.getClass()]) ?? null,
       permiteCarencia: this.reflector.getAllAndOverride<boolean>(PERMITE_CARENCIA, [contexto.getHandler(), contexto.getClass()]) ?? false,
+      semSituacao: this.reflector.getAllAndOverride<boolean>(SEM_CONFERIR_SITUACAO, [contexto.getHandler(), contexto.getClass()]) ?? false,
     }
     await this.verificar.executar({ licencaId: req.erp.licencaId, hwid: req.erp.hwid }, exigencias)
     return true
@@ -177,8 +198,8 @@ export class AutorizacaoDoErpGuard implements CanActivate {
 }
 ```
 
-**Por que `if (!req.erp) return true`:** a rota pública não traz token. Uma rota com token do ERP sem `req.erp` preenchido seria erro
-de programação; o guard da plataforma já recusa esse caso antes, então aqui basta deixar passar.
+**Os dois carimbos de dispensa:** `@SemVerificacaoDeLicenca(motivo)` não confere nada (só o encerrar, D8). `@SemConferirSituacao(motivo)`
+ainda confere a máquina revogada e se a licença existe, e pula status, vencimento e módulo (só `status` e `confirmar` do backup, P-09).
 
 ### 6.3. O cache de fatos
 
@@ -195,7 +216,7 @@ importados. O `app.module.ts` importa `SegurancaModule` antes de `LicencaModule`
 ## 7. Decisões desta spec
 
 1. Não há porta na plataforma. O guard fica no módulo licença, e a plataforma não conhece a licença.
-2. A regra vive num único lugar. Fiscal e backup perdem os guards próprios e a checagem de licença dentro dos casos de uso.
+2. No `/v2`, a regra vive num único lugar. Os guards do fiscal e do backup sobrevivem só nas rotas antigas, até a SPEC-15 (P-07).
 3. O cache guarda fatos, e não resultados (ver §6.3).
 4. A regra padrão recusa quando o status não é `ATIVA` (D5). Carência é uma exceção declarada na rota.
 5. Desconectar fica fora da checagem (D8), porque a loja precisa poder sair mesmo com a licença recusada.
@@ -208,8 +229,9 @@ importados. O `app.module.ts` importa `SegurancaModule` antes de `LicencaModule`
 
 ## 9. Critérios de aceite
 
-- [ ] Toda rota `@RotaDoErp()` passa pelo guard global, ou tem `@SemVerificacaoDeLicenca()` com motivo.
-- [ ] `grep -rn "ErpFiscalGuard\|MaquinaNaoRevogadaGuard" apps/api/src` não acha nada.
+- [ ] Toda rota `@RotaDoErp()` passa pelo guard global, ou tem um carimbo de dispensa com motivo.
+- [ ] `grep -rn "UseGuards(ErpFiscalGuard\|UseGuards(MaquinaNaoRevogadaGuard" apps/api/src` só acha arquivos de `legado-erp/`.
+- [ ] As rotas antigas do fiscal e do backup continuam recusando máquina revogada e licença suspensa, com os contratos verdes **sem alteração**.
 - [ ] Uma rota de módulo NFE com licença sem NFE → 403 (código de D3).
 - [ ] Licença `VENCIDA` com carência, numa rota sem `@PermiteCarencia()` → 403 `LICENCA_VENCIDA`.
 - [ ] Mesma licença em duas rotas com exigências diferentes → cada uma recebe a própria resposta (o cache não mistura).
@@ -231,7 +253,7 @@ importados. O `app.module.ts` importa `SegurancaModule` antes de `LicencaModule`
 **`licenca/testes/verificar-autorizacao-do-erp.test.ts`** (caso de uso, leitura em memória)
 8. Duas chamadas em 10 s leem o banco uma vez só.
 9. Chamada 31 s depois lê de novo; licença revogada nesse meio tempo → recusa (D7: atraso aceito, o teste documenta o caso).
-10. Uma recusa não fica no cache: a chamada seguinte, com a licença já ativa, passa.
+10. Licença recusada e reativada em seguida: 10 s depois ainda é recusada (fatos no cache, D7); 31 s depois, passa.
 11. Mesma licença, duas rotas com exigências diferentes → cada uma recebe a própria resposta.
 
 **`apps/api/testes/guarda-global-da-licenca.integracao.test.ts`** (app completo)
@@ -240,3 +262,7 @@ importados. O `app.module.ts` importa `SegurancaModule` antes de `LicencaModule`
 14. Rota `@SemVerificacaoDeLicenca()` com licença `REVOGADA` → `200`.
 15. Rota pública (`@RotaPublica()`) sem token → `200`, sem consulta à licença.
 16. Ordem dos guards: a licença recebe `req.erp` preenchido (plataforma antes).
+17. Rota `@RotaDoErpLegada()` com licença `REVOGADA` → o guard global não age (P-08).
+18. `POST /erp/fiscal/nfe/emitir` (rota antiga) com licença suspensa, e com máquina revogada → recusada como hoje (P-07).
+19. `GET /v2/erp/backups/status` com licença `SUSPENSA` → `200` com `planoPermiteBackup: false`; com máquina revogada → `401`.
+20. `POST /v2/erp/backups/envios/{uploadId}/confirmar` com licença `SUSPENSA` → confirma; `envios` → `403 LICENCA_SUSPENSA`.

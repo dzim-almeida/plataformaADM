@@ -2,15 +2,25 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Backlog (revisada em 2026-12-23) |
 | Lugar        | Sistema novo (`apps/api/src/modulos/licenca/dominio/`) |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | SPEC-01 (`StatusDaLicenca`, `modulosVigentes`) |
 | Bloqueia     | SPEC-06 |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-09, D-10, D-11; F7, F10, F11; `dispositivo.service.ts:206-335`, `:753-1034`; plano §4.5 e §6.1 (S1) |
 
-**Pré-requisitos pendentes:** D-10 (formato da chave) e P-01 (o ERP aceita 38 caracteres?). O domínio pode ser escrito antes da
-resposta: a chave nova só é **gerada** por quem cria licença (SPEC-11 e, depois, a `identidade`); aqui ela é só reconhecida.
+> **Revisão 1 (2026-12-23) — a licença é a única autorização do ERP (acordo §2.1).**
+> 1. O domínio da licença passa a ter **duas** regras, com papéis diferentes, e as duas moram aqui:
+>    `autorizacao-do-erp.ts` (criada na SPEC-03) decide se um token já emitido pode usar uma rota; `acesso.ts` (esta spec) decide
+>    se o computador pode **conectar, validar ou bater heartbeat**. A primeira recusa tudo fora de `ATIVA`, salvo rota com
+>    `@PermiteCarencia()`; a segunda aceita carência, como o legado (D-09).
+> 2. `carencia.ts` vira a única conta de carência: a `autorizacao-do-erp.ts` passa a usá-la.
+> 3. As mensagens do `/v2` são uma só por código (SPEC-03, D2) e moram em `erros.ts`. O texto exato é a pergunta **P-12**.
+> 4. D-10 e D-11 estão fechadas.
+
+**Pré-requisitos pendentes:** nenhum bloqueia a construção. A **P-12** (texto das mensagens do `/v2`) precisa de resposta antes de as
+rotas `/v2` receberem tráfego. A **P-01** (o ERP aceita 38 caracteres?) bloqueia só a SPEC-11: a chave nova só é **gerada** por quem
+cria licença; aqui ela é só reconhecida.
 
 > **Domínio** é a camada das regras puras: sem Nest, sem banco, sem HTTP, sem ler o relógio sozinha. Recebe tudo por
 > parâmetro e devolve uma decisão ou lança um erro com código. É testada só com dados em memória.
@@ -46,7 +56,8 @@ Todos em `apps/api/src/modulos/licenca/` (criar):
 | `dominio/vagas.ts` | `inicioDaJanela(agora)`, `sessaoViva(ultimoHeartbeat, agora)`, `cabe(vivas, jaTem, limite)` |
 | `dominio/chave-de-ativacao.ts` | `formatarChaveNova(bytes)`, `tipoDaChave(texto)` |
 | `dominio/token.ts` | `montarClaims(...)`, `calcularValidade(...)` |
-| `dominio/erros.ts` | Funções de erro (§6.6) |
+| `dominio/erros.ts` | Funções de erro (§6.6), com a mensagem única do `/v2` por código |
+| `dominio/autorizacao-do-erp.ts` | **alterar** (criado na SPEC-03): trocar a conta de carência escrita à mão por `carenciaVigente`. Os testes da SPEC-03 continuam passando sem mudança |
 | `testes/dominio/*.test.ts` | Um arquivo por arquivo de domínio |
 
 ## 4. Contrato da API
@@ -82,6 +93,9 @@ export type DecisaoDeConexao =
   | { tipo: 'LIBERA'; emCarencia: boolean }
   | { tipo: 'RECUSA'; motivo: Motivo; marcarComoVencida: boolean }
 ```
+
+**Não confundir com o guard global (SPEC-03).** Uma loja em carência conecta, valida e bate heartbeat, mas o guard recusa as rotas sem
+`@PermiteCarencia()` (hoje, todas as do fiscal e do backup). É o comportamento de hoje: os dois já recusam `VENCIDA`.
 
 ### 6.2. Carência e vencimento
 
@@ -138,6 +152,19 @@ Cópia de `assinarToken` (`dispositivo.service.ts:212-335`), sem a assinatura:
 
 As mensagens da coluna "rota antiga" são as das gravações (SPEC-04); em diferença, **a gravação vence**.
 
+**Mensagem única do `/v2` por código (SPEC-03, D2).** O guard global e os casos de uso usam as mesmas funções de `erros.ts`, para o ERP
+nunca ver dois textos para o mesmo código. Os textos marcados como *proposta* são recomendação, até a resposta da **P-12**:
+
+| Código | Mensagem no `/v2` | Origem |
+|--------|-------------------|--------|
+| `LICENCA_HWID_REVOGADO` | `Esta máquina não é mais o servidor desta licença.` | Igual a hoje (fiscal e backup) |
+| `LICENCA_NAO_ENCONTRADA` | `Licença não encontrada.` | Igual a hoje (fiscal e backup) |
+| `MODULO_FISCAL_NAO_CONTRATADO` | `Sua licença não inclui o módulo NFE. Fale com o suporte para contratá-lo.` | Igual a hoje (fiscal) |
+| `LICENCA_VENCIDA` | `Licença vencida. Renove a assinatura para continuar.` | *Proposta* |
+| `LICENCA_<STATUS>` (os outros) | `Licença <status>. Acesso negado.` (ex.: `Licença suspensa. Acesso negado.`) | *Proposta* (texto do conectar do legado) |
+| `LICENCA_TRANSFERIDA` | `Licença transferida para outro computador.` | *Proposta* (texto do legado) |
+| `LIMITE_DISPOSITIVOS` | `Limite de N dispositivo(s) simultâneo(s) atingido. Encerre outra sessão e tente novamente.` | *Proposta* (texto do legado) |
+
 ## 7. Decisões desta spec
 
 1. No `/v2`, as recusas de regra são `403`/`409` (regra `api-contract` §5). Na rota antiga continuam `400`/`402` (o ERP instalado
@@ -146,12 +173,15 @@ As mensagens da coluna "rota antiga" são as das gravações (SPEC-04); em difer
 
 ## 8. Ajustes em outras specs
 
-Nenhum.
+- SPEC-03: `autorizacao-do-erp.ts` passa a usar `carencia.ts`, e o guard global, as mensagens de `erros.ts`. Só muda onde o código
+  mora; nenhuma decisão da SPEC-03 muda.
 
 ## 9. Critérios de aceite
 
 - [ ] Nenhum import de fora do `dominio/` além de `plataforma/erros/erro-de-negocio.ts` (`fronteiras`).
 - [ ] Todos os casos da §10 passam com `npm run test:unidade --workspace=apps/api`.
+- [ ] `carenciaAte > agora` aparece só em `carencia.ts`, e cada código do `/v2` tem um texto só.
+- [ ] Os testes da SPEC-03 passam sem alteração depois da troca em `autorizacao-do-erp.ts`.
 - [ ] As mensagens da coluna "rota antiga" batem com as gravações da SPEC-04 (conferido à mão uma vez, e pelo SPEC-08 para sempre).
 
 ## 10. Casos de teste
@@ -183,3 +213,6 @@ Nenhum.
 18. Vencida sem carência → `expiresIn` 60 s (piso).
 19. `diasRestantes`: vence em 1 h → 1; vencida → 0; sem data → `null`.
 20. Claims na ordem e com os nomes da §6.5 (comparação com objeto literal).
+
+**`erros.test.ts`**
+21. Cada código da §6.6 → o status e a mensagem do `/v2` (tabela). `LICENCA_NAO_ENCONTRADA` é 404, nunca 401 (SPEC-03, D1).

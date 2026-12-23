@@ -2,15 +2,20 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Backlog (revisada em 2026-12-23) |
 | Lugar        | Sistema novo (`modulos/licenca/aplicacao/admin/`, `modulos/licenca/http/`, `modulos/legado-erp/licenca/`) |
 | Fase         | 5 · Licença (bloco C) |
 | Dependências | SPEC-07 (SQL e portas); SPEC-04 (o gravador, para gravar as rotas do painel antes) |
 | Bloqueia     | SPEC-14 |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-16, D-19 (corrigida nesta revisão, F22); `apps/server/src/features/dispositivos/dispositivo.controller.ts:33-165`; `dispositivo.service.ts:449-760`; `apps/server/src/features/modulo/modulo.controller.ts:97-185`; exemplo de rota antiga do painel no `legado-erp`: `legado-erp/backup/backups-legado.controller.ts` |
 
+> **Revisão 1 (2026-12-23) — conferida contra o acordo §2.1.** A lista de ações não muda. Fica claro que as rotas do admin não passam pelo
+> guard da licença, e a §6.4 passa a falar do cache de **fatos** (SPEC-03, D7): ele atrasa o bloqueio **e** a reativação.
+> A **D-19 continua aberta**, e a §7, decisão 4, também: a implementação espera as duas.
+
 **Pré-requisitos pendentes:**
-- **D-19 revista** pelo dono (ver §7, decisão 1): esta spec tira `criar` e os módulos extras da lista original.
+- **D-19** (aberta): o dono precisa aprovar a lista da §2 (ver §7, decisão 1).
+- **§7, decisão 4** (aberta): regras de troca de status.
 - Fase 2 (e-mail) e fase 6 (Stripe): **não** bloqueiam esta spec; bloqueiam só as rotas que ficam no legado.
 
 > **Ação do admin:** o que o operador da StartBIG faz no painel numa licença (bloquear, revogar, dar cortesia...). São rotas
@@ -124,8 +129,15 @@ Apaga as sessões e a licença numa transação. Com pagamento (`pagamentos` lig
 `licencas` seguem o `onDelete` do `prisma/schema.prisma` do legado (nenhuma mudança).
 
 ### 6.4 Efeito no ERP
-Status mudado no painel vale para o ERP: no `/v2/erp/*` em até 30 s (cache da SPEC-03); nas rotas antigas, no próximo
-`validar`/`heartbeat` (como hoje).
+- **`/v2/erp/*`:** a mudança vale em até **30 s**, para bloquear e para **reativar** (cache de fatos do guard global, SPEC-03, D7). O suporte
+  precisa saber disso: depois de reativar, a loja pode ver a recusa por mais alguns segundos.
+- **Conectar e validar:** valem na hora, nas duas versões (o caso de uso lê o banco, SPEC-06).
+- **Rotas antigas com token:** continuam como hoje, fora do guard global até a SPEC-15 (SPEC-03, D4), com os guards atuais do fiscal e do backup (P-07).
+
+As ações desta spec **não** limpam o cache do guard: o atraso foi aceito pelo dono (D7).
+
+As rotas `@RotaDoAdmin()` não passam pelo guard da licença: o token do painel não preenche `req.erp`. O admin precisa conseguir abrir e
+reativar uma licença bloqueada.
 
 ## 7. Decisões desta spec
 
@@ -164,9 +176,11 @@ P10 adicionar extra; P11 remover extra sem extra; P12 bloquear; P13 revogar, cor
 3. Remover extra com `usuariosExtras = 0` → erro com a mensagem do legado.
 4. Revogar: o `/v2/erp/heartbeats` da licença recusa (`403 LICENCA_REVOGADA`) depois do cache de 30 s; nada é gravado em
    `licencas_hwids_revogados`.
+   Reativar: o heartbeat volta a passar depois dos mesmos 30 s.
 5. Trocar dispositivo apaga todas as sessões, zera as conexões e grava o histórico de liberação.
 6. Apagar com pagamento não apaga nada (transação desfeita).
 
 **HTTP**
 7. Cada rota `/v2/licencas*` sem token → 401; token de cliente → 403.
 8. Lista do `/v2` mostra a chave mascarada; detalhe mostra inteira.
+9. `GET /v2/licencas/{id}` e `POST /v2/licencas/{id}/status` com a licença `REVOGADA` → `200` (o guard da licença não age em rota do admin).

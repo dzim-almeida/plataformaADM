@@ -2,12 +2,15 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog |
+| Status       | Backlog (revisada em 2026-12-23) |
 | Lugar        | Sistema novo (`modulos/licenca/aplicacao/tarefas/`, `infra/tarefas-agendadas.ts`) |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | SPEC-07; PLAT-05 (agendador pg-boss) |
 | Bloqueia     | SPEC-12 |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-20; `apps/server/src/features/cron/cron.service.ts:112-146`; `licenca-sessao.repository.ts:98-125`; `licenca.repository.ts:410`; regra `backend-architecture` §5 (tarefa é do módulo dono; `TarefasAgendadasNoBoot`); exemplo: BKP-04 |
+
+> **Revisão 1 (2026-12-23) — conferida contra o acordo §2.1.** A D-20 está fechada (tarefas desligadas por padrão) e o desenho não muda.
+> Só fica explícito o efeito no guard global: ver a §6.
 
 **Pré-requisitos pendentes:** nenhum para construir. Ligar é na janela da virada (SPEC-12), junto com a SPEC-10 no legado.
 
@@ -61,6 +64,8 @@ Escreve no `public` (D-02): `licencas.status = 'VENCIDA'` e `atualizadoEm`; inse
   a `chaveAtivacao` da licença e a observação `Licença expirada automaticamente pelo sistema`. Tudo numa transação.
 - **Limpar sessões:** o recálculo do `totalUsuarios` conta **todas** as sessões que sobraram (como o legado, `licenca-sessao.repository.ts:117`),
   e não só as vivas.
+- **Efeito no guard global (SPEC-03):** marcar `VENCIDA` não muda o que o guard responde. Uma licença `ATIVA` com a data vencida já recebe
+  `403 LICENCA_VENCIDA`, e a carência já vale só nas rotas com `@PermiteCarencia()`. A tarefa não limpa o cache de fatos: não precisa.
 - Desligada (`LICENCA_TAREFAS_ATIVAS=false`): a agenda é **removida** do pg-boss no boot, não só deixa de ser registrada
   (regra `backend-architecture` §5).
 - Cada execução escreve no diário quantas licenças marcou e quantas sessões apagou.
