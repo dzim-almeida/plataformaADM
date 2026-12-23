@@ -124,9 +124,9 @@ Linhas do legado no `main`, salvo onde diz "LIC-05" (arquivo da branch `fix/lice
 | `BACKUP_HWID_AUSENTE` | 403 | ERP | Token sem hwid |
 | `BACKUP_HWID_DIVERGENTE` | 403 | **só rotas antigas** | D-13 |
 | `BACKUP_MAQUINA_REVOGADA` | 403 | ERP | Não é o servidor atual |
-| `BACKUP_PLANO_INATIVO` | 403 | ERP (envio e download) | |
+| `BACKUP_PLANO_INATIVO` | 403 | ERP (envio e download), **só rotas antigas** | No `/v2`: `LICENCA_<STATUS>` (SPEC-03 da licença, 2026-12-23) |
 | `BACKUP_TRIAL_LIMITE` | 403 | ERP (envio) | |
-| `BACKUP_LICENCA_NAO_ENCONTRADA` | 404 | ERP e painel `/v2` | No painel antigo: 404 sem `codigo` |
+| `BACKUP_LICENCA_NAO_ENCONTRADA` | 404 | ERP (rotas antigas) e painel `/v2` | No painel antigo: 404 sem `codigo`. No `/v2` do ERP: `LICENCA_NAO_ENCONTRADA` (SPEC-03 da licença) |
 | `BACKUP_NAO_ENCONTRADO` | 404 | ERP (confirmar) | |
 | `BACKUP_INEXISTENTE` | 404 | ERP (restaurar) e painel (download) | |
 | `BACKUP_ELO_NAO_ENCONTRADO` | 404 | **só painel `/v2`** | Novo: o painel antigo devolvia 404 sem código |

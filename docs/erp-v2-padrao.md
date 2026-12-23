@@ -23,11 +23,13 @@ Toda rota `/v2/erp/*` confere, **nesta ordem**, e para no primeiro problema:
 
 1. **Token** (assinatura e validade) → `401` se faltar ou for inválido.
 2. **Versão** (`X-ERP-Versao` presente e não abaixo da mínima) → `400 ERP_VERSAO_AUSENTE` ou `426 ERP_DESATUALIZADO`.
-3. **Guard do módulo**: a máquina foi revogada? (`401 LICENCA_HWID_REVOGADO`) e a licença tem direito a usar o módulo? (`403`/`409`, códigos de cada módulo).
+3. **Guard da licença** (um só, para todas as rotas): a máquina foi revogada? (`401 LICENCA_HWID_REVOGADO`), a licença existe? (`404 LICENCA_NAO_ENCONTRADA`), está ativa e no prazo? (`403 LICENCA_<STATUS>`) e tem o módulo que a rota exige? (`403`).
 4. **Corpo** (validação do formato) → `422 ENTRADA_INVALIDA` com a lista de campos.
 5. **Caso de uso** (a regra de negócio).
 
 Consequência prática: uma máquina revogada recebe `401` **mesmo mandando um corpo errado**.
+
+Bloquear ou reativar uma licença leva **até 30 segundos** para valer. Exceção: `status` e `confirmar` do backup respondem mesmo com a licença suspensa ou vencida (mas recusam máquina revogada).
 
 ---
 
@@ -42,7 +44,7 @@ Consequência prática: uma máquina revogada recebe `401` **mesmo mandando um c
 **Erro:** sempre dentro de `erro`, com `codigo` estável (decida por ele, nunca pelo texto da `mensagem`).
 
 ```json
-{ "erro": { "codigo": "LICENCA_SUSPENSA", "mensagem": "Licença suspensa — fiscal indisponível.", "detalhes": null } }
+{ "erro": { "codigo": "LICENCA_SUSPENSA", "mensagem": "Licença suspensa. Acesso negado.", "detalhes": null } }
 ```
 
 `detalhes` é `null`, ou (no `422`) a lista `[{ "campo": "emitente.cnpj", "mensagem": "..." }]`.
@@ -81,7 +83,7 @@ Exceção: rotas que devolvem **arquivo** (XML, PDF) mandam os bytes puros, sem 
 - [ ] O caminho começa com `/v2/erp/` e o controller se chama `erp-<assunto>.controller.ts`.
 - [ ] A rota tem `@RotaDoErp()` (token RS256 + `X-ERP-Versao` obrigatório). O teste de conformidade (`apps/api/testes/rotas-do-erp-padrao.test.ts`) **quebra o CI** se uma rota `/v2/erp/*` não tiver o carimbo, ou se uma `@RotaDoErp()` estiver fora de `/v2/erp/`.
 - [ ] Quem é a licença vem do decorator `@LicencaDoErp()` (devolve `{ licencaId, hwid }`), nunca do corpo.
-- [ ] O módulo tem o guard que recusa máquina revogada e confere o direito ao módulo.
+- [ ] A licença já é conferida pelo guard global. Se a rota exige o módulo NFE, use `@ExigeModulo('NFE')`; para fugir da regra, só com `@PermiteCarencia()`, `@SemConferirSituacao(motivo)` ou `@SemVerificacaoDeLicenca(motivo)` (de `modulos/licenca`).
 - [ ] Schemas Zod de entrada e de saída; a saída não tem dado sensível (certificado, senha, token).
 - [ ] Sucesso em `{ data }`; erros com `codigo` estável e `mensagem` em PT-BR; `201` só quando criou.
 - [ ] `openapi.json` regenerado no mesmo commit (`npm run openapi --workspace=apps/api`).
@@ -126,10 +128,10 @@ Códigos de erro próprios do fiscal pelo ERP (além dos de nota já conhecidos)
 | Código | Status | Quando |
 |--------|--------|--------|
 | `LICENCA_HWID_REVOGADO` | 401 | Máquina trocada (o mesmo código do backup) |
-| `FISCAL_LICENCA_NAO_ENCONTRADA` | 404 | A licença do token não existe |
+| `LICENCA_NAO_ENCONTRADA` | 404 | A licença do token não existe (o mesmo código do backup) |
 | `LICENCA_SUSPENSA`, `LICENCA_REVOGADA`, `LICENCA_BLOQUEADA`, `LICENCA_AGUARDANDO`, `LICENCA_VENCIDA` | 403 | Licença fora de `ATIVA`, ou `ATIVA` com vencimento no passado (`LICENCA_VENCIDA`) |
 | `MODULO_FISCAL_NAO_CONTRATADO` | 403 | A licença não tem o módulo `NFE` (plano ou extra vigente) |
-| `EMPRESA_FISCAL_NAO_CONFIGURADA` | 409 | O cliente da licença não tem ficha fiscal (CNPJ) |
+| `EMPRESA_FISCAL_NAO_CONFIGURADA` | 409 | O cliente da licença não tem ficha fiscal (CNPJ). Conferido depois do corpo |
 | `CNPJ_DIFERENTE_DA_LICENCA` | 403 | O CNPJ do corpo não é o da ficha (a mensagem não repete o da ficha) |
 | `AMBIENTE_DIFERENTE_DA_FICHA` | 409 | O ambiente do corpo não é o da ficha |
 | `AMBIENTE_NAO_LIBERADO` | 409 | A ficha está em produção, mas a plataforma só libera homologação hoje |

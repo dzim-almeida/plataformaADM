@@ -4,12 +4,16 @@
 // O controller só recebe a requisição e entrega a UM caso de uso: as regras
 // estão no domínio. O pipe global já validou o corpo; a plataforma embrulha a
 // resposta em { data } e transforma os erros em { erro }.
+//
+// Quem confere a licença (máquina revogada, status e vencimento) é o guard GLOBAL do módulo
+// licenca (licença SPEC-03), em todas as rotas daqui. As duas exceções têm @SemConferirSituacao.
 // ============================================================================
-import { Body, Controller, Get, HttpCode, Param, Post, Res, UseGuards } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, Param, Post, Res } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
 import type { Response } from 'express'
 import { RespostaV2 } from '../../../plataforma/http/openapi'
 import { LicencaDoErp, RotaDoErp, type LicencaDoToken } from '../../../plataforma/seguranca/decorators'
+import { SemConferirSituacao } from '../../licenca' // o carimbo lido pelo guard global da licença
 import { ConfirmarEnvio } from '../aplicacao/confirmar-envio'
 import { ConsultarStatus } from '../aplicacao/consultar-status'
 import { SolicitarEnvio } from '../aplicacao/solicitar-envio'
@@ -18,7 +22,6 @@ import {
   ConfirmacaoDto, ParametroDoEnvioDto, PedidoDeEnvioDto, PedidoDeRestauracaoDto,
   respostaDaConfirmacao, respostaDaRestauracao, respostaDoEnvio, respostaDoStatus,
 } from './esquemas'
-import { MaquinaNaoRevogadaGuard } from './maquina-nao-revogada.guard'
 
 // Quem é a licença e a máquina vem do decorator @LicencaDoErp() (lido do token pelo guard global:
 // o corpo nunca decide isso). Os casos de uso do backup chamam o hwid de "hwidDoToken"; esta conversão
@@ -27,7 +30,6 @@ const entradaDa = (licenca: LicencaDoToken) => ({ licencaId: licenca.licencaId, 
 
 @ApiTags('backup (ERP)') // agrupa as rotas na documentação OpenAPI
 @Controller('v2/erp/backups')
-@UseGuards(MaquinaNaoRevogadaGuard) // vale para todas as rotas desta classe
 export class ErpBackupsController {
   // O Nest entrega os casos de uso já montados (backup.module.ts).
   constructor(
@@ -39,6 +41,8 @@ export class ErpBackupsController {
 
   @Get('status')
   @RotaDoErp() // token RS256 da licença + X-ERP-Versao
+  // Continua recusando máquina revogada, mas responde 200 com licença suspensa ou vencida (acordo da licença P-09).
+  @SemConferirSituacao('a resposta explica à loja por que o backup está parado')
   @RespostaV2(respostaDoStatus, 'StatusDoBackup')
   status(@LicencaDoErp() licenca: LicencaDoToken) {
     return this.consultarStatus.executar(entradaDa(licenca))
@@ -66,6 +70,7 @@ export class ErpBackupsController {
   @Post('envios/:uploadId/confirmar')
   @HttpCode(200) // POST responde 201 por padrão; confirmar não cria nada
   @RotaDoErp()
+  @SemConferirSituacao('o arquivo já subiu: a licença suspensa no meio do envio não pode deixá-lo sem confirmação') // P-09
   @RespostaV2(respostaDaConfirmacao, 'RespostaDaConfirmacao')
   confirmar(@LicencaDoErp() licenca: LicencaDoToken, @Param() parametros: ParametroDoEnvioDto, @Body() corpo: ConfirmacaoDto) {
     return this.confirmarEnvio.executar({ licencaId: licenca.licencaId, uploadId: parametros.uploadId, ok: corpo.ok, erro: corpo.erro })

@@ -1,5 +1,18 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — SPEC-03 A licença é a única autorização do ERP no `/v2` (S2)
+**Módulos afetados:** licenca, fiscal, backup
+**Onde:** apps/api
+### Adicionado
+- Guard global `AutorizacaoDoErpGuard`: em toda rota `@RotaDoErp()` confere máquina revogada, licença, status, vencimento e módulo, com cache de fatos de 30 s.
+- Carimbos no `index.ts`: `@ExigeModulo('NFE')`, `@PermiteCarencia()`, `@SemConferirSituacao(motivo)`, `@SemVerificacaoDeLicenca(motivo)`.
+- Mensagem única por código em `dominio/erros.ts` (P-12).
+### Alterado
+- `/v2` do fiscal e do backup: saíram os guards próprios. Mudam códigos, textos e a ordem de alguns erros: lista em [DIFERENCAS-PARA-O-ERP](./DIFERENCAS-PARA-O-ERP.md).
+- Rotas antigas (`/erp/*`): nada mudou; contratos verdes, nenhuma gravação alterada.
+### Decisões
+- P-15 (dono): no `/v2` do fiscal, o `422` do corpo vem antes do `409` da ficha.
+
 ## 2026-12-23 — SPEC-02 Fiscal e backup pedem os dados à licença
 **Módulos afetados:** licenca, fiscal, backup
 **Onde:** apps/api

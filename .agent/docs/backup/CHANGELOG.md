@@ -1,5 +1,15 @@
 # Backup — Histórico de alterações
 
+## 2026-12-23 — Rotas `/v2/erp/backups/*` autorizadas pelo guard global da licença (SPEC-03 da licença)
+
+**Módulos afetados:** backup, licenca (rotas antigas `/erp/backup/*` sem mudança; contratos verdes)
+**Onde:** `apps/api/src/modulos/backup/http/erp-backups.controller.ts`
+
+### Alterado
+- Saiu o `MaquinaNaoRevogadaGuard` do `/v2`; ele fica só nas rotas antigas até a SPEC-15 da licença.
+- `envios` e `restauracoes` com licença recusada: `403 LICENCA_<STATUS>` ou `LICENCA_VENCIDA` no lugar de `BACKUP_PLANO_INATIVO`; licença inexistente: `404 LICENCA_NAO_ENCONTRADA` nas 4 rotas do ERP.
+- `status` e `confirmar` continuam respondendo com licença suspensa ou vencida (`@SemConferirSituacao`, P-09 da licença).
+
 ## 2026-12-23 — O backup pede tudo da licença ao módulo licença (SPEC-02 da licença)
 
 **Módulos afetados:** backup, licenca (nenhuma resposta mudou; contratos verdes antes e depois)

@@ -18,6 +18,12 @@ export function licencaFiscalNaoEncontrada(): ErroDeNegocio {
   return new ErroDeNegocio('FISCAL_LICENCA_NAO_ENCONTRADA', 'Licença não encontrada.', 'NAO_ENCONTRADO')
 }
 
+// 409: o cliente da licença ainda não tem ficha fiscal (CNPJ): sem ela não há emitente. É o mesmo código e o
+// mesmo texto que o exigirDireitoFiscal usa nas rotas antigas.
+export function empresaFiscalNaoConfigurada(): ErroDeNegocio {
+  return new ErroDeNegocio('EMPRESA_FISCAL_NAO_CONFIGURADA', 'A empresa fiscal desta licença ainda não foi configurada.', 'CONFLITO')
+}
+
 // 403: o corpo falou de outro CNPJ que não o da licença. A mensagem NÃO repete o CNPJ da ficha:
 // quem errou (ou tentou) não descobre o CNPJ de uma empresa por aqui.
 export function cnpjDiferenteDaLicenca(): ErroDeNegocio {

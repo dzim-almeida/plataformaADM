@@ -2,12 +2,12 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisão 2 em 2026-12-23; decisões da §0 fechadas) |
+| Status       | Concluída (2026-12-23) |
 | Lugar        | Sistema novo: `modulos/licenca/` (guard, regra e caso de uso), `modulos/fiscal/` e `modulos/backup/` (saem os guards próprios), `app.module.ts` (ordem dos guards) |
 | Fase         | 5 · Licença (bloco A) |
 | Dependências | SPEC-01 (`obterDireitos`), SPEC-02 (dados pelo `index.ts`) |
 | Bloqueia     | SPEC-07 |
-| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-08, D-12, F9, F14, F7, F23; [DIFERENCAS-PARA-O-ERP](../../docs/licenca/DIFERENCAS-PARA-O-ERP.md); [CHANGELOG](../../docs/licenca/CHANGELOG.md) (decisões de 2026-12-23); regra `backend-architecture` §2 regra 5 |
+| Referência   | [acordo](../../../docs/licenca/ACORDO.md) D-08, D-12, F9, F14, F7, F23; [DIFERENCAS-PARA-O-ERP](../../../docs/licenca/DIFERENCAS-PARA-O-ERP.md); [CHANGELOG](../../../docs/licenca/CHANGELOG.md) (decisões de 2026-12-23); regra `backend-architecture` §2 regra 5 |
 
 > **Revisão 1 (2026-12-23).** A versão anterior criava uma porta `AcessoDoErp` na plataforma e só cobria as rotas `/v2` com
 > cache de resultado. Duas coisas a tornaram errada:
@@ -229,15 +229,15 @@ importados. O `app.module.ts` importa `SegurancaModule` antes de `LicencaModule`
 
 ## 9. Critérios de aceite
 
-- [ ] Toda rota `@RotaDoErp()` passa pelo guard global, ou tem um carimbo de dispensa com motivo.
-- [ ] `grep -rn "UseGuards(ErpFiscalGuard\|UseGuards(MaquinaNaoRevogadaGuard" apps/api/src` só acha arquivos de `legado-erp/`.
-- [ ] As rotas antigas do fiscal e do backup continuam recusando máquina revogada e licença suspensa, com os contratos verdes **sem alteração**.
-- [ ] Uma rota de módulo NFE com licença sem NFE → 403 (código de D3).
-- [ ] Licença `VENCIDA` com carência, numa rota sem `@PermiteCarencia()` → 403 `LICENCA_VENCIDA`.
-- [ ] Mesma licença em duas rotas com exigências diferentes → cada uma recebe a própria resposta (o cache não mistura).
-- [ ] Ordem dos guards conferida por teste de integração (plataforma antes da licença).
-- [ ] Contratos do fiscal e do backup verdes, com as diferenças de `DIFERENCAS-PARA-O-ERP.md` aprovadas e registradas.
-- [ ] `fronteiras` sem violação: `plataforma/` não importa `modulos/`.
+- [x] Toda rota `@RotaDoErp()` passa pelo guard global, ou tem um carimbo de dispensa com motivo.
+- [x] `grep -rn "UseGuards(ErpFiscalGuard\|UseGuards(MaquinaNaoRevogadaGuard" apps/api/src` só acha arquivos de `legado-erp/`.
+- [x] As rotas antigas do fiscal e do backup continuam recusando máquina revogada e licença suspensa, com os contratos verdes **sem alteração**.
+- [x] Uma rota de módulo NFE com licença sem NFE → 403 (código de D3).
+- [x] Licença `VENCIDA` com carência, numa rota sem `@PermiteCarencia()` → 403 `LICENCA_VENCIDA`.
+- [x] Mesma licença em duas rotas com exigências diferentes → cada uma recebe a própria resposta (o cache não mistura).
+- [x] Ordem dos guards conferida por teste de integração (plataforma antes da licença).
+- [x] Contratos do fiscal e do backup verdes, com as diferenças de `DIFERENCAS-PARA-O-ERP.md` aprovadas e registradas.
+- [x] `fronteiras` sem violação: `plataforma/` não importa `modulos/`.
 
 ## 10. Casos de teste
 
@@ -266,3 +266,22 @@ importados. O `app.module.ts` importa `SegurancaModule` antes de `LicencaModule`
 18. `POST /erp/fiscal/nfe/emitir` (rota antiga) com licença suspensa, e com máquina revogada → recusada como hoje (P-07).
 19. `GET /v2/erp/backups/status` com licença `SUSPENSA` → `200` com `planoPermiteBackup: false`; com máquina revogada → `401`.
 20. `POST /v2/erp/backups/envios/{uploadId}/confirmar` com licença `SUSPENSA` → confirma; `envios` → `403 LICENCA_SUSPENSA`.
+
+## 11. Notas de revisão (2026-12-23)
+
+1. **Carência não perdoa a falta do módulo.** O trecho da §6.1 deixava a licença `VENCIDA` em carência passar **antes** de conferir o módulo, o
+   contrário da ordem da §1 (item 5). O código segue a §1 (caso 6b). Nenhuma rota de hoje junta os dois carimbos.
+2. **Nome do caso de uso do fiscal:** `LerEmitenteDaFicha` tem `executar` (rotas de nota: exige a ficha, 409) e `licencaDe` (rota de config:
+   aceita sem ficha). Se a licença sumir dentro dos 30 s do cache, responde o mesmo `404 LICENCA_NAO_ENCONTRADA` do guard.
+3. **Ordem dos erros que mudou no `/v2`:** no fiscal, o `422` do corpo vem antes do `409 EMPRESA_FISCAL_NAO_CONFIGURADA` (P-15). Em `envios`
+   e `restauracoes` do backup, a situação da licença vem antes do corpo e das regras do backup. Itens 17 e 18 do DIFERENCAS.
+4. **`@ExigeModulo` só aceita `'NFE'`:** o código e o texto da recusa são os do fiscal (D3). Outro módulo pede antes o código dele.
+5. **Além dos arquivos da §3:** `licenca/dominio/erros.ts` (os textos da P-12, que a SPEC-05 vai completar), `fiscal/dominio/erros/erp.ts`
+   (função do 409), `fiscal/index.ts` (saiu o `LicencaFiscalDoErp`, que só a rota de config usava) e comentários.
+6. **Testes tocados:** `fiscal/testes/rotas-v2-erp.test.ts` (casos 20, 20a e 20b), `backup/testes/rotas-v2.test.ts` (casos 2b a 2d) e
+   `fiscal/testes/apoio/app-do-fiscal.ts`. Apoio novo: `apps/api/testes/apoio/licenca-em-memoria.ts`.
+7. **Para a SPEC-15:** um comentário de `legado-erp/backup/erp-backup-legado.controller.ts` ainda diz "o mesmo guard do /v2". O arquivo está
+   fora desta spec e não foi tocado.
+
+**Contratos antes e depois:** rotas antigas do `legado-erp` 163/163 e 163/163; ponte do fiscal e demais testes de `apps/api/testes/` 168/168 e
+179/179 (11 casos novos). Nenhuma gravação alterada. Unidade 800 → 839; integração de `src/` 123/123.

@@ -34,7 +34,7 @@ _Última atualização: 2026-12-03 (BKP-01 a BKP-06 e BKP-10; PR #6 mergeado; AD
 
 ## Como usar / integrar
 
-- `index.ts` exporta `BackupModule`, os 7 casos de uso das rotas (`ConsultarStatus`, `SolicitarEnvio`, `ConfirmarEnvio`, `SolicitarRestauracao`, `MontarPainel`, `ListarEventos`, `BaixarPeloSuporte`), os tipos das respostas e o `MaquinaNaoRevogadaGuard` — é o que o `legado-erp` usa nas rotas antigas (BKP-05).
+- `index.ts` exporta `BackupModule`, os 7 casos de uso das rotas (`ConsultarStatus`, `SolicitarEnvio`, `ConfirmarEnvio`, `SolicitarRestauracao`, `MontarPainel`, `ListarEventos`, `BaixarPeloSuporte`), os tipos das respostas e o `MaquinaNaoRevogadaGuard` — é o que o `legado-erp` usa nas rotas antigas (BKP-05). No `/v2`, quem confere a licença é o guard global dela (SPEC-03 da licença).
 - Nenhum evento publicado (acordo D-20).
 - Configuração em `apps/api/.env`: `BACKUP_S3_*` (sem eles, as rotas respondem `503 BACKUP_NAO_CONFIGURADO`), `BACKUP_LIMITE_DIARIO` (padrão 4) e `BACKUP_TAREFAS_ATIVAS` (padrão `false`).
 - Na virada (BKP-07): `BACKUP_TAREFAS_NO_LEGADO=false` no legado **e** `BACKUP_TAREFAS_ATIVAS=true` no `apps/api`, na mesma janela. Antes, rodar `backup:simular` para conferir o que seria apagado.

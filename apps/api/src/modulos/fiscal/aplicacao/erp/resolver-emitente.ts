@@ -5,6 +5,7 @@
 // da ficha fiscal do cliente dessa licença, lida da base a CADA chamada. Este caso
 // de uso confere tudo o que impede a loja de usar o fiscal e devolve o emitente.
 // Quem chama é o guard do módulo (http/erp-fiscal.guard.ts), antes do pipe do corpo.
+// Só as rotas ANTIGAS passam por aqui; as do /v2 usam o LerEmitenteDaFicha (licença SPEC-03).
 // ============================================================================
 import { exigirDireitoFiscal, type LicencaFiscal } from '../../dominio/direito-fiscal'
 import { licencaFiscalNaoEncontrada, maquinaRevogadaNoToken } from '../../dominio/erros'

@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common'
 import { BackupModule, configuracaoDoBackup } from './modulos/backup'
 import { FiscalModule, configuracaoDoFiscal } from './modulos/fiscal'
 import { LegadoErpModule } from './modulos/legado-erp'
-// O módulo licenca (embrião da fase 2: por enquanto só leitura das tabelas do legado).
+// O módulo licenca: os dados da licença (ainda nas tabelas do legado) e o guard global das rotas /v2 do ERP.
 import { LicencaModule } from './modulos/licenca'
 import { AgendadorModule } from './plataforma/agendador/agendador'
 import { BancoModule } from './plataforma/banco/banco.module'
@@ -21,6 +21,8 @@ import { SegurancaModule } from './plataforma/seguranca/seguranca.module'
 export const PARTES_DA_CONFIGURACAO: readonly ParteDaConfiguracao[] = [configuracaoDoBackup, configuracaoDoFiscal]
 
 @Module({
+  // A ORDEM importa: os guards globais rodam na ordem desta lista. O SegurancaModule (token e versão do ERP) vem antes
+  // do LicencaModule, porque o guard da licença precisa saber quem está chamando (req.erp). Um teste confere isso.
   // "ConfigModule.com(...)": a plataforma confere tudo no boot e entrega a cada módulo só as variáveis dele.
   imports: [ConfigModule.com(PARTES_DA_CONFIGURACAO), LogsModule, BancoModule, AgendadorModule, HttpModule, SegurancaModule, SaudeModule, LicencaModule, BackupModule, FiscalModule, LegadoErpModule],
 })

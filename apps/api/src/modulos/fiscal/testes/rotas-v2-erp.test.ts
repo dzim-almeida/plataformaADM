@@ -1,5 +1,5 @@
 // Testes das 12 rotas /v2/erp/fiscal/* (fiscal FIS-09 §10, casos 18 a 27).
-// Sobe o app de verdade (pipe, envelope, filtro de erros, guard global e o guard do fiscal) com o adaptador
+// Sobe o app de verdade (pipe, envelope, filtro de erros, guard da plataforma e guard da licença) com o adaptador
 // da NotaBig de verdade apontando para a NotaBig FALSA. A licença e a ficha vêm da porta em memória
 // (sem PostgreSQL). Os tokens do ERP são RS256 de teste, assinados com a chave de teste da plataforma.
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
@@ -138,7 +138,7 @@ describe('padrão do ERP nas 12 rotas', () => {
   })
 })
 
-describe('direitos da licença (guard do fiscal)', () => {
+describe('direitos da licença (guard global da licença, licença SPEC-03)', () => {
   it('19. máquina revogada → 401 LICENCA_HWID_REVOGADO em TODAS as rotas, mesmo com o corpo inválido (o guard vem antes do pipe)', async () => {
     for (const [metodo, caminho, corpo] of ROTAS) {
       const { status, corpo: resposta } = await chamar(metodo, caminho, doErp('lic-revogada', 'HWID-VELHO'), corpo)
@@ -149,21 +149,39 @@ describe('direitos da licença (guard do fiscal)', () => {
     expect(falsa.pedidos).toHaveLength(0)
   })
 
-  it('20. licença suspensa, vencida, sem módulo, sem ficha e inexistente: o erro certo, antes do corpo e sem chamar a NotaBig', async () => {
-    const casos: [string, number, string][] = [
-      ['lic-suspensa', 403, 'LICENCA_SUSPENSA'],
-      ['lic-vencida', 403, 'LICENCA_VENCIDA'],
-      ['lic-sem-modulo', 403, 'MODULO_FISCAL_NAO_CONTRATADO'],
-      ['lic-sem-ficha', 409, 'EMPRESA_FISCAL_NAO_CONFIGURADA'],
-      ['nao-existe', 404, 'FISCAL_LICENCA_NAO_ENCONTRADA'],
+  it('20. licença suspensa, vencida, sem módulo e inexistente: o erro certo, antes do corpo e sem chamar a NotaBig', async () => {
+    // As mensagens são as da licença, iguais às do backup (licença SPEC-03, D2).
+    const casos: [string, number, string, string][] = [
+      ['lic-suspensa', 403, 'LICENCA_SUSPENSA', 'Licença suspensa. Acesso negado.'],
+      ['lic-vencida', 403, 'LICENCA_VENCIDA', 'Licença vencida. Renove a assinatura para continuar.'],
+      ['lic-sem-modulo', 403, 'MODULO_FISCAL_NAO_CONTRATADO', 'Sua licença não inclui o módulo NFE. Fale com o suporte para contratá-lo.'],
+      ['nao-existe', 404, 'LICENCA_NAO_ENCONTRADA', 'Licença não encontrada.'],
     ]
-    for (const [licencaId, statusEsperado, codigo] of casos) {
+    for (const [licencaId, statusEsperado, codigo, mensagem] of casos) {
       // Todas as rotas menos a config (que tem o caso próprio abaixo); corpo vazio prova que o guard vem antes do pipe.
       for (const [metodo, caminho, corpo] of ROTAS.filter(r => !r[1].endsWith('/config'))) {
         const { status, corpo: resposta } = await chamar(metodo, caminho, doErp(licencaId), corpo)
-        expect([status, resposta.erro.codigo], `${licencaId} ${caminho}`).toEqual([statusEsperado, codigo])
+        expect([status, resposta.erro], `${licencaId} ${caminho}`).toEqual([statusEsperado, { codigo, mensagem, detalhes: null }])
       }
     }
+    expect(falsa.pedidos).toHaveLength(0)
+  })
+
+  it('20a. licença sem ficha fiscal → 409 em todas as rotas de nota, DEPOIS da validação do corpo (licença P-15) e sem chamar a NotaBig', async () => {
+    // O corpo válido de cada POST (os GET não têm corpo). A ficha só é lida quando o pedido já está bem escrito.
+    const corpoValido: Record<string, unknown> = {
+      '/v2/erp/fiscal/nfe/conferir': umPedido({ numero: 1 }),
+      '/v2/erp/fiscal/nfe': umPedido(),
+      '/v2/erp/fiscal/nfe/erp-0001/cancelamento': { justificativa: JUSTIFICATIVA },
+      '/v2/erp/fiscal/nfe/erp-0001/carta-correcao': { correcao: CORRECAO },
+      '/v2/erp/fiscal/nfe/inutilizacao': inutilizar(),
+    }
+    for (const [metodo, caminho] of ROTAS.filter(r => !r[1].endsWith('/config'))) {
+      const { status, corpo } = await chamar(metodo, caminho, doErp('lic-sem-ficha'), corpoValido[caminho])
+      expect([status, corpo.erro.codigo], caminho).toEqual([409, 'EMPRESA_FISCAL_NAO_CONFIGURADA'])
+    }
+    // Corpo inválido: a resposta é o 422 do corpo, não o 409 da ficha.
+    expect((await chamar('POST', '/v2/erp/fiscal/nfe', doErp('lic-sem-ficha'), {})).status).toBe(422)
     expect(falsa.pedidos).toHaveLength(0)
   })
 
@@ -172,7 +190,7 @@ describe('direitos da licença (guard do fiscal)', () => {
     expect([semModulo.status, semModulo.corpo.data]).toEqual([200, expect.objectContaining({ moduloNfe: false, pronto: false, pendencias: ['MODULO_NFE_AUSENTE'] })])
     const semFicha = await chamar('GET', '/v2/erp/fiscal/config', doErp('lic-sem-ficha'))
     expect([semFicha.status, semFicha.corpo.data]).toEqual([200, expect.objectContaining({ cnpj: null, ambiente: null, certificado: null, pendencias: ['EMPRESA_NAO_CONFIGURADA'] })])
-    for (const [licencaId, codigo] of [['lic-suspensa', 'LICENCA_SUSPENSA'], ['lic-vencida', 'LICENCA_VENCIDA'], ['nao-existe', 'FISCAL_LICENCA_NAO_ENCONTRADA']] as const)
+    for (const [licencaId, codigo] of [['lic-suspensa', 'LICENCA_SUSPENSA'], ['lic-vencida', 'LICENCA_VENCIDA'], ['nao-existe', 'LICENCA_NAO_ENCONTRADA']] as const)
       expect((await chamar('GET', '/v2/erp/fiscal/config', doErp(licencaId))).corpo.erro.codigo, licencaId).toBe(codigo)
   })
 })

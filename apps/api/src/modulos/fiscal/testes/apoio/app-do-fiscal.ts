@@ -20,6 +20,8 @@ import { configuracaoDeTeste, tokenDoAdmin } from '../../../../plataforma/segura
 import { FiscalModule } from '../../fiscal.module'
 // O token da leitura do módulo licenca (pela porta da frente): sem banco, ele também é trocado.
 import { LEITURA_DA_LICENCA, SERVIDOR_DA_LICENCA } from '../../../licenca'
+// A leitura da licença feita a partir das licenças do teste, para o guard global da licença (licença SPEC-03).
+import { RELOGIO_DA_LICENCA, leituraAPartirDe } from '../../../../../testes/apoio/licenca-em-memoria'
 // Os tokens (nomes únicos) das portas do fiscal, para trocar as implementações nos testes.
 import {
   ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS,
@@ -53,9 +55,6 @@ function trocasPadrao(): Troca[] {
     [NUMERACAO, new NumeracaoEmMemoria(notas, faixas)],
     // FIS-09: a leitura da licença (SQL do legado) também fica em memória; os testes das rotas do ERP trocam por uma com licenças.
     [LICENCAS_DO_FISCAL, new LicencasDoFiscalEmMemoria()],
-    // Fase 5 da refatoração: o FiscalModule importa o LicencaModule, cuja leitura usa o banco. Como a porta
-    // LICENCAS_DO_FISCAL já está em memória (acima), ninguém chama esta leitura: um objeto vazio basta.
-    [LEITURA_DA_LICENCA, {}],
     [SERVIDOR_DA_LICENCA, {}], // a gravação do servidor da loja (licença SPEC-02): também usaria o banco
     // FIS-13: idempotência, assinaturas e ficha da ponte das rotas antigas também ficam em memória (sem PostgreSQL).
     [IDEMPOTENCIA_DO_ERP, new IdempotenciaEmMemoria()],
@@ -95,10 +94,14 @@ export async function subirAppDoFiscal(opcoes: { config?: Record<string, unknown
     configure(consumidor: MiddlewareConsumer) { consumidor.apply(RegistroDeRequisicaoMiddleware).forRoutes('{*caminho}') }
   }
 
+  const relogio = new RelogioParado(new Date('2026-12-12T12:00:00Z')) // um relógio só para os dois módulos
   let construtor = Test.createTestingModule({ imports: [BaseDeTeste, HttpModule, SegurancaModule, ...((opcoes.modulos ?? [FiscalModule]) as never[])] })
-    .overrideProvider(RELOGIO).useValue(new RelogioParado(new Date('2026-12-12T12:00:00Z')))
+    .overrideProvider(RELOGIO).useValue(relogio)
+    .overrideProvider(RELOGIO_DA_LICENCA).useValue(relogio) // o guard da licença usa a mesma hora parada
   // As trocas padrão (banco → memória) e as pedidas pelo teste. "new Map" fica com a ÚLTIMA de cada token.
   const trocas = new Map<symbol, unknown>([...trocasPadrao(), ...(opcoes.trocas ?? [])])
+  // O guard global da licença lê as MESMAS licenças que o teste deu ao fiscal (a não ser que o teste troque a leitura).
+  if (!trocas.has(LEITURA_DA_LICENCA)) trocas.set(LEITURA_DA_LICENCA, leituraAPartirDe(trocas.get(LICENCAS_DO_FISCAL) as LicencasDoFiscalEmMemoria))
   for (const [token, valor] of trocas) construtor = construtor.overrideProvider(token).useValue(valor)
   const modulo = await construtor.compile()
   const app: INestApplication = modulo.createNestApplication({ logger: false })

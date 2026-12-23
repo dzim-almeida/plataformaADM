@@ -39,7 +39,7 @@ export class ConsultarConfigFiscal {
     private readonly opcoes: OpcoesDoFiscal,
   ) {}
 
-  // Recebe a licença que o guard já leu e conferiu: não lê a base de novo.
+  // Recebe a licença já lida (LerEmitenteDaFicha.licencaDe): não lê a base de novo.
   executar(entrada: { licenca: LicencaFiscal }): ConfigFiscalDoErp {
     const { licenca } = entrada
     const empresa = licenca.empresa

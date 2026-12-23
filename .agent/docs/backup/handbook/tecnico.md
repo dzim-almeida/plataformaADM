@@ -130,7 +130,7 @@ Nenhum nesta série (acordo D-20). `BackupAtrasado` e `RetencaoProxima` entram c
 
 | Método e rota | Quem chama | Segurança | Resposta de sucesso |
 |---------------|------------|-----------|---------------------|
-| `GET /v2/erp/backups/status` | ERP | `@RotaDoErp` + `MaquinaNaoRevogadaGuard` | `200` + `{ data: StatusDoBackup }` |
+| `GET /v2/erp/backups/status` | ERP | `@RotaDoErp` + guard global da licença | `200` + `{ data: StatusDoBackup }` |
 | `POST /v2/erp/backups/envios` | ERP | idem | `201` (`ENVIAR`) ou `200` (`PULAR`, `AGUARDANDO_OUTRO_TERMINAL`) + `{ data: RespostaDoEnvio }` |
 | `POST /v2/erp/backups/envios/{uploadId}/confirmar` | ERP | idem | `200` + `{ data: RespostaDaConfirmacao }` |
 | `POST /v2/erp/backups/restauracoes` | ERP | idem | `200` + `{ data: RespostaDaRestauracao }` |
@@ -138,7 +138,7 @@ Nenhum nesta série (acordo D-20). `BackupAtrasado` e `RetencaoProxima` entram c
 | `GET /v2/backups/{licencaId}/eventos` | Painel | `@RotaDoAdmin` | `200` + `{ data: EventosDoBackup }` |
 | `POST /v2/backups/{licencaId}/downloads` | Painel | `@RotaDoAdmin` | `201` + `{ data: DownloadDoSuporte }` |
 
-No `/v2` o hwid vem só do token (acordo D-13); entrada inválida é `422 ENTRADA_INVALIDA`. Documentado em `apps/api/openapi.json`.
+O guard global da licença (SPEC-03 da licença) recusa máquina revogada em todas; `status` e `confirmar` aceitam licença suspensa ou vencida (`@SemConferirSituacao`). No `/v2` o hwid vem só do token (acordo D-13); entrada inválida é `422 ENTRADA_INVALIDA`. Documentado em `apps/api/openapi.json`.
 
 ### 7.2. Rotas antigas atendidas pelo `legado-erp`
 
@@ -162,9 +162,9 @@ Diferenças que o adaptador reproduz: todo `POST` responde **201**; corpo invál
 | 403 | `BACKUP_HWID_AUSENTE` | Token sem hwid | "O token não tem a identificação da máquina." |
 | 403 | `BACKUP_HWID_DIVERGENTE` | Só rotas antigas: hwid do corpo ≠ token | "HWID informado não corresponde ao da sessão autenticada." |
 | 403 | `BACKUP_MAQUINA_REVOGADA` | Não é o servidor atual | "Esta máquina não é mais o servidor desta licença. O backup só é aceito do servidor atual." |
-| 403 | `BACKUP_PLANO_INATIVO` | Licença não ativa ou vencida | a do motivo (ver Negócio §8) |
+| 403 | `BACKUP_PLANO_INATIVO` | Só rotas antigas: licença não ativa ou vencida. No `/v2`: `LICENCA_<STATUS>` ou `LICENCA_VENCIDA` | a do motivo (ver Negócio §8) |
 | 403 | `BACKUP_TRIAL_LIMITE` | Trial com full ou trial com fragmento | "O período de teste permite um backup completo. Assine para ter backups contínuos." |
-| 404 | `BACKUP_LICENCA_NAO_ENCONTRADA` | Licença inexistente | "Licença não encontrada." |
+| 404 | `BACKUP_LICENCA_NAO_ENCONTRADA` | Licença inexistente (rotas antigas e painel). No `/v2` do ERP: `LICENCA_NAO_ENCONTRADA` | "Licença não encontrada." |
 | 404 | `BACKUP_NAO_ENCONTRADO` | Confirmação de envio inexistente ou de outra licença | "Upload não encontrado para esta licença." |
 | 404 | `BACKUP_INEXISTENTE` | Nenhum backup no ciclo / arquivo apagado | ver Negócio §8 |
 | 404 | `BACKUP_ELO_NAO_ENCONTRADO` | Só `/v2`: suporte pede elo inexistente | "Nenhum elo de sequência N confirmado no ciclo C desta licença." |

@@ -21,7 +21,7 @@ Migração da licença (chave de ativação, conexão do ERP, vagas, heartbeat, 
 |------|---------|-------|-------|----------|---------------|
 | SPEC-01 | [`SPEC-01-OBTER-DIREITOS-LICENCA.md`](./completed/SPEC-01-OBTER-DIREITOS-LICENCA.md) | Sistema novo | A | Concluída (2026-12-23) | `obterDireitos(licencaId)` no `index.ts`, lendo o `public` |
 | SPEC-02 | [`SPEC-02-CONSUMIDORES-USAM-DIREITOS-LICENCA.md`](./completed/SPEC-02-CONSUMIDORES-USAM-DIREITOS-LICENCA.md) | Sistema novo (fiscal e backup) | A | Concluída (2026-12-23) | Fiscal e backup sem SQL nas tabelas da licença; `assumirServidorSeVazio` passa para a licença |
-| SPEC-03 | [`SPEC-03-GUARDA-DA-LICENCA-V2-LICENCA.md`](./SPEC-03-GUARDA-DA-LICENCA-V2-LICENCA.md) | Sistema novo (licença, fiscal e backup) | A | Backlog | Guard global no módulo licença: única autorização do ERP no `/v2` (**S2**) |
+| SPEC-03 | [`SPEC-03-GUARDA-DA-LICENCA-V2-LICENCA.md`](./completed/SPEC-03-GUARDA-DA-LICENCA-V2-LICENCA.md) | Sistema novo (licença, fiscal e backup) | A | Concluída (2026-12-23) | Guard global no módulo licença: única autorização do ERP no `/v2` (**S2**) |
 | SPEC-04 | [`SPEC-04-CONTRATO-LICENCA.md`](./SPEC-04-CONTRATO-LICENCA.md) | Sistema novo (testes) | B | Backlog | Gravações das 10 rotas antigas da licença (5 + 5 gêmeas) e coringa de JWT |
 | SPEC-05 | [`SPEC-05-DOMINIO-LICENCA.md`](./SPEC-05-DOMINIO-LICENCA.md) | Sistema novo | B | Backlog | Regras puras: acesso, carência, vencimento, vagas, chave de 128 bits (**S1**), validade do token |
 | SPEC-06 | [`SPEC-06-CASOS-DE-USO-ERP-LICENCA.md`](./SPEC-06-CASOS-DE-USO-ERP-LICENCA.md) | Sistema novo | B | Backlog | Conectar, validar, heartbeat, desconectar e chave pública, com portas em memória |

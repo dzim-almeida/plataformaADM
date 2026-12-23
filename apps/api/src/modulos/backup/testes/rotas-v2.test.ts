@@ -18,6 +18,8 @@ import { BackupModule } from '../backup.module' // o módulo Nest do backup, tes
 import { ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA, RELOGIO } from '../tokens'
 // O token da leitura da licença (fase 2), pela porta da frente do módulo licenca.
 import { LEITURA_DA_LICENCA, SERVIDOR_DA_LICENCA } from '../../licenca'
+// A leitura da licença feita a partir das licenças do teste, para o guard global da licença (licença SPEC-03).
+import { RELOGIO_DA_LICENCA, leituraAPartirDe } from '../../../../testes/apoio/licenca-em-memoria'
 import { BackupRepositorioEmMemoria } from './em-memoria/backup-repositorio-em-memoria'
 import { ArmazenamentoEmMemoria, AuditoriaEmMemoria, LicencasEmMemoria, RelogioParado } from './em-memoria/outras-portas-em-memoria'
 import { umaLicenca, umaLicencaNoPainel, umRegistro } from './em-memoria/fabricas'
@@ -64,9 +66,10 @@ beforeAll(async () => {
     // Troca as portas de verdade (SQL e R2) pelas em memória.
     .overrideProvider(BACKUP_REPOSITORIO).useValue(repassar(() => repositorio))
     .overrideProvider(LICENCAS_DO_BACKUP).useValue(repassar(() => licencas))
-    // A leitura do módulo licenca (que o backup agora importa) também vai para as licenças em memória:
+    // A leitura do módulo licenca (que o guard global usa) também sai das licenças em memória:
     // sem isto o Nest pediria o banco de verdade, que este teste não sobe.
-    .overrideProvider(LEITURA_DA_LICENCA).useValue(repassar(() => licencas))
+    .overrideProvider(LEITURA_DA_LICENCA).useValue(leituraAPartirDe(repassar(() => licencas)))
+    .overrideProvider(RELOGIO_DA_LICENCA).useValue(relogio) // a mesma hora parada do backup
     // A gravação do servidor (licença SPEC-02): a LICENCAS_DO_BACKUP em memória já faz esse papel, então basta um objeto vazio.
     .overrideProvider(SERVIDOR_DA_LICENCA).useValue({})
     .overrideProvider(ARMAZENAMENTO_NA_NUVEM).useValue(repassar(() => armazenamento))
@@ -84,7 +87,11 @@ afterAll(async () => { await app.close() })
 
 beforeEach(() => {
   licencas = new LicencasEmMemoria(
-    [umaLicenca({ id: LIC }), umaLicenca({ id: 'lic-revogada' })],
+    [
+      umaLicenca({ id: LIC }), umaLicenca({ id: 'lic-revogada' }),
+      // As duas situações que o guard da licença recusa no pedido de envio (licença SPEC-03).
+      umaLicenca({ id: 'lic-suspensa', status: 'SUSPENSA' }), umaLicenca({ id: 'lic-vencida', dataVencimento: new Date('2026-11-01T00:00:00Z') }),
+    ],
     [{ licencaId: 'lic-revogada', hwid: 'HWID-1' }],
     [umaLicencaNoPainel({ id: LIC })],
   )
@@ -136,6 +143,37 @@ describe('rotas /v2 do backup', () => {
     const { status, corpo } = await chamar('POST', '/v2/erp/backups/envios', doErp('lic-revogada'), { tamanhoBytes: 'lixo' })
     expect(status).toBe(401)
     expect(corpo).toEqual({ erro: { codigo: 'LICENCA_HWID_REVOGADO', mensagem: 'Esta máquina não é mais o servidor desta licença.', detalhes: null } })
+  })
+
+  it('2b. máquina revogada → 401 nas 4 rotas, inclusive em status e confirmar (licença P-09)', async () => {
+    for (const [metodo, caminho] of ROTAS_DO_ERP) {
+      const { status, corpo } = await chamar(metodo, caminho, doErp('lic-revogada'), metodo === 'POST' ? { ok: true } : undefined)
+      expect([status, corpo.erro.codigo], caminho).toEqual([401, 'LICENCA_HWID_REVOGADO'])
+    }
+  })
+
+  it('2c. licença suspensa, vencida ou inexistente: envios e restauracoes respondem o código da licença, antes do corpo (licença SPEC-03)', async () => {
+    const casos: [string, number, string, string][] = [
+      ['lic-suspensa', 403, 'LICENCA_SUSPENSA', 'Licença suspensa. Acesso negado.'],
+      ['lic-vencida', 403, 'LICENCA_VENCIDA', 'Licença vencida. Renove a assinatura para continuar.'],
+      ['nao-existe', 404, 'LICENCA_NAO_ENCONTRADA', 'Licença não encontrada.'],
+    ]
+    for (const [licencaId, statusEsperado, codigo, mensagem] of casos) {
+      for (const caminho of ['/v2/erp/backups/envios', '/v2/erp/backups/restauracoes']) {
+        const resposta = await chamar('POST', caminho, doErp(licencaId), { ciclo: 'lixo' }) // corpo inválido de propósito
+        expect(resposta, `${licencaId} ${caminho}`).toEqual({ status: statusEsperado, corpo: { erro: { codigo, mensagem, detalhes: null } } })
+      }
+    }
+  })
+
+  it('2d. licença suspensa ou vencida: status responde 200 com o motivo, e confirmar chega ao caso de uso (licença P-09)', async () => {
+    for (const licencaId of ['lic-suspensa', 'lic-vencida']) {
+      const status = await chamar('GET', '/v2/erp/backups/status', doErp(licencaId))
+      expect([status.status, status.corpo.data.planoPermiteBackup], licencaId).toEqual([200, false])
+      // Não existe envio com este id: o 404 do PRÓPRIO backup prova que o guard deixou passar.
+      const confirmar = await chamar('POST', ROTAS_DO_ERP[2]![1], doErp(licencaId), { ok: true })
+      expect([confirmar.status, confirmar.corpo.erro.codigo], licencaId).toEqual([404, 'BACKUP_NAO_ENCONTRADO'])
+    }
   })
 
   it('3. envios com ENVIAR → 201; com PULAR → 200', async () => {

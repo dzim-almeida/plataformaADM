@@ -2,6 +2,16 @@
 
 > Acumulado, mais recente no topo. Uma entrada por spec concluída (ou por mudança de comportamento na trilha leve). Skill `doc` §7.2.
 
+## 2026-12-23 — Rotas `/v2/erp/fiscal/*` autorizadas pelo guard global da licença (SPEC-03 da licença)
+
+**Módulos afetados:** fiscal, licenca (rotas antigas `/erp/fiscal/*` sem mudança; contratos verdes)
+**Onde:** `apps/api/src/modulos/fiscal/http/erp-*.controller.ts`, `aplicacao/erp/ler-emitente-da-ficha.ts`
+
+### Alterado
+- Saiu o `ErpFiscalGuard` do `/v2`; as rotas de nota usam `@ExigeModulo('NFE')` e o caso de uso `LerEmitenteDaFicha`. O guard e o `ResolverEmitente` ficam só nas rotas antigas até a SPEC-15 da licença.
+- `FISCAL_LICENCA_NAO_ENCONTRADA` virou `LICENCA_NAO_ENCONTRADA` (404); as mensagens de licença recusada são as da licença.
+- Loja sem ficha com corpo inválido recebe o `422` antes do `409 EMPRESA_FISCAL_NAO_CONFIGURADA` (P-15 da licença).
+
 ## 2026-12-23 — O fiscal pede os dados da licença ao módulo licença (SPEC-02 da licença)
 
 **Módulos afetados:** fiscal, licenca (contratos da ponte verdes antes e depois; nenhuma gravação mudou)

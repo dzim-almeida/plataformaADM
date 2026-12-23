@@ -8,6 +8,9 @@
 //
 // Faz tudo pelo caso de uso ResolverEmitente: máquina revogada, licença ativa e no
 // prazo, módulo NFE e ficha fiscal. Guarda o emitente em req.emitenteDoErp.
+//
+// Desde a licença SPEC-03, só as rotas ANTIGAS (/erp/fiscal/*, no legado-erp) usam este guard; no
+// /v2 quem confere é o guard global da licença. Ele sai na licença SPEC-15 (P-07).
 // ============================================================================
 import { Injectable, SetMetadata, type CanActivate, type ExecutionContext } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'

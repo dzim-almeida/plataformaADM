@@ -40,6 +40,7 @@ import { InutilizarParaOErpAntigo } from './aplicacao/erp/inutilizar-para-o-erp-
 import { ConsultarNumeracao } from './aplicacao/numeracao/consultar-numeracao'
 import { SemearNumeracao } from './aplicacao/numeracao/semear-numeracao'
 import type { OpcoesDoFiscal } from './aplicacao/opcoes-do-fiscal'
+import { LerEmitenteDaFicha } from './aplicacao/erp/ler-emitente-da-ficha'
 import { ResolverEmitente } from './aplicacao/erp/resolver-emitente'
 import { ResultadoDoEvento } from './aplicacao/eventos/resultado-do-evento'
 import { ReconciliarNotasPendentes } from './aplicacao/tarefas/reconciliar-notas-pendentes'
@@ -157,7 +158,8 @@ const casosDeUso: Provider[] = [
   // Inutilização de faixas (FIS-07 parte b).
   casoDeUso(InutilizarNumeros, [EMISSOR_FISCAL, REGISTRO_DE_NOTAS, REGISTRO_DE_INUTILIZACOES, RELOGIO, DIARIO, OPCOES_DO_FISCAL]),
   // Interface do ERP (FIS-09): quem é o emitente (pela licença) e a config. A config nem recebe a NotaBig.
-  casoDeUso(ResolverEmitente, [LICENCAS_DO_FISCAL, RELOGIO]),
+  casoDeUso(ResolverEmitente, [LICENCAS_DO_FISCAL, RELOGIO]), // só nas rotas antigas, pelo ErpFiscalGuard (licença SPEC-03, P-07)
+  casoDeUso(LerEmitenteDaFicha, [LICENCAS_DO_FISCAL]), //        nas rotas /v2: só lê a ficha; quem confere a licença é o guard global dela
   casoDeUso(ConsultarConfigFiscal, [RELOGIO, OPCOES_DO_FISCAL]),
   // Ponte das rotas antigas do ERP (FIS-13): cada caso de uso traduz o pedido antigo para os casos de uso novos.
   casoDeUso(EmitirParaOErpAntigo, [EmitirNota, REGISTRO_DE_NOTAS, IDEMPOTENCIA_DO_ERP, ASSINATURAS_DAS_NOTAS, RELOGIO]),
@@ -182,7 +184,7 @@ const casosDeUso: Provider[] = [
     ErpFiscalController, ErpNfeController, ErpNfeEventosController, ErpNfeArquivosController,
   ],
   // TarefasAgendadasDoFiscal liga (ou remove) a agenda da reconciliação no boot (FIS-07 §6.3.6).
-  // ErpFiscalGuard: o guard das rotas do ERP (o Nest o cria e entrega o ResolverEmitente a ele).
+  // ErpFiscalGuard: o guard das rotas ANTIGAS do ERP, até a licença SPEC-15 (o Nest o cria e entrega o ResolverEmitente a ele).
   providers: [...portas, ...casosDeUso, TarefasAgendadasDoFiscal, ErpFiscalGuard],
   // O que o módulo legado-erp (as rotas antigas do ERP) pode pedir ao Nest (FIS-13). O guard precisa do
   // ResolverEmitente no módulo onde ele é usado, por isso este também sai daqui.

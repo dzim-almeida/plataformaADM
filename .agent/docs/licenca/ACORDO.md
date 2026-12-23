@@ -111,7 +111,7 @@ Registradas a partir das respostas do dono. Quando uma decisão aqui contraria u
 | D-05 | A troca dos adaptadores do fiscal e do backup é feita pela série da licença (SPEC-02) | Resposta do dono no bloco 1 |
 | D-07 | A regra dos módulos liberados é a do token (base + plano + extras). Só o NFE-base muda a resposta do fiscal, e a P-02 confirmou que não há NFE-base em produção | Resposta do dono no bloco 1 |
 | D-08 | **Substituído:** a licença é a única autorização do ERP. Fiscal e backup não têm regra de acesso própria | Decisão do dono (2026-12-23) |
-| D-12 | **Substituído** pelas decisões D1 a D10 da SPEC-03 (guard global, cache de fatos, rotas antigas fora até a SPEC-15) | SPEC-03 |
+| D-12 | **Substituído** pelas decisões D1 a D10 da SPEC-03 (guard global, cache de fatos, rotas antigas fora até a SPEC-15). Implementado em 2026-12-23 | SPEC-03 |
 | D-22 | **Premissa nova:** o código do fork chega à produção **por PR ao projeto real `aalan-big/plataformaADM`**. A ADR-003 do backup diz o contrário ("nada do fork vai a produção") e precisa de revisão | Resposta do dono no bloco 1 |
 | D-23 | A troca do adaptador do fiscal entra em produção numa janela própria, com contratos verdes antes e depois e plano de volta | Resposta do dono no bloco 1 |
 

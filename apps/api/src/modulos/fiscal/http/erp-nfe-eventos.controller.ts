@@ -6,19 +6,20 @@
 // contra a ficha, antes de qualquer chamada à NotaBig (inutilizar é IRREVERSÍVEL).
 // As respostas são as mesmas do painel.
 // ============================================================================
-import { Body, Controller, HttpCode, Param, Post, Req, Res, UseGuards } from '@nestjs/common'
+import { Body, Controller, HttpCode, Param, Post, Req, Res } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
 import type { Request, Response } from 'express'
 import { RespostaV2 } from '../../../plataforma/http/openapi'
-import { RotaDoErp } from '../../../plataforma/seguranca/decorators'
+import { LicencaDoErp, RotaDoErp, type LicencaDoToken } from '../../../plataforma/seguranca/decorators'
+import { ExigeModulo } from '../../licenca' // o carimbo lido pelo guard global da licença
+import { LerEmitenteDaFicha } from '../aplicacao/erp/ler-emitente-da-ficha'
 import { CancelarNota } from '../aplicacao/eventos/cancelar-nota'
 import { CorrigirNota } from '../aplicacao/eventos/corrigir-nota'
 import { InutilizarNumeros } from '../aplicacao/inutilizacao/inutilizar-numeros'
 import type { NotaDoProvedor } from '../aplicacao/portas/emissor-fiscal'
 import type { RegistroDaInutilizacao } from '../aplicacao/portas/registro-de-inutilizacoes'
 import type { RegistroDoEvento } from '../aplicacao/portas/registro-de-eventos'
-import { conferirCorpoContraEmitente, contextoDoErp, EmitenteDoErp } from './emitente-do-erp'
-import { ErpFiscalGuard } from './erp-fiscal.guard'
+import { conferirCorpoContraEmitente, contextoDoErp } from './emitente-do-erp'
 import {
   ParametroDaRefDto, PedidoDeCancelamentoDoErpDto, PedidoDeCartaDoErpDto, PedidoDeInutilizacaoDto, respostaDaCarta, respostaDaInutilizacao, respostaDoCancelamento,
 } from './esquemas'
@@ -48,16 +49,17 @@ function registroParaResposta(registro: RegistroDaInutilizacao | null) {
 
 const ERROS_DO_ERP = {
   401: 'LICENCA_HWID_REVOGADO',
-  404: 'FISCAL_LICENCA_NAO_ENCONTRADA, NOTA_NAO_ENCONTRADA',
+  404: 'LICENCA_NAO_ENCONTRADA, NOTA_NAO_ENCONTRADA',
   429: null,
   503: 'NOTABIG_NAO_CONFIGURADA, NOTABIG_SEM_RESPOSTA, NOTABIG_SEM_PERMISSAO, NOTABIG_RESPOSTA_INESPERADA',
 }
 
 @ApiTags('fiscal (ERP)')
 @Controller('v2/erp/fiscal/nfe')
-@UseGuards(ErpFiscalGuard)
+@ExigeModulo('NFE') // vale para todas as rotas da classe: o guard global da licença recusa quem não tem o módulo
 export class ErpNfeEventosController {
   constructor(
+    private readonly lerEmitente: LerEmitenteDaFicha,
     private readonly cancelarNota: CancelarNota,
     private readonly corrigirNota: CorrigirNota,
     private readonly inutilizarNumeros: InutilizarNumeros,
@@ -69,7 +71,9 @@ export class ErpNfeEventosController {
   @RotaDoErp()
   @RespostaV2(respostaDoCancelamento, 'NotaCanceladaPeloErp')
   @ErrosDaRota({ ...ERROS_DO_ERP, 403: 'LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO', 409: 'EMPRESA_FISCAL_NAO_CONFIGURADA, PRAZO_DE_CANCELAMENTO_ENCERRADO, NOTA_NAO_AUTORIZADA, EVENTO_EM_PROCESSAMENTO', 422: 'ENTRADA_INVALIDA, CANCELAMENTO_RECUSADO_PELA_SEFAZ, EVENTO_RECUSADO_PELA_NOTABIG' })
-  async cancelar(@Req() req: Request, @EmitenteDoErp() emitente: EmitenteDoErp, @Param() parametros: ParametroDaRefDto, @Body() corpo: PedidoDeCancelamentoDoErpDto) {
+  async cancelar(@Req() req: Request, @LicencaDoErp() licenca: LicencaDoToken, @Param() parametros: ParametroDaRefDto, @Body() corpo: PedidoDeCancelamentoDoErpDto) {
+    // O CNPJ e o ambiente vêm da ficha da licença do token. A licença já foi conferida pelo guard global dela.
+    const emitente = await this.lerEmitente.executar(licenca.licencaId)
     // O CNPJ é o da licença: a nota de outra loja não existe para esta (404).
     const resultado = await this.cancelarNota.executar({
       ...contextoDoErp(req, emitente), ref: parametros.ref, cnpj: emitente.cnpj, justificativa: corpo.justificativa,
@@ -89,7 +93,9 @@ export class ErpNfeEventosController {
   @RotaDoErp()
   @RespostaV2(respostaDaCarta, 'NotaCorrigidaPeloErp')
   @ErrosDaRota({ ...ERROS_DO_ERP, 403: 'LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO', 409: 'EMPRESA_FISCAL_NAO_CONFIGURADA, CARTA_NAO_PERMITIDA_NO_CUPOM, LIMITE_DE_CARTAS_ATINGIDO, CARTA_ANTERIOR_SEM_RESPOSTA, NOTA_NAO_AUTORIZADA, EVENTO_EM_PROCESSAMENTO', 422: 'ENTRADA_INVALIDA, CARTA_RECUSADA_PELA_SEFAZ, EVENTO_RECUSADO_PELA_NOTABIG' })
-  async corrigir(@Req() req: Request, @EmitenteDoErp() emitente: EmitenteDoErp, @Param() parametros: ParametroDaRefDto, @Body() corpo: PedidoDeCartaDoErpDto) {
+  async corrigir(@Req() req: Request, @LicencaDoErp() licenca: LicencaDoToken, @Param() parametros: ParametroDaRefDto, @Body() corpo: PedidoDeCartaDoErpDto) {
+    // O CNPJ e o ambiente vêm da ficha da licença do token. A licença já foi conferida pelo guard global dela.
+    const emitente = await this.lerEmitente.executar(licenca.licencaId)
     const resultado = await this.corrigirNota.executar({ ...contextoDoErp(req, emitente), ref: parametros.ref, cnpj: emitente.cnpj, correcao: corpo.correcao })
     return {
       ...camposDaNota(resultado.nota),
@@ -110,10 +116,12 @@ export class ErpNfeEventosController {
   @ErrosDaRota({ ...ERROS_DO_ERP, 403: 'LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO, CNPJ_DIFERENTE_DA_LICENCA', 409: 'EMPRESA_FISCAL_NAO_CONFIGURADA, AMBIENTE_DIFERENTE_DA_FICHA, AMBIENTE_NAO_LIBERADO, FAIXA_COM_NOTA_EMITIDA, FAIXA_JA_INUTILIZADA_EM_PARTE, INUTILIZACAO_EM_PROCESSAMENTO', 422: 'ENTRADA_INVALIDA, INUTILIZACAO_RECUSADA_PELA_SEFAZ, INUTILIZACAO_RECUSADA_PELA_NOTABIG' })
   async inutilizar(
     @Req() req: Request,
-    @EmitenteDoErp() emitente: EmitenteDoErp,
+    @LicencaDoErp() licenca: LicencaDoToken,
     @Body() corpo: PedidoDeInutilizacaoDto,
     @Res({ passthrough: true }) res: Response,
   ) {
+    // O CNPJ e o ambiente vêm da ficha da licença do token. A licença já foi conferida pelo guard global dela.
+    const emitente = await this.lerEmitente.executar(licenca.licencaId)
     conferirCorpoContraEmitente(emitente, { cnpj: corpo.cnpj, ambiente: corpo.ambiente })
     const resultado = await this.inutilizarNumeros.executar({
       ...contextoDoErp(req, emitente),

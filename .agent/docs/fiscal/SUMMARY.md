@@ -42,7 +42,8 @@ As rotas `/v2/fiscal/*` são **só do admin** (`@RotaDoAdmin()`: 401 sem token, 
 - `aplicacao/nota/emitir-nota.ts`, `confirmar-nota.ts` — "registrar antes, confirmar depois" (E2) com gravação condicional (D-12 da 07)
 - `aplicacao/eventos/*`, `inutilizacao/*`, `arquivos/*`, `numeracao/*`, `certificado/*`, `token/*`, `tarefas/*`; `aplicacao/erp/*` reúne o que só existe para o ERP (rotas `/v2/erp/fiscal` e a ponte das rotas antigas)
 - `infra/legado/licencas-do-fiscal-sql.ts` — pede os fatos da licença ao módulo `licenca` (`obterDireitos` e `hwidRevogado`, pelo `index.ts`) e lê a ficha fiscal; nenhum SQL em `public.licencas*`
-- `http/erp-fiscal.guard.ts`, `http/emitente-do-erp.ts`, `aplicacao/erp/resolver-emitente.ts` — quem é o emitente da chamada do ERP
+- `aplicacao/erp/ler-emitente-da-ficha.ts` — o emitente nas rotas `/v2` do ERP (a licença é conferida pelo guard global dela: SPEC-03 da licença)
+- `http/erp-fiscal.guard.ts`, `http/emitente-do-erp.ts`, `aplicacao/erp/resolver-emitente.ts` — quem é o emitente nas rotas **antigas** do ERP
 - `http/esquemas/` — os schemas Zod, um arquivo por recurso (o `index.ts` lista os nomes que os controllers usam)
 - `infra/prisma/*` — os repositórios (alocação com `SELECT ... FOR UPDATE` em `registro-de-notas-prisma.ts`)
 - `infra/tarefas-agendadas.ts` — liga/remove as agendas da reconciliação e da vigia do token no boot (estende `TarefasAgendadasNoBoot` da plataforma); relógio, diário e `casoDeUso` também vêm de `plataforma/`

@@ -5,7 +5,8 @@
 // DEPOIS do guard global da plataforma (que já conferiu o token e preencheu
 // req.erp) e ANTES do pipe que valida o corpo — como o guard do legado com a
 // LIC-05: uma máquina trocada recebe 401 mesmo mandando um corpo errado.
-// É exportado pelo index.ts para o legado-erp usar nas rotas antigas (SPEC-05).
+// É exportado pelo index.ts para o legado-erp usar nas rotas antigas (SPEC-05). Desde a licença
+// SPEC-03 só elas o usam: no /v2 quem confere é o guard global da licença. Sai na licença SPEC-15 (P-07).
 // ============================================================================
 import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common'
 import type { Request } from 'express'

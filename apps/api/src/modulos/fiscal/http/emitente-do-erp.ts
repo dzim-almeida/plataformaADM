@@ -1,14 +1,15 @@
 // ============================================================================
 // O emitente da chamada do ERP (fiscal FIS-09 §6.B.4 e §6.B.5).
 //
-// O ERP NÃO escolhe o emitente. O guard (erp-fiscal.guard.ts) descobre o CNPJ e o
-// ambiente pela licença do token e guarda o resultado na requisição
-// (req.emitenteDoErp). Os controllers pegam esse resultado pelos decorators daqui
-// e só CONFEREM o que o corpo disse contra ele.
+// O ERP NÃO escolhe o emitente: o CNPJ e o ambiente vêm da ficha da licença do token, e os
+// controllers só CONFEREM o que o corpo disse contra eles (conferirCorpoContraEmitente).
+//
+// - Rotas ANTIGAS (até a licença SPEC-15): o erp-fiscal.guard.ts grava o emitente em
+//   req.emitenteDoErp, e o controller o recebe pelos decorators daqui.
+// - Rotas /v2 (licença SPEC-03): o controller chama o caso de uso LerEmitenteDaFicha.
 // ============================================================================
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common'
 import type { Request } from 'express'
-import type { LicencaFiscal } from '../dominio/direito-fiscal'
 import { ambienteDiferenteDaFicha, cnpjDiferenteDaLicenca } from '../dominio/erros'
 // Contexto: o id da requisição e quem pediu, que toda chamada do fiscal leva junto (aplicacao/contexto.ts).
 import type { Contexto } from '../aplicacao/contexto'
@@ -38,13 +39,6 @@ export const EmitenteDoErp = createParamDecorator((_dados: unknown, contexto: Ex
   if (!emitente || emitente.cnpj === null || emitente.ambiente === null)
     throw new Error('@EmitenteDoErp() usado numa rota sem ErpFiscalGuard, ou sem a ficha fiscal.')
   return { licencaId: emitente.licencaId, cnpj: emitente.cnpj, ambiente: emitente.ambiente }
-})
-
-// Para a rota de config: a licença inteira, que o guard já leu (a rota não exige módulo nem ficha).
-export const LicencaFiscalDoErp = createParamDecorator((_dados: unknown, contexto: ExecutionContext): LicencaFiscal => {
-  const emitente = contexto.switchToHttp().getRequest<Request>().emitenteDoErp
-  if (!emitente) throw new Error('@LicencaFiscalDoErp() usado numa rota sem ErpFiscalGuard.')
-  return emitente.licenca
 })
 
 // Confere o que o CORPO disse contra a ficha da licença. Qualquer diferença recusa o pedido ANTES de

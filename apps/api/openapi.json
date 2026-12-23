@@ -1162,7 +1162,7 @@
             "description": "Sem token ou token inválido. Código NAO_AUTENTICADO. Códigos: LICENCA_HWID_REVOGADO."
           },
           "404": {
-            "description": "Não encontrado. Códigos: FISCAL_LICENCA_NAO_ENCONTRADA."
+            "description": "Não encontrado. Códigos: LICENCA_NAO_ENCONTRADA."
           }
         },
         "tags": [
@@ -1202,7 +1202,7 @@
             "description": "Erro. Códigos: LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO, CNPJ_DIFERENTE_DA_LICENCA."
           },
           "404": {
-            "description": "Não encontrado. Códigos: FISCAL_LICENCA_NAO_ENCONTRADA."
+            "description": "Não encontrado. Códigos: LICENCA_NAO_ENCONTRADA."
           },
           "409": {
             "description": "O estado impede o pedido (regra de negócio). Códigos: EMPRESA_FISCAL_NAO_CONFIGURADA, AMBIENTE_DIFERENTE_DA_FICHA, AMBIENTE_NAO_LIBERADO, MODELO_NAO_LIBERADO."
@@ -1264,7 +1264,7 @@
             "description": "Erro. Códigos: LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO, CNPJ_DIFERENTE_DA_LICENCA."
           },
           "404": {
-            "description": "Não encontrado. Códigos: FISCAL_LICENCA_NAO_ENCONTRADA."
+            "description": "Não encontrado. Códigos: LICENCA_NAO_ENCONTRADA."
           },
           "409": {
             "description": "O estado impede o pedido (regra de negócio). Códigos: EMPRESA_FISCAL_NAO_CONFIGURADA, AMBIENTE_DIFERENTE_DA_FICHA, AMBIENTE_NAO_LIBERADO, MODELO_NAO_LIBERADO, REF_EM_PROCESSAMENTO, REF_JA_USADA_COM_OUTRO_NUMERO, NUMERACAO_NAO_INICIADA."
@@ -1317,7 +1317,7 @@
             "description": "Erro. Códigos: LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO."
           },
           "404": {
-            "description": "Não encontrado. Códigos: FISCAL_LICENCA_NAO_ENCONTRADA."
+            "description": "Não encontrado. Códigos: LICENCA_NAO_ENCONTRADA."
           },
           "409": {
             "description": "O estado impede o pedido (regra de negócio). Códigos: EMPRESA_FISCAL_NAO_CONFIGURADA."
@@ -1380,7 +1380,7 @@
             "description": "Erro. Códigos: LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO."
           },
           "404": {
-            "description": "Não encontrado. Códigos: FISCAL_LICENCA_NAO_ENCONTRADA, NOTA_NAO_ENCONTRADA."
+            "description": "Não encontrado. Códigos: LICENCA_NAO_ENCONTRADA, NOTA_NAO_ENCONTRADA."
           },
           "409": {
             "description": "O estado impede o pedido (regra de negócio). Códigos: EMPRESA_FISCAL_NAO_CONFIGURADA, PRAZO_DE_CANCELAMENTO_ENCERRADO, NOTA_NAO_AUTORIZADA, EVENTO_EM_PROCESSAMENTO."
@@ -1443,7 +1443,7 @@
             "description": "Erro. Códigos: LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO."
           },
           "404": {
-            "description": "Não encontrado. Códigos: FISCAL_LICENCA_NAO_ENCONTRADA, NOTA_NAO_ENCONTRADA."
+            "description": "Não encontrado. Códigos: LICENCA_NAO_ENCONTRADA, NOTA_NAO_ENCONTRADA."
           },
           "409": {
             "description": "O estado impede o pedido (regra de negócio). Códigos: EMPRESA_FISCAL_NAO_CONFIGURADA, CARTA_NAO_PERMITIDA_NO_CUPOM, LIMITE_DE_CARTAS_ATINGIDO, CARTA_ANTERIOR_SEM_RESPOSTA, NOTA_NAO_AUTORIZADA, EVENTO_EM_PROCESSAMENTO."
@@ -1505,7 +1505,7 @@
             "description": "Erro. Códigos: LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO, CNPJ_DIFERENTE_DA_LICENCA."
           },
           "404": {
-            "description": "Não encontrado. Códigos: FISCAL_LICENCA_NAO_ENCONTRADA, NOTA_NAO_ENCONTRADA."
+            "description": "Não encontrado. Códigos: LICENCA_NAO_ENCONTRADA, NOTA_NAO_ENCONTRADA."
           },
           "409": {
             "description": "O estado impede o pedido (regra de negócio). Códigos: EMPRESA_FISCAL_NAO_CONFIGURADA, AMBIENTE_DIFERENTE_DA_FICHA, AMBIENTE_NAO_LIBERADO, FAIXA_COM_NOTA_EMITIDA, FAIXA_JA_INUTILIZADA_EM_PARTE, INUTILIZACAO_EM_PROCESSAMENTO."
@@ -1558,7 +1558,7 @@
             "description": "Erro. Códigos: LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO."
           },
           "404": {
-            "description": "Não encontrado. Códigos: FISCAL_LICENCA_NAO_ENCONTRADA, NOTA_NAO_ENCONTRADA."
+            "description": "Não encontrado. Códigos: LICENCA_NAO_ENCONTRADA, NOTA_NAO_ENCONTRADA."
           },
           "409": {
             "description": "O estado impede o pedido (regra de negócio). Códigos: EMPRESA_FISCAL_NAO_CONFIGURADA, NOTA_SEM_ARQUIVO_AUTORIZADO."
@@ -1612,7 +1612,7 @@
             "description": "Erro. Códigos: LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO."
           },
           "404": {
-            "description": "Não encontrado. Códigos: FISCAL_LICENCA_NAO_ENCONTRADA, NOTA_NAO_ENCONTRADA."
+            "description": "Não encontrado. Códigos: LICENCA_NAO_ENCONTRADA, NOTA_NAO_ENCONTRADA."
           },
           "409": {
             "description": "O estado impede o pedido (regra de negócio). Códigos: EMPRESA_FISCAL_NAO_CONFIGURADA, NOTA_SEM_ARQUIVO_AUTORIZADO."
@@ -1665,7 +1665,7 @@
             "description": "Erro. Códigos: LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO."
           },
           "404": {
-            "description": "Não encontrado. Códigos: FISCAL_LICENCA_NAO_ENCONTRADA, CANCELAMENTO_NAO_ENCONTRADO."
+            "description": "Não encontrado. Códigos: LICENCA_NAO_ENCONTRADA, CANCELAMENTO_NAO_ENCONTRADO."
           },
           "409": {
             "description": "O estado impede o pedido (regra de negócio). Códigos: EMPRESA_FISCAL_NAO_CONFIGURADA, EVENTO_SEM_COMPROVANTE."
@@ -1728,7 +1728,7 @@
             "description": "Erro. Códigos: LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO."
           },
           "404": {
-            "description": "Não encontrado. Códigos: FISCAL_LICENCA_NAO_ENCONTRADA, CARTA_NAO_ENCONTRADA."
+            "description": "Não encontrado. Códigos: LICENCA_NAO_ENCONTRADA, CARTA_NAO_ENCONTRADA."
           },
           "409": {
             "description": "O estado impede o pedido (regra de negócio). Códigos: EMPRESA_FISCAL_NAO_CONFIGURADA, EVENTO_SEM_COMPROVANTE."
@@ -1792,7 +1792,7 @@
             "description": "Erro. Códigos: LICENCA_<STATUS>, MODULO_FISCAL_NAO_CONTRATADO."
           },
           "404": {
-            "description": "Não encontrado. Códigos: FISCAL_LICENCA_NAO_ENCONTRADA, CARTA_NAO_ENCONTRADA."
+            "description": "Não encontrado. Códigos: LICENCA_NAO_ENCONTRADA, CARTA_NAO_ENCONTRADA."
           },
           "409": {
             "description": "O estado impede o pedido (regra de negócio). Códigos: EMPRESA_FISCAL_NAO_CONFIGURADA, EVENTO_SEM_COMPROVANTE."

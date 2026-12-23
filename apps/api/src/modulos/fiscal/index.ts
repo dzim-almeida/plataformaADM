@@ -32,6 +32,6 @@ export { ErpFiscalGuard, SemModuloFiscal } from './http/erp-fiscal.guard'
 export { ResolverEmitente, type EmitenteResolvido } from './aplicacao/erp/resolver-emitente'
 // Escreve os bytes de um arquivo na resposta, sem envelope e com os cabeçalhos seguros da FIS-06.
 export { enviarArquivo } from './http/enviar-arquivo'
-// O decorator (e o tipo, de mesmo nome) que entrega o emitente da licença ao controller, o que monta o contexto
-// da chamada (id da requisição e "quem") e o que entrega a licença já lida pelo guard.
-export { EmitenteDoErp, LicencaFiscalDoErp, contextoDoErp } from './http/emitente-do-erp'
+// O decorator (e o tipo, de mesmo nome) que entrega o emitente da licença ao controller, e a função que monta o
+// contexto da chamada (id da requisição e "quem").
+export { EmitenteDoErp, contextoDoErp } from './http/emitente-do-erp'
