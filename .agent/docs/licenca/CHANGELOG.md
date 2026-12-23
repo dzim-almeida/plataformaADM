@@ -1,5 +1,12 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — SPEC-06 Casos de uso do ERP na licença
+**Módulos afetados:** licenca
+**Onde:** apps/api
+### Adicionado
+- `aplicacao/`: `ConectarErp`, `ValidarLicenca`, `RegistrarHeartbeat`, `DesconectarErp` e `ObterChavePublica`, sem HTTP nem SQL.
+- Portas `LicencasDoErp`, `AssinadorDeToken` e `FonteDeBytes`, com versões em memória para os testes. Nenhuma rota as usa ainda.
+
 ## 2026-12-23 — SPEC-05 Regras puras da licença
 **Módulos afetados:** licenca
 **Onde:** apps/api

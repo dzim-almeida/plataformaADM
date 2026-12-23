@@ -57,3 +57,8 @@ export const sessaoInexistente = () => new ErroDeNegocio('SESSAO_INEXISTENTE', '
 
 // 403: o corpo diz uma licença e o token é de outra. Também só na rota antiga (no /v2 tudo vem do token).
 export const licencaDoTokenDivergente = () => new ErroDeNegocio('HEARTBEAT_LICENCA_DIVERGENTE', 'O token não é desta licença.', 'PROIBIDO')
+
+// O validar pode recusar por todos os motivos do acesso e também porque a chave não existe.
+export type MotivoDaValidacao = Motivo | 'NAO_ENCONTRADA'
+// O erro do /v2 para uma licença que o validar recusou.
+export const erroDaValidacao = (motivo: MotivoDaValidacao): ErroDeNegocio => (motivo === 'NAO_ENCONTRADA' ? licencaNaoEncontrada() : recusaDeAcesso(motivo))

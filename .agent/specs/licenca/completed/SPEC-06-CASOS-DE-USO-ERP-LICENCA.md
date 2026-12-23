@@ -2,12 +2,12 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23) |
+| Status       | Concluída (2026-12-23) |
 | Lugar        | Sistema novo (`apps/api/src/modulos/licenca/aplicacao/`) |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | SPEC-05; PLAT-02 (`ErroDeNegocio`, `UnidadeDeTrabalho`) |
 | Bloqueia     | SPEC-07 |
-| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-09, D-11, D-18; F10, F15, F16; `dispositivo.service.ts:753-1034`; plano §4.5 (exemplo `ConectarErp`) |
+| Referência   | [acordo](../../../docs/licenca/ACORDO.md) D-09, D-11, D-18; F10, F15, F16; `dispositivo.service.ts:753-1034`; plano §4.5 (exemplo `ConectarErp`) |
 
 > **Revisão 1 (2026-12-23) — a licença é a única autorização do ERP (acordo §2.1).**
 > 1. Estes casos de uso **não** usam o cache de fatos do guard global (SPEC-03 §6.3): leem a licença do banco, dentro da transação.
@@ -162,9 +162,9 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] Os casos da §10 passam sem banco.
-- [ ] Nenhum import de `infra/`, `http/`, Nest ou Prisma em `aplicacao/` (`fronteiras`).
-- [ ] Cada caso de uso abre uma transação só (conferido pela `UnidadeDeTrabalho` em memória, que conta as aberturas).
+- [x] Os casos da §10 passam sem banco.
+- [x] Nenhum import de `infra/`, `http/`, Nest ou Prisma em `aplicacao/` (`fronteiras`).
+- [x] Cada caso de uso abre uma transação só (conferido pela `UnidadeDeTrabalho` em memória, que conta as aberturas).
 
 ## 10. Casos de teste
 
@@ -199,3 +199,16 @@ Nenhum.
 22. Chave inexistente → `{ encontrada: false }`, nada gravado.
 23. Pelo `licencaId`, com hwid conectado → mesmo resultado do caso 21.
 24. Licença `REVOGADA` ou `SUSPENSA`, ou hwid revogado → a sessão sai do mesmo jeito (D8).
+
+## 11. Notas de revisão (2026-12-23)
+
+1. **Recusa que grava:** o conectar de uma licença `ATIVA` já vencida marca `VENCIDA` e recusa. Como um erro lançado dentro da
+   `UnidadeDeTrabalho` desfaz tudo, o `ConectarErp` **devolve** a recusa de dentro da transação e só a lança depois do commit. O caso 8 prova
+   (a unidade de trabalho em memória também desfaz). O validar já devolvia a recusa; as recusas do heartbeat não gravam nada.
+2. **hwid `""`** conta como "sem hwid" para vaga, revogação e sessão, mas vai como veio na claim (gravação C13 da SPEC-04).
+3. **Resposta em carência:** o validar devolve o status **lido**, não o recém-marcado (gravação V8).
+4. **`ResultadoDaValidacao` é uma união** (`LicencaValida | LicencaInvalida`): o TypeScript só deixa ler o token quando `valida` é `true`.
+   A recusa leva também `motivo`, para o `/v2` montar o erro (`erroDaValidacao`) sem repetir a tabela de códigos.
+5. **`LicencasDoErp`:** `registrarAtividade` recebe um objeto só com os campos a gravar, no lugar de parâmetros soltos. Os métodos que
+   dependem da hora a recebem do caso de uso, para a chamada inteira usar a mesma.
+6. **`FonteDeBytes`** fica declarada e sem uso até a SPEC-13 (o legado, na SPEC-11, sorteia com o `crypto` dele).

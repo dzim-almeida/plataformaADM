@@ -11,3 +11,10 @@
 
 // Que horas são (a porta Relogio de plataforma/nucleo/); nos testes, um relógio parado.
 export const RELOGIO = Symbol('RelogioDaLicenca')
+
+// O que as rotas do ERP leem e gravam (a porta LicencasDoErp, SPEC-06): licença, vagas e marcas.
+export const LICENCAS_DO_ERP = Symbol('LicencasDoErp')
+// Quem assina o token da licença com a chave RSA (a porta AssinadorDeToken).
+export const ASSINADOR_DE_TOKEN = Symbol('AssinadorDeToken')
+// O sorteio de bytes para chaves de ativação novas (a porta FonteDeBytes).
+export const FONTE_DE_BYTES = Symbol('FonteDeBytes')
