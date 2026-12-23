@@ -14,7 +14,7 @@ import type { Request } from 'express'
 // Parte 1. Carimbos de quem pode chamar cada rota.
 // ----------------------------------------------------------------------------
 export const QUEM_PODE_CHAMAR = 'quemPodeChamar'
-export type QuemPodeChamar = 'admin' | 'erp' | 'erp-sem-token' | 'erp-legado' | 'publico'
+export type QuemPodeChamar = 'admin' | 'erp' | 'erp-sem-token' | 'erp-legado' | 'erp-legado-opcional' | 'publico'
 
 // Painel: token HS256 do admin (o mesmo do cookie do painel) COM o papel ADMIN (DV-35).
 // "applyDecorators" junta dois decorators num só: o carimbo que o guard lê e a documentação
@@ -33,6 +33,10 @@ export const RotaDoErpSemToken = () => SetMetadata(QUEM_PODE_CHAMAR, 'erp-sem-to
 
 // ERP nas rotas antigas (legado-erp): token RS256; X-ERP-Versao opcional (o ERP antigo não manda).
 export const RotaDoErpLegada = () => SetMetadata(QUEM_PODE_CHAMAR, 'erp-legado' satisfies QuemPodeChamar)
+
+// Só o heartbeat ANTIGO: aceita com ou sem token, porque as versões instaladas do app não mandam (LIC-09 do legado).
+// Com token, ele é conferido e preenche o req.erp; sem token, req.erp fica null e a rota trata com menos poder.
+export const RotaDoErpLegadaTokenOpcional = () => SetMetadata(QUEM_PODE_CHAMAR, 'erp-legado-opcional' satisfies QuemPodeChamar)
 
 // Sem token (ex.: /v2/saude).
 export const RotaPublica = () => SetMetadata(QUEM_PODE_CHAMAR, 'publico' satisfies QuemPodeChamar)

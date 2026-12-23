@@ -2,12 +2,12 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23) |
+| Status       | Concluída (2026-12-23) |
 | Lugar        | Sistema novo: `modulos/legado-erp/licenca/` e um carimbo novo em `plataforma/seguranca/` |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | SPEC-04 (gravações), SPEC-07 |
 | Bloqueia     | SPEC-12 |
-| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-11, D-15; F9, F10, F11; regra `strangler-migration` §6 ("não melhorar a resposta"); regra `legacy-server` §2 (três formatos de erro); skill `strangler` §4; exemplo: `legado-erp/backup/` |
+| Referência   | [acordo](../../../docs/licenca/ACORDO.md) D-11, D-15; F9, F10, F11; regra `strangler-migration` §6 ("não melhorar a resposta"); regra `legacy-server` §2 (três formatos de erro); skill `strangler` §4; exemplo: `legado-erp/backup/` |
 
 > **Revisão 1 (2026-12-23) — rotas antigas fora do guard global até a SPEC-15 (SPEC-03, D4).**
 > 1. O heartbeat antigo tem token, então o guard global da licença também o enxerga. O carimbo novo
@@ -131,11 +131,11 @@ Uma linha `info` do diário da licença, no conectar e no validar: `{ evento: 'l
 
 ## 9. Critérios de aceite
 
-- [ ] `adaptador-confere` verde para **todas** as gravações da SPEC-04 (inclusive as gêmeas).
-- [ ] `legado-confere` continua verde (o legado não mudou).
-- [ ] `fronteiras`: o `legado-erp` importa só `../licenca` (`index.ts`); ninguém importa o `legado-erp`.
-- [ ] A linha `licenca_sem_hwid`, com `semHwid: true`, aparece no cenário C3 e num validar sem HWID, e não tem a chave.
-- [ ] Com o guard global ligado, H7 (`401`), H9 (`400`) e H3 (`400`) saem no formato antigo.
+- [x] `adaptador-confere` verde para **todas** as gravações da SPEC-04 (inclusive as gêmeas).
+- [x] `legado-confere` continua verde (o legado não mudou).
+- [x] `fronteiras`: o `legado-erp` importa só `../licenca` (`index.ts`); ninguém importa o `legado-erp`.
+- [x] A linha `licenca_sem_hwid`, com `semHwid: true`, aparece no cenário C3 e num validar sem HWID, e não tem a chave.
+- [x] Com o guard global ligado, H7 (`401`), H9 (`400`) e H3 (`400`) saem no formato antigo.
 
 ## 10. Casos de teste
 
@@ -155,3 +155,19 @@ Uma linha `info` do diário da licença, no conectar e no validar: `{ evento: 'l
 
 **App completo (guard global ligado)**
 8. Heartbeat antigo com token de licença `SUSPENSA` → `400` com a mensagem antiga, nunca `403 LICENCA_SUSPENSA`.
+
+## 11. Notas de revisão (2026-12-23)
+
+1. **As gravações mandam:** a §4 dizia `200` e `{ erro: 'Dados inválidos' }`. As gravações mostram `201` em todos os `POST` e
+   `{ statusCode, path, message: 'Dados inválidos', detalhes }`. O adaptador segue as gravações; nenhuma foi alterada.
+2. **`rotas-antigas-da-licenca.ts` (não previsto):** os dois controllers são cascas finas sobre a mesma classe. Sem ela, o código das cinco
+   rotas existiria duas vezes.
+3. **Rotas desligadas:** com `LICENCA_ROTAS_ATIVAS=false`, as 10 rotas antigas também respondem `503 LICENCA_ROTAS_DESLIGADAS`, no formato
+   antigo. O nginx não manda tráfego para elas; é a segunda trava. O teste usa o app do fiscal, sem as variáveis novas.
+4. **`409`/`402`/`400`:** a tradução parte do código do caso de uso, nunca do status dele. Código desconhecido vira um erro comum (`500`).
+5. O módulo importa `LicencaDoErpModule` (casos de uso) e `LicencaModule` (leitura, para o `hwidRevogado` do token).
+6. O log `licenca_sem_hwid` também sai quando a conexão sem HWID é **recusada** (com `licencaId: null`): a contagem da D-11 precisa das duas.
+   Um HWID vazio (`''`) conta como "sem". A versão do ERP é cortada em 20 letras, porque é texto que vem de fora.
+7. O teste de contrato confere também o efeito no banco (`conferirDepois`) contra o adaptador, e não só a resposta.
+8. **Ajuste na SPEC-07:** o `nomeComputador` do `POST /v2/erp/conexoes` aceitava até 255 letras; passou para 100, o limite da rota antiga
+   (o `openapi.json` foi regenerado).

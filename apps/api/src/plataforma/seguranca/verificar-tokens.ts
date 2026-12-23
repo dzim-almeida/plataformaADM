@@ -16,6 +16,9 @@ function lerBearer(req: Request): string | null {
   return cabecalho?.startsWith('Bearer ') ? cabecalho.slice(7) : null
 }
 
+// A requisição trouxe um token? (Para a rota em que ele é opcional.) Não diz se o token é bom.
+export const temToken = (req: Request): boolean => lerBearer(req) !== null
+
 // Token do painel (HS256 com JWT_SECRET).
 export function verificarTokenDoAdmin(req: Request, segredo: string): NonNullable<Request['admin']> {
   const token = lerBearer(req)

@@ -1,5 +1,13 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — SPEC-08 Rotas antigas da licença pelo `legado-erp` (desligadas)
+**Módulos afetados:** legado-erp, licenca, plataforma/seguranca
+**Onde:** apps/api
+### Adicionado
+- `/erp/{conectar,validar,heartbeat,desconectar,chave-publica}` e as gêmeas em `/licenca/*` atendidas pelo sistema novo, iguais às 49 gravações do legado. Com `LICENCA_ROTAS_ATIVAS=false` respondem `503`.
+- Carimbo `@RotaDoErpLegadaTokenOpcional()` (heartbeat antigo): sem token passa com `req.erp = null`; com token, ele é conferido.
+- Linha de log `licenca_sem_hwid` no conectar e no validar sem a máquina, sem a chave (D-11).
+
 ## 2026-12-23 — SPEC-07 Rotas `/v2/erp` da licença (desligadas)
 **Módulos afetados:** licenca, plataforma/seguranca
 **Onde:** apps/api

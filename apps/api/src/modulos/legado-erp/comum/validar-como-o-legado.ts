@@ -8,6 +8,7 @@
 //
 //   validarComoOLegado(schema, corpo, req.url, ERRO_DO_BACKUP)
 //   validarComoOLegado(schema, corpo, req.url, ERRO_DO_FISCAL)
+//   validarComoOLegado(schema, corpo, req.url, ERRO_DA_LICENCA)
 //
 // O resto é comum: status 400 e o "path" com o req.url (como o filtro do legado).
 // ============================================================================
@@ -40,12 +41,15 @@ export const ERRO_DO_FISCAL: FormatoDoErroDoLegado = problemas => ({
   })),
 })
 
+// Formato da LICENÇA (parseBody do dispositivo.service.ts do legado): sem código, com os problemas do Zod inteiros.
+export const ERRO_DA_LICENCA: FormatoDoErroDoLegado = problemas => ({ message: 'Dados inválidos', detalhes: problemas })
+
 // "<Schema extends z.ZodType>": a função aceita qualquer schema do Zod e devolve o tipo que ele produz.
 export function validarComoOLegado<Schema extends z.ZodType>(
   schema: Schema, //                       o formato esperado (vem de esquemas-do-legado.ts de cada assunto)
   valor: unknown, //                       o que chegou: corpo, cabeçalho ou query
   caminho: string, //                      req.url, que o filtro do legado põe em "path"
-  formato: FormatoDoErroDoLegado, //       ERRO_DO_BACKUP ou ERRO_DO_FISCAL
+  formato: FormatoDoErroDoLegado, //       ERRO_DO_BACKUP, ERRO_DO_FISCAL ou ERRO_DA_LICENCA
 ): z.output<Schema> {
   // safeParse não lança: devolve { success: true, data } ou { success: false, error }.
   const resultado = schema.safeParse(valor)

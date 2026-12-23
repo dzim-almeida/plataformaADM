@@ -10,7 +10,9 @@ import { LegadoErpModule } from '../src/modulos/legado-erp/legado-erp.module'
 import { CONFIGURACAO_DO_BACKUP } from '../src/modulos/backup/config' // o token das variáveis do backup (decisão E-2)
 import { ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA } from '../src/modulos/backup/tokens' // os tokens das portas do backup (agora em tokens.ts)
 // O token da leitura da licença: o backup importa o módulo licenca (fase 2), que pediria o banco de verdade.
-import { LEITURA_DA_LICENCA } from '../src/modulos/licenca'
+import { LEITURA_DA_LICENCA, configuracaoDaLicenca } from '../src/modulos/licenca'
+import { LICENCAS_DO_ERP } from '../src/modulos/licenca/tokens'
+import { UNIDADE_DE_TRABALHO } from '../src/plataforma/banco/unidade-de-trabalho'
 // Os tokens (nomes únicos) das portas do fiscal, para trocar as implementações nos testes.
 import {
   ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS,
@@ -68,7 +70,9 @@ beforeAll(async () => {
   falsa = await subirNotabigFalsa()
   app = await subirAppDoFiscal({
     modulos: [LegadoErpModule],
-    outrasConfiguracoes: [CONFIGURACAO_DO_BACKUP], // o backup (trazido pelo LegadoErpModule) também pede as variáveis dele
+    // O backup e a licença (trazidos pelo LegadoErpModule) também pedem as variáveis deles. A licença fica com as rotas
+    // desligadas, como em produção; a unidade de trabalho é a do banco, que aqui não existe.
+    outrasConfiguracoes: [CONFIGURACAO_DO_BACKUP, configuracaoDaLicenca.token, UNIDADE_DE_TRABALHO],
     config: { NOTABIG_URL_BASE: falsa.url, NOTABIG_TOKEN: TOKEN_NOTABIG, NOTABIG_CHAVE_TESTE: CHAVE_TESTE, FISCAL_URL_ASSINADA_SEGREDO: SEGREDO_DA_URL },
     trocas: [
       [LICENCAS_DO_FISCAL, licencas], [REGISTRO_DE_NOTAS, notas], [REGISTRO_DE_EVENTOS, eventos], [REGISTRO_DE_INUTILIZACOES, faixas], [NUMERACAO, numeracao],
@@ -77,6 +81,7 @@ beforeAll(async () => {
       [BACKUP_REPOSITORIO, {}], [LICENCAS_DO_BACKUP, {}], [ARMAZENAMENTO_NA_NUVEM, {}], [REGISTRO_DE_AUDITORIA, {}],
       // A leitura do módulo licenca (que o backup importa desde a fase 2) também fica vazia.
       [LEITURA_DA_LICENCA, {}],
+      [LICENCAS_DO_ERP, {}], // e o SQL do conectar/validar/heartbeat (licença SPEC-08)
     ],
   })
 })
@@ -425,5 +430,17 @@ describe('config, certificado, ativação e rotas não suportadas', () => {
     }
     expect(falsa.pedidos).toHaveLength(0)
     expect(app.log.texto()).not.toContain('SEGREDO-DO-CSC')
+  })
+})
+
+// ── Licença desligada (licença SPEC-08): é como a API roda em produção até a virada ─────────────────────
+describe('rotas antigas da licença com LICENCA_ROTAS_ATIVAS=false', () => {
+  it('as 10 respondem 503 no formato antigo, enquanto o fiscal (testes acima) atende', async () => {
+    for (const prefixo of ['/erp', '/licenca'])
+      for (const [metodo, rota] of [['POST', 'conectar'], ['POST', 'validar'], ['POST', 'heartbeat'], ['POST', 'desconectar'], ['GET', 'chave-publica']] as const) {
+        // Corpo vazio de propósito: desligada, a rota responde 503 antes de olhar o corpo.
+        const r = await chamarJson(`${app.url}${prefixo}/${rota}`, metodo, {}, metodo === 'POST' ? {} : undefined)
+        expect(r, rota).toMatchObject({ status: 503, corpo: { statusCode: 503, path: `${prefixo}/${rota}`, codigo: 'LICENCA_ROTAS_DESLIGADAS' } })
+      }
   })
 })

@@ -9,6 +9,14 @@ export { LicencaModule, LEITURA_DA_LICENCA, SERVIDOR_DA_LICENCA } from './licenc
 // As rotas do ERP (conectar, validar, heartbeat e encerrar) e as variáveis de ambiente delas, para o app.module.ts (SPEC-07).
 export { LicencaDoErpModule } from './licenca-do-erp.module'
 export { configuracaoDaLicenca } from './config'
+// Os casos de uso do ERP e os formatos dos resultados: o legado-erp os traduz para o formato das rotas antigas (SPEC-08).
+export { ConectarErp, type ResultadoDaConexao } from './aplicacao/conectar-erp'
+export { ValidarLicenca, type ResultadoDaValidacao } from './aplicacao/validar-licenca'
+export { RegistrarHeartbeat } from './aplicacao/registrar-heartbeat'
+export { DesconectarErp } from './aplicacao/desconectar-erp'
+export { ObterChavePublica } from './aplicacao/obter-chave-publica'
+// "As rotas da licença estão ligadas?": as rotas antigas obedecem à mesma variável (LICENCA_ROTAS_ATIVAS).
+export { RotasDaLicencaLigadas } from './http/rotas-ligadas.interceptor'
 // O formato da leitura: o que outro módulo pode perguntar à licença (só o tipo, sem código).
 export type { LeituraDaLicenca } from './aplicacao/portas/leitura-da-licenca'
 // Os tipos das respostas da leitura: quem importa a licença usa só estes nomes.

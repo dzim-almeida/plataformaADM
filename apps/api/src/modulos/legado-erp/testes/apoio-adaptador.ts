@@ -13,6 +13,7 @@ import { BancoModule } from '../../../plataforma/banco/banco.module'
 import { CONFIGURACAO } from '../../../plataforma/config/configuracao'
 import { configuracaoDoBackup } from '../../backup' // a parte da configuração do backup (pelo index.ts); ".token" é o nome das variáveis dele
 import { configuracaoDoFiscal } from '../../fiscal' // a parte da configuração do fiscal (pelo index.ts); ".token" é o nome das variáveis dele
+import { configuracaoDaLicenca } from '../../licenca' // a parte da configuração da licença (pelo index.ts)
 import { HttpModule } from '../../../plataforma/http/http.module'
 import { LOGGER, criarLogger } from '../../../plataforma/logs/logger'
 import { conferirRotasNoBoot } from '../../../plataforma/seguranca/conferir-rotas-no-boot'
@@ -21,7 +22,7 @@ import { LegadoErpModule } from '../legado-erp.module'
 import type { ArmazenamentoFalso } from './contrato/backup/armazenamento-falso'
 import { BUCKET_DE_TESTE, subirServidorS3Falso } from './contrato/backup/servidor-s3-falso'
 
-export async function subirAdaptador(opcoes: { urlDoBanco: string; bucket: ArmazenamentoFalso }): Promise<{ app: INestApplication; url: string; fechar: () => Promise<void> }> {
+export async function subirAdaptador(opcoes: { urlDoBanco: string; bucket: ArmazenamentoFalso; log?: Writable }): Promise<{ app: INestApplication; url: string; fechar: () => Promise<void> }> {
   const s3 = await subirServidorS3Falso(opcoes.bucket)
 
   // A configuração que a plataforma leria do .env. O bucket "existe" enquanto o
@@ -41,6 +42,8 @@ export async function subirAdaptador(opcoes: { urlDoBanco: string; bucket: Armaz
     BACKUP_S3_PATH_STYLE: undefined,
     BACKUP_LIMITE_DIARIO: 4,
     BACKUP_TAREFAS_ATIVAS: false,
+    LICENCA_ROTAS_ATIVAS: true, // ligadas SÓ neste teste: é o adaptador que está sendo conferido (licença SPEC-08)
+    LICENCA_PRIVATE_KEY: Buffer.from(chavesDeTeste.privateKey).toString('base64'),
   }
 
   @Global()
@@ -49,11 +52,13 @@ export async function subirAdaptador(opcoes: { urlDoBanco: string; bucket: Armaz
       { provide: CONFIGURACAO, useValue: configuracao },
       // O mesmo objeto também como variáveis do backup e do fiscal (decisão E-2): cada módulo lê só as chaves dele.
       { provide: configuracaoDoBackup.token, useValue: configuracao }, { provide: configuracaoDoFiscal.token, useValue: configuracao },
-      { provide: LOGGER, useValue: criarLogger({ LOG_NIVEL: 'fatal' }, new Writable({ write(_p, _c, fim) { fim() } })) },
+      { provide: configuracaoDaLicenca.token, useValue: configuracao },
+      // O log vai para o lixo, a não ser que o teste passe um lugar para lê-lo ("log"): aí ele guarda as linhas "info".
+      { provide: LOGGER, useValue: criarLogger({ LOG_NIVEL: opcoes.log ? 'info' : 'fatal' }, opcoes.log ?? new Writable({ write(_p, _c, fim) { fim() } })) },
       // Agendador que não faz nada: as tarefas do backup não interessam a estes testes.
       { provide: AGENDADOR, useValue: { registrar: async () => {}, remover: async () => {} } },
     ],
-    exports: [CONFIGURACAO, configuracaoDoBackup.token, configuracaoDoFiscal.token, LOGGER, AGENDADOR],
+    exports: [CONFIGURACAO, configuracaoDoBackup.token, configuracaoDoFiscal.token, configuracaoDaLicenca.token, LOGGER, AGENDADOR],
   })
   class BaseDoAdaptador {}
 

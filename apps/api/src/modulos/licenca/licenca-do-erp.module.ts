@@ -51,5 +51,7 @@ const casosDeUso: Provider[] = [
   imports: [LicencaModule], // entrega a leitura da licença e o relógio
   controllers: [ErpLicencaController],
   providers: [...portas, ...casosDeUso, RotasDaLicencaLigadas],
+  // O legado-erp atende as rotas ANTIGAS com estes mesmos casos de uso (SPEC-08).
+  exports: [ConectarErp, ValidarLicenca, RegistrarHeartbeat, DesconectarErp, ObterChavePublica],
 })
 export class LicencaDoErpModule {}

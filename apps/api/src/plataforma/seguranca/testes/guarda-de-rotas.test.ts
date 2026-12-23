@@ -89,6 +89,13 @@ describe('GuardaDeRotas', () => {
     expect(velha).toEqual({ status: 426, corpo: { statusCode: 426, path: '/erp/teste', message: 'Atualize o StartBIG para continuar.', codigo: 'ERP_DESATUALIZADO' } })
   })
 
+  it('4b. rota antiga de token opcional: sem token passa com req.erp null; com token bom preenche; token ruim 401 (licença SPEC-08)', async () => {
+    expect(await chamar('/erp/token-opcional', {}, 'POST')).toEqual({ status: 201, corpo: { erp: null } })
+    expect(await chamar('/erp/token-opcional', { Authorization: `Bearer ${tokenDoErp()}` }, 'POST')).toEqual({ status: 201, corpo: { erp: { licencaId: 'lic-1', hwid: 'HWID-1' } } })
+    expect(await chamar('/erp/token-opcional', { Authorization: 'Bearer nao-e-um-token' }, 'POST'))
+      .toEqual({ status: 401, corpo: { statusCode: 401, path: '/erp/token-opcional', message: 'Token de licença inválido ou expirado.' } })
+  })
+
   it('5. ataque de troca de algoritmo: token HS256 assinado com a chave pública é recusado', async () => {
     const falsificado = jwt.sign({ licencaId: 'lic-1', hwid: 'HWID-1' }, chaves.publicKey, { algorithm: 'HS256' })
     expect((await chamar('/v2/erp/teste', { Authorization: `Bearer ${falsificado}`, 'X-ERP-Versao': '2.14.0' })).status).toBe(401)

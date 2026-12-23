@@ -6,8 +6,8 @@ declare global {
     interface Request {
       /** Identificador da requisição, gravado em toda linha de log (PLAT-01). */
       requisicaoId?: string
-      /** Quem é a licença, lido do token do ERP pelo guard da plataforma (PLAT-04). */
-      erp?: { licencaId: string; hwid: string | null }
+      /** Quem é a licença, lido do token do ERP pelo guard da plataforma (PLAT-04). null = rota de token opcional, e ele não veio. */
+      erp?: { licencaId: string; hwid: string | null } | null
       /** Quem é o admin, lido do token do painel pelo guard da plataforma (PLAT-04). */
       admin?: { userId?: string; email?: string; role?: string }
     }

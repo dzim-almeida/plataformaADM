@@ -9,7 +9,7 @@ import { CONFIGURACAO } from '../../config/configuracao'
 import { HttpModule } from '../../http/http.module'
 import { FormatoLegado } from '../../http/formato-legado.decorator'
 import { LOGGER, criarLogger } from '../../logs/logger'
-import { RotaDoAdmin, RotaDoErp, RotaDoErpLegada, RotaDoErpSemToken, RotaPublica } from '../decorators'
+import { RotaDoAdmin, RotaDoErp, RotaDoErpLegada, RotaDoErpLegadaTokenOpcional, RotaDoErpSemToken, RotaPublica } from '../decorators'
 import { SegurancaModule } from '../seguranca.module'
 
 // Par de chaves RSA e segredo HS256 gerados na hora, só para os testes.
@@ -52,6 +52,8 @@ export class RotasDeTeste {
 @FormatoLegado()
 export class RotasLegadasDeTeste {
   @Post('teste') @RotaDoErpLegada() erp(@Req() req: Request) { return req.erp }
+  // O heartbeat antigo: token opcional.
+  @Post('token-opcional') @RotaDoErpLegadaTokenOpcional() opcional(@Req() req: Request) { return { erp: req.erp } }
   // Rota do admin no formato antigo (como o backup do legado-erp que o painel chama).
   @Get('admin-legado') @RotaDoAdmin() adminLegado(@Req() req: Request) { return req.admin }
 }

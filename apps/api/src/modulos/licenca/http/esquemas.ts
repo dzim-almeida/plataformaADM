@@ -13,7 +13,7 @@ const hwid = texto('Informe a identificação da máquina.') // obrigatório no 
 
 // ── Entradas ─────────────────────────────────────────────────────────────────
 export class PedidoDeConexaoDto extends createZodDto(
-  z.object({ chave, hwid, nomeComputador: z.string().trim().max(255, 'Texto longo demais.').optional() }), // o nome é só para as pessoas lerem
+  z.object({ chave, hwid, nomeComputador: z.string().trim().max(100, 'Texto longo demais.').optional() }), // o nome é só para as pessoas lerem
 ) {}
 export class PedidoDeValidacaoDto extends createZodDto(z.object({ chave, hwid })) {}
 

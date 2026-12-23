@@ -11,7 +11,7 @@ import type { Request } from 'express'
 import { CONFIGURACAO, type Configuracao } from '../config/configuracao'
 import { ErroDeNegocio } from '../erros/erro-de-negocio'
 import { QUEM_PODE_CHAMAR, type QuemPodeChamar } from './decorators'
-import { verificarTokenDoAdmin, verificarTokenDoErp } from './verificar-tokens'
+import { temToken, verificarTokenDoAdmin, verificarTokenDoErp } from './verificar-tokens'
 import { conferirVersaoDoErp } from './versao-do-erp'
 
 // O valor de "tipoUsuario" (e, portanto, do "role" do token) que identifica um administrador.
@@ -48,6 +48,11 @@ export class GuardaDeRotas implements CanActivate {
       case 'erp-sem-token':
         // Ainda não há token para conferir: só a versão do ERP, que é obrigatória como em todo o /v2.
         conferirVersaoDoErp(req, this.config.ERP_VERSAO_MINIMA, { obrigatoria: true })
+        return true
+      case 'erp-legado-opcional':
+        // Sem token: passa com req.erp = null (e a rota sabe disso). Com token: um token ruim é recusado, nunca ignorado.
+        req.erp = temToken(req) ? verificarTokenDoErp(req, this.config.licencaChavePublicaPem) : null
+        conferirVersaoDoErp(req, this.config.ERP_VERSAO_MINIMA, { obrigatoria: false })
         return true
       case 'erp':
       case 'erp-legado':

@@ -2018,7 +2018,7 @@
           },
           "nomeComputador": {
             "type": "string",
-            "maxLength": 255
+            "maxLength": 100
           }
         },
         "required": [
