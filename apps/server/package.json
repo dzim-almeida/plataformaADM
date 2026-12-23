@@ -22,7 +22,7 @@
     "dotenv": "*",
     "helmet": "^8.2.0",
     "jsonwebtoken": "*",
-    "nodemailer": "*",
+    "nodemailer": "8.0.8",
     "reflect-metadata": "*",
     "resend": "^6.12.4",
     "rxjs": "*",
