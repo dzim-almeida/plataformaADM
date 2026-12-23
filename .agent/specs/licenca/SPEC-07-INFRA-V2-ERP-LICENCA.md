@@ -101,6 +101,10 @@ mensagem com o limite); `404 SESSAO_INEXISTENTE` (heartbeat sem sessão e sem va
 Diferença para a rota antiga: licença `ATIVA` com a data vencida e sem carência recebe `403 LICENCA_VENCIDA` no heartbeat do `/v2`; o
 heartbeat antigo só olha o status e aceita até a rotina da madrugada marcar `VENCIDA` (item 14 do `DIFERENCAS-PARA-O-ERP.md`).
 
+**Máquina revogada no heartbeat é sempre `401 LICENCA_HWID_REVOGADO` (P-11).** Nos até 30 s em que o guard ainda não sabe da revogação, quem
+recusa é o caso de uso, com `LICENCA_TRANSFERIDA`; o controller do heartbeat traduz esse código para o `401`. `LICENCA_TRANSFERIDA` só
+aparece no conectar e no validar.
+
 No `/v2` o validar recusa com **erro** (`403 LICENCA_<X>`), não com `valida: false`: o formato antigo é só da rota antiga.
 
 ## 5. Dados e eventos
@@ -246,3 +250,4 @@ o `infra/nginx/proxy-comum.conf:5` manda o `X-Forwarded-For`).
 21. Heartbeat com licença `REVOGADA` → `403 LICENCA_REVOGADA`; com máquina revogada → `401 LICENCA_HWID_REVOGADO`.
 22. Encerrar com licença `REVOGADA`, e com máquina revogada → `200`, e a sessão some (D8). Sem token → `401`.
 23. Conectar sem token não consulta o cache do guard: licença reativada agora mesmo conecta na hora.
+24. Heartbeat com os fatos ainda no cache e a máquina revogada agora mesmo no banco → `401 LICENCA_HWID_REVOGADO`, nunca `LICENCA_TRANSFERIDA` (P-11).

@@ -24,6 +24,7 @@ Sugestão do dono: (1) `obterDireitos`, (2) domínio puro, (3) casos de uso, (4)
    (SPEC-08) já nasce com a régua. Ela anda em paralelo com o domínio.
 4. **O painel é um bloco separado (C).** As rotas do painel têm risco e janela diferentes das do ERP, e duas ações dependem de
    fases que não existem (e-mail e Stripe). Virar o ERP primeiro (SPEC-12) não precisa esperar o painel.
+   **O dono decidiu (D-19, 2026-12-23) que o painel espera as fases 2 e 6 e vira de uma vez:** os passos 13 e 14 estão parados.
 
 | Passo | Spec | Módulo (skill `doc`) | Lugar | Depende de | Skills |
 |-------|------|----------------------|-------|------------|--------|
@@ -37,11 +38,11 @@ Sugestão do dono: (1) `obterDireitos`, (2) domínio puro, (3) casos de uso, (4)
 | 8 | SPEC-08 | licenca (afeta legado-erp) | Sistema novo | SPEC-04, SPEC-07 | `strangler` §4 |
 | 9 | SPEC-09 | licenca | Sistema novo | SPEC-07 | `tdd` |
 | 10 | SPEC-10 | licenca | Legado | — | `tdd` |
-| 11 | SPEC-11 | licenca | Legado | P-01 respondida | `tdd` |
+| 11 | SPEC-11 | licenca | Legado | SPEC-05 (formato da chave) | `tdd` |
 | 12 | SPEC-12 | licenca | Infra (dono) | 08, 09, 10, Portão A, P-04, fiscal estável | `strangler` §5, `verify` |
-| 13 | SPEC-13 | licenca | Sistema novo | SPEC-07 | `tdd`, `strangler` |
-| 14 | SPEC-14 | licenca | Infra (dono) | SPEC-13 | `strangler` §5, `verify` |
-| 15 | SPEC-15 | licenca | Legado | 12 e 14 com 7 dias estáveis | `strangler` §6 |
+| 13 (parado) | SPEC-13 | licenca | Sistema novo | SPEC-07, fases 2 e 6 | `tdd`, `strangler` |
+| 14 (parado) | SPEC-14 | licenca | Infra (dono) | SPEC-13 | `strangler` §5, `verify` |
+| 15 | SPEC-15 | licenca | Legado | Parte 1: 12 com 7 dias estáveis. Parte 2: 14 com 7 dias estáveis | `strangler` §6 |
 | 16 | SPEC-16 | licenca | Sistema novo | SPEC-15, fases 4 e 6 | `migration` |
 
 ## 2. Pontos de atenção por passo
@@ -58,7 +59,7 @@ Sugestão do dono: (1) `obterDireitos`, (2) domínio puro, (3) casos de uso, (4)
   (`apps/api/testes/fiscal-legado-erp-contrato.test.ts`) e os 50 do backup. Nenhuma resposta pode mudar.
 - O `assumirServidorSeVazio` sai do backup e vai para a licença: a exceção da ADR-002 do backup acaba (a nota na ADR fica para
   quando os docs do backup estiverem livres).
-- **Perguntas antes:** P-02, P-04 e P-06 (D-05 e D-23 fechadas).
+- **Perguntas antes:** nenhuma (P-02 e P-06 respondidas; a P-04 só trava as viradas).
 - **Pronto quando:** os 12 casos passam, os contratos do fiscal e do backup seguem verdes e `grep -rn "public.licencas" apps/api/src/modulos/{fiscal,backup}` não acha nada.
 
 ### Passo 3 — SPEC-03 (guard global da licença)
@@ -78,7 +79,7 @@ Sugestão do dono: (1) `obterDireitos`, (2) domínio puro, (3) casos de uso, (4)
 ### Passos 5 e 6 — SPEC-05 e SPEC-06 (domínio e casos de uso)
 - Copiar a ordem exata das checagens do legado (`dispositivo.service.ts:753-866`, `:897-953`, `:955-1034`); cada recusa tem
   o código e o status da rota antiga **e** o código do `/v2`.
-- O `login` (modo `autenticado`/`servidor`) **não** entra (recomendação da D-18, ainda aberta).
+- O `login` (modo `autenticado`/`servidor`) **não** entra (D-18, aceita).
 - Os casos de uso leem o banco, sem o cache do guard.
 - **Pronto quando:** os casos das duas specs passam sem banco.
 
@@ -98,7 +99,7 @@ Sugestão do dono: (1) `obterDireitos`, (2) domínio puro, (3) casos de uso, (4)
 - As tarefas nascem desligadas. Ligar no sistema novo e desligar no legado é **na mesma janela** da virada.
 
 ### Passo 11 — SPEC-11 (chave forte no legado)
-- **Pergunta antes:** P-01 (o ERP aceita 38 caracteres?). Sem resposta, a spec não começa.
+- **Pergunta antes:** nenhuma (P-01 respondida). Antes da produção, testar uma chave de 38 caracteres numa loja.
 
 ### Passos 12 e 14 — viradas
 - Ver §4.
@@ -106,11 +107,12 @@ Sugestão do dono: (1) `obterDireitos`, (2) domínio puro, (3) casos de uso, (4)
   pelo projeto `aalan-big`.
 
 ### Passo 13 — SPEC-13 (painel)
-- `criar`, `renovar`, `trocar-plano` e conceder ou retirar módulo extra ficam no legado (D-19, F22): o nginx vira rota por rota.
-- **Perguntas antes:** D-19.
+- **Parado** até as fases 2 e 6 (D-19). O painel inteiro continua no legado e vira de uma vez; a spec precisa de revisão antes de começar.
+- Reativar continua sem trava, como no legado (§7, decisão 4).
 
 ### Passos 15 e 16
-- A remoção é parcial (D-18). A exceção das rotas antigas (D4) termina na SPEC-15: **pergunta antes**, P-10. O schema próprio fica bloqueado até as fases 4 e 6 (D-02).
+- A remoção é parcial (D-18). A parte 1 (ERP) não espera o painel; a parte 2, sim (D-19). A exceção das rotas antigas (D4) termina na parte 1, com o erro
+  no formato antigo (P-10). O schema próprio fica bloqueado até as fases 4 e 6 (D-02).
 
 ## 3. Verificação final ponta a ponta (skill `verify`)
 
@@ -127,14 +129,14 @@ rotas da licença para o sistema novo:
 | Loja com licença revogada encerra a conexão | `/v2/erp/conexoes/encerrar` → `200` |
 | Servidor antigo depois da troca (login no legado) | `/erp/conectar` → `400 LICENCA_TRANSFERIDA`; `/v2/erp/*` → `401 LICENCA_HWID_REVOGADO` |
 | Volta no nginx no meio do teste | ERPs conectados continuam: o token do sistema novo vale no legado |
-| Painel: bloquear, reativar, cortesia | Mesma resposta do legado; histórico gravado |
+| Painel: bloquear, reativar, cortesia (no legado, D-19) | Funciona como hoje; o sistema novo enxerga a mudança em até 30 s |
 
 ## 4. Virada e volta
 
 | Janela | Rotas | Spec |
 |--------|-------|------|
 | 1 | `/erp/{conectar,validar,heartbeat,desconectar,chave-publica}` e `/licenca/{conectar,validar,heartbeat,desconectar,chave-publica}`; tarefas trocadas | SPEC-12 |
-| 2 | Rotas do painel da SPEC-13 (sem `criar`, `renovar`, `trocar-plano` e módulos extras) | SPEC-14 |
+| 2 (parada) | Todas as rotas do painel da licença, de uma vez, depois das fases 2 e 6 (D-19) | SPEC-14 |
 
 - **Sinais a observar por uma semana** (comparados com a semana anterior no legado): 5xx por rota; p95; chamadas por
   `X-ERP-Versao`; quantidade de `LIMITE_DISPOSITIVOS` e `LICENCA_TRANSFERIDA` por dia; conectar com `semHwid` (D-11);

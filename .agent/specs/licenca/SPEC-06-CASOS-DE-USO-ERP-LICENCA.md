@@ -15,10 +15,9 @@
 > 2. O `DesconectarErp` passa a aceitar também o `licencaId`: o `/v2/erp/conexoes/encerrar` (SPEC-07) tem corpo vazio e só conhece a
 >    licença do token. A versão anterior só aceitava a chave de ativação.
 > 3. O `DesconectarErp` não olha status, vencimento nem revogação: a loja sempre pode sair (SPEC-03, D8).
-> 4. D-11 está fechada. A D-18 continua **aberta**: esta spec segue a recomendação dela (login fora).
+> 4. D-11 e D-18 estão fechadas: o login fica fora desta spec.
 
-**Pré-requisitos pendentes:** **D-18** (o login fica com a `identidade`), ainda aberta. Se o dono decidir o contrário, o escopo desta
-spec muda (entra o modo `autenticado`/`servidor`).
+**Pré-requisitos pendentes:** nenhum (a D-18 foi aceita: o login fica com a `identidade`, fase 4).
 
 > **Caso de uso:** uma classe por ação, com um método `executar`. Ela busca os dados pelas **portas** (interfaces), pede a
 > decisão ao domínio e grava. Não sabe se a porta é o PostgreSQL ou uma lista em memória: por isso dá para testar sem banco.
@@ -132,7 +131,8 @@ Entrada: `{ licencaId, hwid: string | null, doToken: { licencaId, hwid } | null 
 
 No `/v2`, o guard global roda antes com `@PermiteCarencia()` (SPEC-07). O passo 3 continua necessário: atende a rota antiga, que está
 fora do guard até a SPEC-15, e pega um bloqueio feito nos até 30 s em que o guard ainda usa os fatos do cache. Nessa janela, uma
-máquina recém-revogada recebe `LICENCA_TRANSFERIDA` do caso de uso, e não `LICENCA_HWID_REVOGADO` do guard: ver **P-11**.
+máquina recém-revogada recebe `LICENCA_TRANSFERIDA` do caso de uso, e o controller do `/v2` o traduz para o mesmo
+`401 LICENCA_HWID_REVOGADO` do guard (P-11, SPEC-07 §4). O caso de uso não muda, porque a rota antiga precisa do `LICENCA_TRANSFERIDA`.
 
 ### 6.5. `DesconectarErp`
 

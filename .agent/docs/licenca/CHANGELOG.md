@@ -1,5 +1,28 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — P-01, P-02, P-03, P-04 e P-06 respondidas: nenhuma pergunta aberta (só documentação)
+
+**Módulos afetados:** licenca (specs e acordo)
+
+- **P-01:** o ERP aceita a chave de 38 caracteres (conferido no código dele); teste com uma loja antes da produção. SPEC-11 liberada.
+- **P-02:** NFE não é módulo-base em produção; só o plano fiscal o recebe. **P-06:** cerca de 50 notas emitidas. SPEC-02 liberada.
+- **P-03:** o acordo antigo citado nos comentários foi dado como perdido.
+- **P-04:** o nginx real entra no repositório antes de qualquer virada. Trava só a SPEC-12 e a SPEC-14.
+- **SPEC-01:** tirada a citação da D-08 antiga ("cada consumidor mantém a sua regra").
+
+## 2026-12-23 — Respostas do dono às P-10, P-11, P-12, D-18 e D-19 (só documentação)
+
+**Módulos afetados:** licenca (specs, acordo e nota na ADR-001)
+
+- **P-10:** na SPEC-15, as rotas antigas usam a regra da licença com o erro no formato antigo.
+- **P-11:** máquina revogada no heartbeat do `/v2` recebe sempre `401 LICENCA_HWID_REVOGADO`.
+- **P-12:** textos da mensagem única aprovados (SPEC-05 §6.6).
+- **D-18:** login, auto-cadastro e usuários do ERP ficam para a fase 4 (`identidade`).
+- **D-19:** nada do painel migra agora; ele vira de uma vez depois das fases 2 e 6. SPEC-13 e SPEC-14 paradas.
+- **SPEC-13 §7, decisão 4:** reativar continua sem trava, como no legado.
+- **SPEC-15 dividida em duas partes** (consequência da D-19): a do ERP não espera o painel.
+- Corrigido o lugar da resposta da P-13, que tinha ficado no fim da §7 do acordo.
+
 ## 2026-12-23 — Respostas do dono às P-07, P-08, P-09 e P-13 (só documentação)
 
 **Módulos afetados:** licenca (SPEC-03 e as que dependem dela); fiscal e backup citados, sem mudar código

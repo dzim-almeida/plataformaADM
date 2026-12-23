@@ -15,11 +15,10 @@
 >    se o computador pode **conectar, validar ou bater heartbeat**. A primeira recusa tudo fora de `ATIVA`, salvo rota com
 >    `@PermiteCarencia()`; a segunda aceita carência, como o legado (D-09).
 > 2. `carencia.ts` vira a única conta de carência: a `autorizacao-do-erp.ts` passa a usá-la.
-> 3. As mensagens do `/v2` são uma só por código (SPEC-03, D2) e moram em `erros.ts`. O texto exato é a pergunta **P-12**.
+> 3. As mensagens do `/v2` são uma só por código (SPEC-03, D2) e moram em `erros.ts`. O texto foi aprovado pelo dono (P-12, §6.6).
 > 4. D-10 e D-11 estão fechadas.
 
-**Pré-requisitos pendentes:** nenhum bloqueia a construção. A **P-12** (texto das mensagens do `/v2`) precisa de resposta antes de as
-rotas `/v2` receberem tráfego. A **P-01** (o ERP aceita 38 caracteres?) bloqueia só a SPEC-11: a chave nova só é **gerada** por quem
+**Pré-requisitos pendentes:** nenhum bloqueia a construção. A P-01 foi respondida (o ERP aceita 38 caracteres). A chave nova só é **gerada** por quem
 cria licença; aqui ela é só reconhecida.
 
 > **Domínio** é a camada das regras puras: sem Nest, sem banco, sem HTTP, sem ler o relógio sozinha. Recebe tudo por
@@ -153,17 +152,17 @@ Cópia de `assinarToken` (`dispositivo.service.ts:212-335`), sem a assinatura:
 As mensagens da coluna "rota antiga" são as das gravações (SPEC-04); em diferença, **a gravação vence**.
 
 **Mensagem única do `/v2` por código (SPEC-03, D2).** O guard global e os casos de uso usam as mesmas funções de `erros.ts`, para o ERP
-nunca ver dois textos para o mesmo código. Os textos marcados como *proposta* são recomendação, até a resposta da **P-12**:
+nunca ver dois textos para o mesmo código. Textos aprovados pelo dono em 2026-12-23 (P-12):
 
 | Código | Mensagem no `/v2` | Origem |
 |--------|-------------------|--------|
 | `LICENCA_HWID_REVOGADO` | `Esta máquina não é mais o servidor desta licença.` | Igual a hoje (fiscal e backup) |
 | `LICENCA_NAO_ENCONTRADA` | `Licença não encontrada.` | Igual a hoje (fiscal e backup) |
 | `MODULO_FISCAL_NAO_CONTRATADO` | `Sua licença não inclui o módulo NFE. Fale com o suporte para contratá-lo.` | Igual a hoje (fiscal) |
-| `LICENCA_VENCIDA` | `Licença vencida. Renove a assinatura para continuar.` | *Proposta* |
-| `LICENCA_<STATUS>` (os outros) | `Licença <status>. Acesso negado.` (ex.: `Licença suspensa. Acesso negado.`) | *Proposta* (texto do conectar do legado) |
-| `LICENCA_TRANSFERIDA` | `Licença transferida para outro computador.` | *Proposta* (texto do legado) |
-| `LIMITE_DISPOSITIVOS` | `Limite de N dispositivo(s) simultâneo(s) atingido. Encerre outra sessão e tente novamente.` | *Proposta* (texto do legado) |
+| `LICENCA_VENCIDA` | `Licença vencida. Renove a assinatura para continuar.` | Novo (P-12) |
+| `LICENCA_<STATUS>` (os outros) | `Licença <status>. Acesso negado.` (ex.: `Licença suspensa. Acesso negado.`) | Texto do conectar do legado (P-12) |
+| `LICENCA_TRANSFERIDA` | `Licença transferida para outro computador.` | Texto do legado (P-12) |
+| `LIMITE_DISPOSITIVOS` | `Limite de N dispositivo(s) simultâneo(s) atingido. Encerre outra sessão e tente novamente.` | Texto do legado (P-12) |
 
 ## 7. Decisões desta spec
 

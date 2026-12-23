@@ -109,7 +109,7 @@ Registradas a partir das respostas do dono. Quando uma decisão aqui contraria u
 | D-01 | **Aceita.** Construir a fase 5 antes da fase 4 | ADR-001 aceita |
 | D-04 | A licença oferece pelo `index.ts` o que cada consumidor precisa (só dados) | SPEC-02 revisada |
 | D-05 | A troca dos adaptadores do fiscal e do backup é feita pela série da licença (SPEC-02) | Resposta do dono no bloco 1 |
-| D-07 | A regra dos módulos liberados é a do token (base + plano + extras). Só o NFE-base muda a resposta do fiscal, e isso depende da P-02 | Resposta do dono no bloco 1 |
+| D-07 | A regra dos módulos liberados é a do token (base + plano + extras). Só o NFE-base muda a resposta do fiscal, e a P-02 confirmou que não há NFE-base em produção | Resposta do dono no bloco 1 |
 | D-08 | **Substituído:** a licença é a única autorização do ERP. Fiscal e backup não têm regra de acesso própria | Decisão do dono (2026-12-23) |
 | D-12 | **Substituído** pelas decisões D1 a D10 da SPEC-03 (guard global, cache de fatos, rotas antigas fora até a SPEC-15) | SPEC-03 |
 | D-22 | **Premissa nova:** o código do fork chega à produção **por PR ao projeto real `aalan-big/plataformaADM`**. A ADR-003 do backup diz o contrário ("nada do fork vai a produção") e precisa de revisão | Resposta do dono no bloco 1 |
@@ -129,13 +129,18 @@ Registradas a partir das respostas do dono. Quando uma decisão aqui contraria u
 | D-20 | Tarefas da licença desligadas por padrão | Idem |
 | D-21 | Virada da licença nunca na mesma janela do fiscal ou da cobrança | Idem |
 
-| D-10 | Chave nova: `START-` + 32 hexadecimais maiúsculos (128 bits), gerada num lugar só. As chaves antigas continuam valendo | Resposta do dono (Bloco B). A SPEC-11 só começa com a P-01 respondida |
+| D-10 | Chave nova: `START-` + 32 hexadecimais maiúsculos (128 bits), gerada num lugar só. As chaves antigas continuam valendo | Resposta do dono (Bloco B). P-01 respondida: a SPEC-11 está liberada |
 | D-11 | O `/v2` exige `hwid` no conectar e no validar (422 se faltar). A rota antiga aceita sem `hwid` e registra `semHwid` no log até zerar por uma semana | Resposta do dono (Bloco B) |
 | D-13 | Limite de 20 por minuto por IP nas rotas `/v2` de conectar e validar. A rota antiga mantém 100 por minuto | Resposta do dono (Bloco B) |
 | D-14 | `LICENCA_PRIVATE_KEY` obrigatória no boot quando as rotas da licença estão ligadas, a mesma chave do legado | Resposta do dono (Bloco B) |
 
-**Ainda abertos:** D-18 e D-19 (Blocos C e D), P-01 (time do ERP: aceita chave de 38 caracteres? bloqueia a SPEC-11), P-02 (módulo NFE-base, bloqueia a SPEC-02) e P-03.
-A revisão das SPEC-04 a SPEC-16 (2026-12-23) abriu a P-04 e as P-06 a P-13 (§6). A P-07, a P-08, a P-09 e a P-13 foram respondidas no mesmo dia; seguem abertas a P-04, a P-06, a P-10, a P-11 e a P-12.
+| D-18 | **Aceita.** Login, auto-cadastro e `/erp/usuario/*` ficam com a `identidade` (fase 4). O legado mantém o `conectar` só para o login até lá | Resposta do dono (2026-12-23) |
+| D-19 | **Substituída.** Nada do painel migra nesta fase: ele espera as fases 2 e 6 e vira **de uma vez**. A SPEC-13 e a SPEC-14 ficam paradas. *Consequência:* a SPEC-15 se divide em parte 1 (ERP, depois da SPEC-12) e parte 2 (painel, depois da SPEC-14) | Resposta do dono (2026-12-23), diferente da recomendação do agente |
+| SPEC-13 §7, decisão 4 | Reativar licença revogada ou vencida: copiar o legado como está, sem trava. Uma trava pode vir depois, em spec própria | Resposta do dono (2026-12-23) |
+
+**Nenhuma pergunta aberta** (2026-12-23): da P-01 à P-13 e da D-01 à D-23, tudo respondido. Sobram duas ações do dono: enviar o nginx real
+antes da primeira virada (P-04) e testar a chave de 38 caracteres numa loja antes de publicar a SPEC-11 (P-01).
+A revisão das SPEC-04 a SPEC-16 (2026-12-23) abriu a P-04 e as P-06 a P-13 (§6). Todas foram respondidas no mesmo dia.
 
 ## 3. Consequências
 
@@ -161,10 +166,18 @@ Ver [`specs/licenca/README.md`](../../specs/licenca/README.md) §1 e §2 e o [ro
 As decisões marcadas **(decisão do dono)** acima. Além delas:
 
 - P-01 O ERP aceita uma chave de 38 caracteres (`START-` + 32)? Precisa do time do ERP (D-10).
+  **Respondida pelo dono (2026-12-23):** fechada como **aceita**, com um teste antes da produção. *Evidência:* no código do ERP
+  (repositório `start-big`, commit `b98bd6a`, de 2026-11-16) a chave chega pela API sem limite de tamanho (`schemas/licenca/cadastro.py`), é
+  cifrada e guardada numa coluna `Text` (`models/configuracao_licenca.py`), e nenhuma tela para digitá-la foi achada. Versões mais antigas instaladas nas
+  lojas não foram vistas: por isso o teste com uma loja (SPEC-11 §9).
 - P-02 Algum módulo com `incluidoPorPadrao = true` é `NFE` em produção? O dono pode conferir com `scripts/auditar-modulos.ts` (D-07).
+  **Respondida pelo dono (2026-12-23):** **não**. Só recebe o NFE a licença com plano fiscal (palavra do dono; o banco não foi consultado).
 - P-03 O acordo da licença citado nos comentários (D-04, D-37, D-38, "ADR-004") existe em outro lugar? Se existir, vale trazer para `docs/licenca/` (F21).
+  **Respondida pelo dono (2026-12-23):** dado como **perdido**. Não está no histórico da `develop`, em outras seis branches
+  conferidas nem no repositório do ERP. Nas citações antigas dos comentários do código (ex.: D-32, D-38), vale o que o código faz; **não**
+  são as decisões de mesmo número deste acordo.
 
-### 6.1. Perguntas abertas na revisão das SPEC-04 a SPEC-16 (2026-12-23)
+### 6.1. Perguntas levantadas na revisão das SPEC-04 a SPEC-16 (2026-12-23)
 
 Nenhuma reabre uma decisão fechada: são pontos em que duas decisões, ou uma decisão e o código, não combinam. A recomendação é do agente;
 **vale só depois da resposta do dono**. (A SPEC-02 já citava a P-04 e a P-06, mas elas não estavam escritas em lugar nenhum. O número P-05
@@ -173,8 +186,11 @@ não foi usado. O fato F23, citado nas SPEC-02 e 03, também não está na tabel
 - **P-04 — O nginx real da VPS pode ser versionado?** O `rotas.conf` do repositório ainda manda `/erp/fiscal/` para o legado, mas a ponte está
   em produção no sistema novo. Publicar o arquivo do repositório tiraria a emissão da NotaBig. *Recomendação:* o dono copia a configuração
   real para `infra/nginx/` antes de qualquer virada. **Bloqueia:** SPEC-12 e SPEC-14 (e a SPEC-02, que já a citava).
+  **Respondida pelo dono (2026-12-23):** recomendação aceita. A construção segue; **antes de qualquer mudança no nginx**, o dono envia o
+  `rotas.conf` e o `upstreams.conf` reais, sem segredos. Até lá, o `rotas.conf` do repositório **não pode ser publicado**. Não trava mais a SPEC-02.
 - **P-06 — Quantas notas o sistema novo já emitiu em produção?** Citada pela SPEC-02 como conferência antes de trocar o adaptador do
   fiscal. **Bloqueia:** SPEC-02.
+  **Respondida pelo dono (2026-12-23):** cerca de **50** (número aproximado, informado pelo dono).
 - **P-07 — O que protege as rotas antigas quando os guards do fiscal e do backup saírem?** A SPEC-03 apaga o `ErpFiscalGuard` e o
   `MaquinaNaoRevogadaGuard`, e a D4 deixa as rotas antigas fora do guard global. Mas são esses dois guards que protegem as rotas antigas
   hoje (`legado-erp/fiscal/nfe-legado.controller.ts:33`, `config-legado.controller.ts:27`, `legado-erp/backup/erp-backup-legado.controller.ts:27`).
@@ -199,21 +215,25 @@ não foi usado. O fato F23, citado nas SPEC-02 e 03, também não está na tabel
   é idêntica ao legado. Entrar no guard global muda respostas gravadas (ex.: `BACKUP_PLANO_INATIVO`). *Recomendação:* na SPEC-15 elas
   passam a usar a regra da licença com o erro **traduzido** para o formato antigo pelo `legado-erp`; os contratos continuam verdes.
   **Bloqueia:** parte da SPEC-15.
+  **Respondida pelo dono (2026-12-23):** recomendação aceita. Regra da licença, resposta no formato antigo; as lojas não percebem mudança.
 - **P-11 — Máquina revogada no heartbeat do `/v2`: um código ou dois?** O guard responde `401 LICENCA_HWID_REVOGADO`; se a revogação aconteceu
   há menos de 30 s, o cache ainda não sabe e quem recusa é o caso de uso, com `403 LICENCA_TRANSFERIDA`. *Recomendação:* no heartbeat do
   `/v2`, o controller traduz para o mesmo `401 LICENCA_HWID_REVOGADO`; `LICENCA_TRANSFERIDA` fica só no conectar e no validar.
   **Bloqueia:** nada na construção; responder antes de o `/v2` receber tráfego.
+  **Respondida pelo dono (2026-12-23):** recomendação aceita. No heartbeat do `/v2`, sempre `401 LICENCA_HWID_REVOGADO`.
 - **P-12 — Qual o texto da mensagem única (D2)?** A D2 decidiu que há uma só, mas não o texto. A proposta está na SPEC-05 §6.6. **Bloqueia:**
   o tráfego nas rotas `/v2`, não a construção.
+  **Respondida pelo dono (2026-12-23):** aceitos os textos da SPEC-05 §6.6.
 - **P-13 — O teste 10 da SPEC-03 contradiz a D7?** Ele espera que a licença reativada passe já na chamada seguinte. Com o cache de fatos, ela
   continua recusada por até 30 s, que é o que a D7 aceitou. *Recomendação:* reescrever o teste 10 para "31 s depois, passa".
   **Bloqueia:** SPEC-03 (só o texto do teste).
+  **Respondida pelo dono (2026-12-23):** o teste 10 foi reescrito; a D7 não muda.
 
 ## 7. Fora do escopo (registrado)
 
 - Login, auto-cadastro, usuário do ERP: fase 4 (`identidade`), D-18.
-- `renovar` e `trocar-plano` do painel; ouvinte de `PagamentoConfirmado`; `stripeSubscriptionId` e `carenciaAte` gravados pelo webhook: fase 6 (`cobranca`), D-19.
+- Todo o painel da licença: depois das fases 2 e 6 (D-19, §2.1).
+- Ouvinte de `PagamentoConfirmado`; `stripeSubscriptionId` e `carenciaAte` gravados pelo webhook: fase 6 (`cobranca`), D-19.
 - E-mails da licença (aviso de troca, chave renovada, alerta de vencimento): fase 2 (`comunicacao`), D-20.
 - Telas do painel (`apps/web/src/app/dispositivos/`, `ModalDetalhe.tsx`): fora desta série.
 - Cotas por módulo no `obterDireitos` (o plano cita "cotas"): sem consumidor hoje (a FIS-10 foi arquivada). Entra quando alguém precisar.
-  **Respondida pelo dono (2026-12-23):** o teste 10 foi reescrito; a D7 não muda.

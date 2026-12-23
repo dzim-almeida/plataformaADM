@@ -2,18 +2,18 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23; **espera a P-01**) |
+| Status       | Backlog (revisada em 2026-12-23; liberada pela P-01) |
 | Lugar        | Legado (`packages/database`, `apps/server/src/features/cliente`, `apps/server/src/features/financeiro`) |
 | Fase         | 5 · Licença (bloco B, independente) |
-| Dependências | Resposta da P-01 (time do ERP); SPEC-05 §6.4 (o mesmo formato no sistema novo) |
+| Dependências | SPEC-05 §6.4 (o mesmo formato no sistema novo) |
 | Bloqueia     | Nada |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-10, P-01; achado **S1**; geradores fracos em `apps/server/src/features/cliente/cliente.service.ts:149`, `apps/server/src/features/financeiro/financeiro.service.ts:299`, `packages/database/src/repositories/licenca.repository.ts:94` |
 
-> **Revisão 1 (2026-12-23) — D-10 fechada (acordo §2.1).** O formato está decidido; a spec continua parada só pela **P-01**. Corrigido o §1:
-> o legado cria licenças até as fases 2, 4 e 6, e não "até a SPEC-13 virar" (a SPEC-13 deixa `criar` e `renovar` no legado).
+> **Revisão 1 (2026-12-23) — D-10 fechada (acordo §2.1).** O formato está decidido e a **P-01** foi respondida. Corrigido o §1:
+> o legado cria licenças até as fases 2, 4 e 6, e não só até o ERP virar (o painel inteiro espera as fases 2 e 6, D-19).
 
-**Pré-requisitos pendentes:** **P-01** — o ERP aceita (digitar, colar, guardar, mostrar) uma chave de 38 caracteres
-(`START-` + 32)? Sem a resposta, a spec não começa.
+**Pré-requisitos pendentes:** nenhum para construir. O código do ERP aceita a chave de 38 caracteres (P-01, acordo §6). **Antes de ir à
+produção:** ativar uma loja de teste com uma chave nova, porque as versões antigas instaladas não foram conferidas.
 
 > **Entropia (bits):** quanto uma chave é difícil de adivinhar. Hoje a chave tem 8 letras hexadecimais = **32 bits**, cerca de
 > 4 bilhões de combinações: um robô que tenta 100 por minuto em vários IPs acha uma chave válida com muito menos tentativas do
@@ -83,6 +83,7 @@ Nenhuma coluna nova. Chaves novas mais longas na `licencas.chaveAtivacao` e na `
 - [ ] Nenhum `randomUUID().replace(...).substring(0, 8)` sobra no código de criação de chave (`grep` na §10, caso 4).
 - [ ] Licença criada no painel, no auto-cadastro e na renovação recebe chave de 38 caracteres.
 - [ ] Chave antiga de 14 caracteres continua conectando.
+- [ ] Antes da produção: uma loja de teste ativa, valida e reconecta com uma chave de 38 caracteres (P-01).
 - [ ] `tsc` do legado e `npm test --workspace=apps/server` verdes.
 
 ## 10. Casos de teste

@@ -87,7 +87,7 @@ Nenhum dado próprio: grava pelos casos de uso (SPEC-06/07). Nenhum evento.
 | heartbeat | `@RotaDoErpLegadaTokenOpcional()` | `ErpLicencaGuardOpcional` (LIC-09 do legado) |
 
 **Guard global da licença:** conectar, validar, desconectar e chave-publica são públicas, sem `req.erp`, e ele as deixa passar. O
-heartbeat com token preenche `req.erp`, então quem o tira da checagem é o carimbo. Esta exceção acaba na SPEC-15 (**P-10**).
+heartbeat com token preenche `req.erp`, então quem o tira da checagem é o carimbo. Esta exceção acaba na SPEC-15, sem mudar a resposta (P-10).
 
 No heartbeat com token, o controller confere `hwidRevogado` do token **antes** do caso de uso (o guard do legado faz isso,
 `erp-licenca.guard.ts:55-61`) e responde `401 { codigo: 'LICENCA_HWID_REVOGADO', message: 'Esta máquina não é mais o servidor desta licença.' }`.
@@ -127,7 +127,7 @@ Uma linha `info` do diário da licença, no conectar e no validar: `{ evento: 'l
 
 ## 8. Ajustes em outras specs
 
-- SPEC-15: é onde a exceção das rotas antigas acaba (**P-10**).
+- SPEC-15: é onde a exceção das rotas antigas acaba, com o erro traduzido para o formato antigo (P-10).
 
 ## 9. Critérios de aceite
 

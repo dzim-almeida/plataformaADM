@@ -5,16 +5,20 @@
 | Status       | Backlog (revisada em 2026-12-23) |
 | Lugar        | Legado (`apps/server/src/features/dispositivos`, `features/erp`, `features/modulo`, `features/cron`, `packages/database`, `packages/schemas`) |
 | Fase         | 5 · Licença (bloco D) |
-| Dependências | SPEC-12 e SPEC-14 viradas e estáveis por 7 dias cada |
+| Dependências | Parte 1 (ERP): SPEC-12 virada e estável por 7 dias. Parte 2 (painel): SPEC-14 virada e estável por 7 dias |
 | Bloqueia     | SPEC-16 |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-18, D-19, F15, F22; regra `strangler-migration` (remover só depois da observação); exemplo: BKP-08 |
 
 > **Revisão 1 (2026-12-23) — a exceção das rotas antigas termina aqui (SPEC-03, D4).** As rotas `@RotaDoErpLegada` ficam fora do guard global
 > da licença "até a SPEC-15", mas a versão anterior desta spec não dizia nada sobre isso. O **como** encosta no contrato idêntico das
-> rotas antigas (D-15) e está na pergunta **P-10**. Sem a resposta, a parte da §2 marcada com P-10 não começa; o resto pode andar.
-> A tabela "Fica no legado" segue as recomendações da D-18 e da D-19, ainda **abertas**.
+> rotas antigas (D-15) e foi respondido na P-10.
+>
+> **Revisão 2 (2026-12-23) — P-10, D-18 e D-19 respondidas.**
+> 1. **P-10:** as rotas antigas passam a usar a regra da licença, com o erro traduzido para o formato antigo. As lojas não percebem mudança.
+> 2. **D-18:** login, auto-cadastro e usuários ficam para a fase 4; o `conectar` do legado continua só para o login.
+> 3. **D-19:** o painel só vira depois das fases 2 e 6. Por isso esta spec tem **duas partes**: a 1 (ERP) não espera o painel.
 
-**Pré-requisitos pendentes:** as duas viradas estáveis; D-18 e D-19 respondidas; **P-10** para o fim da exceção das rotas antigas. A remoção é **parcial**: o que a `identidade` (fase 4), a
+**Pré-requisitos pendentes:** parte 1, a SPEC-12 estável; parte 2, a SPEC-14 estável (depois das fases 2 e 6). A remoção é **parcial**: o que a `identidade` (fase 4), a
 `comunicacao` (fase 2) e a `cobranca` (fase 6) ainda usam fica.
 
 > **Remoção parcial:** apagar do legado só o código que nenhuma rota do legado usa mais depois das viradas. Apagar demais
@@ -29,37 +33,39 @@ escrito o que fica e por quê.
 
 **Sai do legado**
 
-| Onde | O quê |
-|------|-------|
-| `features/erp/erp-licenca.controller.ts` | Rotas `chave-publica`, `conectar`, `desconectar`, `heartbeat`, `validar` (ficam `auto-cadastro` e `auto-cadastro/confirmar`, D-18) |
-| `features/dispositivos/dispositivo.controller.ts` | Rotas `chave-publica`, `conectar`, `desconectar`, `heartbeat`, `validar` e as do painel da SPEC-13 §2 |
-| `features/dispositivos/dispositivo.service.ts` | `validar`, `heartbeat`, `desconectar` e os métodos das ações da SPEC-13 que nenhuma rota restante chama |
-| `features/modulo/modulo.controller.ts` | `GET licenca/:licencaId` |
-| `features/cron/cron.service.ts` | GC das sessões, marcar vencidas e a chave `LICENCA_TAREFAS_NO_LEGADO` (SPEC-10) |
-| `packages/schemas/src/licenca/licenca.schema.ts` | Schemas de `validar`, `heartbeat` e `desconectar`, se o painel não os importar (conferir com `grep` em `apps/web`) |
-| `packages/database/src/repositories/*` | Funções que ficaram sem chamador (lista gerada pelo `tsc` + `grep` na implementação) |
+| Onde | O quê | Parte |
+|------|-------|-------|
+| `features/erp/erp-licenca.controller.ts` | Rotas `chave-publica`, `conectar`, `desconectar`, `heartbeat`, `validar` (ficam `auto-cadastro` e `auto-cadastro/confirmar`, D-18) | 1 |
+| `features/dispositivos/dispositivo.controller.ts` | Rotas `chave-publica`, `conectar`, `desconectar`, `heartbeat`, `validar` | 1 |
+| `features/dispositivos/dispositivo.controller.ts` | Rotas do painel que a SPEC-13 levar | 2 |
+| `features/dispositivos/dispositivo.service.ts` | `validar`, `heartbeat`, `desconectar` | 1 |
+| `features/dispositivos/dispositivo.service.ts` | Métodos das ações da SPEC-13 que nenhuma rota restante chama | 2 |
+| `features/modulo/modulo.controller.ts` | `GET licenca/:licencaId` | 2 |
+| `features/cron/cron.service.ts` | GC das sessões, marcar vencidas e a chave `LICENCA_TAREFAS_NO_LEGADO` (SPEC-10) | 1 |
+| `packages/schemas/src/licenca/licenca.schema.ts` | Schemas de `validar`, `heartbeat` e `desconectar`, se o painel não os importar (conferir com `grep` em `apps/web`) | 1 |
+| `packages/database/src/repositories/*` | Funções que ficaram sem chamador (lista gerada pelo `tsc` + `grep` na implementação) | 1 e 2 |
 
-**Fica no legado (com o motivo)**
+**Fica no legado depois da parte 1 (com o motivo)**
 
 | O quê | Quem usa | Sai quando |
 |-------|----------|------------|
 | `DispositivoService.conectar`, `assumirServidor`, `assinarToken`, `carregarChaves`, `getPublicKey` (os guards do legado usam, `erp-licenca.guard.ts:70` e `:98`), regras de vaga e carência que eles usam | `/erp/auth/login` (F15, D-18) | Fase 4 (`identidade` chama a licença pelo `index.ts`) |
-| `criarLicenca`, `renovar` (e-mail) | Painel | Fase 2 |
-| `trocarPlano`, módulos extras do `modulo.controller` (Stripe) | Painel | Fase 6 |
+| Todas as ações do painel, inclusive `criarLicenca`, `renovar`, `trocarPlano` e módulos extras | Painel | Parte 2, depois das fases 2 e 6 (D-19) |
 | `listarPlanos`, `/modulo` | Painel | Fase 4 (catálogo) |
 | `ErpLicencaGuard` e `ErpLicencaGuardOpcional` | Rotas do fiscal, backup e usuário que ainda estiverem no legado | Quando a última delas virar |
 | Alerta de vencimento por e-mail no cron | — | Fase 2 |
 
-**Fim da exceção D4, no sistema novo (espera a P-10)**
+**Fim da exceção D4, no sistema novo (parte 1; P-10)**
 
 | Rotas antigas no `legado-erp` | Hoje | Depois |
 |-------------------------------|------|--------|
-| 11 do fiscal (`/erp/fiscal/*`, **em produção**) | Fora do guard global | Conforme a P-10 |
-| 4 do backup (`/erp/backup/*`) | Fora do guard global | Conforme a P-10 |
-| Heartbeat (`/erp/heartbeat` e `/licenca/heartbeat`) | Fora do guard global | Conforme a P-10 |
+| 11 do fiscal (`/erp/fiscal/*`, **em produção**) | Fora do guard global | Regra da licença, erro no formato antigo |
+| 4 do backup (`/erp/backup/*`) | Fora do guard global | Regra da licença, erro no formato antigo (ex.: `BACKUP_PLANO_INATIVO`) |
+| Heartbeat (`/erp/heartbeat` e `/licenca/heartbeat`) | Fora do guard global | Regra da licença, erro no formato antigo |
 
 Com a exceção encerrada, saem também o `ErpFiscalGuard`, o `MaquinaNaoRevogadaGuard`, o `ConferirMaquina`, o `ResolverEmitente` e o
 `exigirDireitoFiscal`, que a SPEC-03 manteve só para estas rotas (P-07). **Nunca antes:** eles protegem a emissão em produção.
+O `legado-erp` faz a tradução. Quem decide se ela está certa são os contratos gravados: nenhuma gravação pode ser alterada para passar.
 
 **Fora do escopo:** tabelas e dados (SPEC-16).
 
@@ -72,8 +78,9 @@ servidor (`test/erp/login-bloqueio.test.ts`, `test/licenca/licenca-troca-servido
 
 ## 4. Contrato da API
 
-As rotas removidas já não chegam ao legado (o nginx as manda para o sistema novo). Nenhuma mudança para o ERP ou o painel **pela remoção**.
-O fim da exceção D4 pode mudar respostas das rotas antigas: depende da P-10 e, se mudar, entra antes no `DIFERENCAS-PARA-O-ERP.md`.
+As rotas removidas já não chegam ao legado (o nginx as manda para o sistema novo). Nenhuma mudança para o ERP ou o painel.
+O fim da exceção D4 também não muda resposta: o erro é traduzido para o formato antigo (P-10). Só o tempo muda: um bloqueio ou uma
+reativação pode levar até 30 s para valer nessas rotas, por causa do cache do guard (D7).
 
 ## 5. Dados e eventos
 
@@ -99,11 +106,12 @@ Nenhum.
 
 ## 9. Critérios de aceite
 
-- [ ] Nenhuma rota da tabela "Sai do legado" existe no `apps/server`.
+- [ ] Parte 1: nenhuma linha "1" da tabela "Sai do legado" existe no `apps/server`, e o painel continua funcionando pelo legado.
+- [ ] Parte 2: nenhuma linha "2" existe no `apps/server`.
 - [ ] Login do ERP (`/erp/auth/login`) continua funcionando (teste do legado e verificação manual).
 - [ ] `tsc` do legado e `npm test --workspace=apps/server` verdes; `npm run test:api` verde.
 - [ ] SUMMARY da licença atualizado.
-- [ ] A exceção D4 encerrada como a P-10 decidir, com os contratos do fiscal e do backup verdes, ou adiada com registro no acordo.
+- [ ] A exceção D4 encerrada (P-10), com os contratos do fiscal, do backup e da licença verdes **sem alteração** nas gravações.
 
 ## 10. Casos de teste
 

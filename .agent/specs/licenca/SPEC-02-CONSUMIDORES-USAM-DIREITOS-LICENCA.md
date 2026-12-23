@@ -19,10 +19,9 @@
 
 **Pré-requisitos pendentes:**
 - **ADR-001 aceita** (feito em 2026-12-23).
-- **P-02:** o dono confere se algum módulo-base é `NFE` em produção, e em qualquer estado de `ativo` (D-07). Sem a resposta, a
-  SPEC-02 não entra.
+- **P-02:** respondida. O `NFE` não é módulo-base em produção: só a licença com plano fiscal o recebe.
 - **Janela própria** para a troca do adaptador do fiscal, fora de qualquer virada (D-23).
-- **P-04 e P-06** (`DIFERENCAS-PARA-O-ERP.md`): configuração real da VPS versionada, e contagem de notas do sistema novo.
+- **P-06:** respondida (cerca de 50 notas emitidas pelo sistema novo). **P-04:** não trava esta spec, que não mexe no nginx.
 
 ## 1. Objetivo
 
@@ -114,7 +113,8 @@ export interface ServidorDaLicenca {
 - `FichaFiscalSql.porLicenca` e `criar`: o `clienteId` vem de `obterDireitos`. O SQL fica só na `empresas_fiscal_config`.
 - **Atenção à regra dos módulos (D-07):** o `obterDireitos` usa a regra do token (base + plano + extras). O fiscal hoje usa só
   plano + extras, com `ativo = true`. Por isso o caso 8 precisa de uma licença com **NFE como módulo-base**, para provar que a
-  diferença aparece e é tratada. Se a P-02 disser que existe um NFE-base em produção, **pare e pergunte** antes de trocar.
+  diferença aparece e é tratada. Em produção não há NFE-base (P-02). Se um aparecer antes do
+  deploy, **pare e pergunte**.
 
 ### 6.3. Backup
 
@@ -166,7 +166,8 @@ export interface ServidorDaLicenca {
 
 **Equivalência (temporário, `fiscal/testes/equivalencia-licenca.integracao.test.ts`)**
 8. Para as licenças semeadas (ativa com módulos, suspensa, vencida, sem ficha, **ativa com NFE-base**, NFE-base inativo), a
-   `LicencaFiscal` do SQL antigo é igual à do novo. Diferença só é aceita se a P-02 tiver resposta.
+   `LicencaFiscal` do SQL antigo é igual à do novo. A única diferença aceita é a do NFE-base, que não existe em
+   produção (P-02): o teste a mostra por escrito.
 
 **Rodadas existentes (sem mudar nada)**
 9. `licencas-do-fiscal-sql` e `ficha-fiscal-sql` (integração do fiscal).

@@ -35,6 +35,9 @@ Construir a fase 5 agora, em blocos, sem pular portão nenhum de **virada**:
 4. Enquanto a fase 4 não acontece, a licença lê clientes, planos e módulos por `infra/legado/` (como o fiscal faz), e o
    login e o auto-cadastro continuam no legado.
 
+> **Nota (2026-12-23) — D-19 respondida depois da aceitação desta ADR.** O bloco C (SPEC-13 e SPEC-14, o painel) **não** é construído agora:
+> espera as fases 2 e 6 e vira de uma vez (acordo §2.1). O texto acima fica como registro; os blocos A, B e a virada da SPEC-12 não mudam.
+
 ## 3. Alternativas consideradas
 
 | Alternativa | Por que foi descartada |

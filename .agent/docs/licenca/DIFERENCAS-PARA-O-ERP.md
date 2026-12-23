@@ -23,13 +23,13 @@
 | 6 | `/v2/erp/fiscal/*` | Ficha fiscal não configurada | 409 `EMPRESA_FISCAL_NAO_CONFIGURADA` | Igual: continua no fiscal | Nada | Sem mudança prevista |
 | 7 | `/v2/erp/backups/*` | Máquina revogada | 401 `LICENCA_HWID_REVOGADO` | 401 `LICENCA_HWID_REVOGADO` (mesma mensagem) | Nada na resposta; sai o guard do backup | Verificar o contrato do backup |
 | 8 | `/v2/erp/backups/*` | Licença não existe ou status inválido | **Levantado em 2026-12-23.** Não existe: 404 `BACKUP_LICENCA_NAO_ENCONTRADA`. Status inválido: depende da rota (itens 11 a 13) | Não existe: item 1. Status inválido: itens 11 a 13 | Ver os itens 11 a 13 | Levantado e decidido (P-09) |
-| 9 | Rotas antigas (`@RotaDoErpLegada`, 15 rotas do `legado-erp`, inclusive a ponte do fiscal, já em produção) | Licença suspensa, revogada etc. | **Corrigido em 2026-12-23:** o fiscal confere tudo, pelo guard dele (máquina, status, vencimento, NFE, ficha), menos em NFC-e, NFS-e, franquia e consumo, que só respondem 501 ou 503; o backup confere a máquina no guard e o status no caso de uso (menos no `confirmar`) | **Decidido (D4):** ficam **fora** da checagem até a SPEC-15 | Nada muda agora. **Exceção à regra "todas as rotas do ERP"**, a ser registrada no acordo | Decidido: exceção com prazo (SPEC-15). Os guards atuais continuam nas rotas antigas até lá (P-07, decidida). O fim da exceção é a **P-10** |
+| 9 | Rotas antigas (`@RotaDoErpLegada`, 15 rotas do `legado-erp`, inclusive a ponte do fiscal, já em produção) | Licença suspensa, revogada etc. | **Corrigido em 2026-12-23:** o fiscal confere tudo, pelo guard dele (máquina, status, vencimento, NFE, ficha), menos em NFC-e, NFS-e, franquia e consumo, que só respondem 501 ou 503; o backup confere a máquina no guard e o status no caso de uso (menos no `confirmar`) | **Decidido (D4):** ficam **fora** da checagem até a SPEC-15 | Nada muda agora. **Exceção à regra "todas as rotas do ERP"**, a ser registrada no acordo | Decidido: exceção com prazo (SPEC-15). Os guards atuais continuam nas rotas antigas até lá (P-07, decidida). Na SPEC-15 elas passam a usar a regra da licença com o erro no formato antigo: a resposta não muda (P-10, decidida) |
 | 10 | Todas as rotas `/v2/erp/*` com token | Tempo até um bloqueio valer | Imediato no fiscal (lê o banco a cada chamada) | Até 30 s (cache de fatos) | Atraso de até 30 s para bloquear **e** para reativar | Decidido (D7): atraso aceito |
 | 11 | `POST /v2/erp/backups/envios` e `/restauracoes` | Status diferente de `ATIVA`, ou vencida | 403 `BACKUP_PLANO_INATIVO`, "Licença <status> — backup em nuvem indisponível." | 403 `LICENCA_<STATUS>` ou `LICENCA_VENCIDA`, mensagem única da licença | **Código** e mensagem | Decidido (P-09); aguarda o ERP |
 | 12 | `GET /v2/erp/backups/status` | Status diferente de `ATIVA`, ou vencida | **200** com `planoPermiteBackup: false`, `motivoBloqueio` e `codigoBloqueio` | Igual: 200 com o motivo | Nada | Decidido (P-09): sem mudança |
 | 13 | `POST /v2/erp/backups/envios/{uploadId}/confirmar` | Licença recusada depois de o arquivo já ter subido | Confirma normalmente (a licença não é conferida) | Igual: confirma | Nada | Decidido (P-09): sem mudança |
 | 14 | `POST /v2/erp/heartbeats` (rota nova) | `ATIVA` com a data vencida e sem carência | Rota antiga: 201 `{ ok: true }` até a rotina da madrugada marcar `VENCIDA` | 403 `LICENCA_VENCIDA` | Só para quem passar a usar o `/v2`: o caixa para no vencimento, e não na madrugada seguinte | Consequência da D5; avisar o ERP |
-| 15 | `POST /v2/erp/heartbeats` (rota nova) | Máquina revogada | Rota antiga: 401 `LICENCA_HWID_REVOGADO` com token; 400 `LICENCA_TRANSFERIDA` sem token | 401 `LICENCA_HWID_REVOGADO`; nos primeiros 30 s pode vir 403 `LICENCA_TRANSFERIDA` | Dois códigos para a mesma situação | Aberta: **P-11** (recomendado um só, o 401) |
+| 15 | `POST /v2/erp/heartbeats` (rota nova) | Máquina revogada | Rota antiga: 401 `LICENCA_HWID_REVOGADO` com token; 400 `LICENCA_TRANSFERIDA` sem token | Sempre 401 `LICENCA_HWID_REVOGADO` | Só para quem bate heartbeat sem token hoje: o código e o status mudam ao passar para o `/v2` | Decidido (P-11); avisar o ERP |
 | 16 | `POST /v2/erp/conexoes/encerrar` (rota nova) | Licença não existe | Rota antiga: 201 `{ msg: 'OK' }` | 404 `LICENCA_NAO_ENCONTRADA`. Com licença recusada: 200 (D8) | Só para quem passar a usar o `/v2` | Avisar o ERP |
 
 > Os itens 11 a 16 são do `/v2`. As rotas antigas, que o ERP instalado usa, não mudam (D4 e D-15).
@@ -52,13 +52,14 @@
 ## 4. Decisões que dependem desta lista
 
 - **D-08** e **D-12**: já substituídas (acordo §2.1).
-- **D-15** (rotas antigas com contrato idêntico ao legado): decide o item 9 e a P-10.
-- **P-10, P-11 e P-12** (acordo §6.1), ainda abertas: mudam respostas desta lista.
+- **D-15** (rotas antigas com contrato idêntico ao legado): decide o item 9; a P-10 (respondida) segue a mesma regra.
+- **P-11 e P-12**: respondidas. Os textos únicos (itens 2, 3 e 11) estão na SPEC-05 §6.6.
 
 ## 5. Histórico
 
 | Data | O que foi decidido |
 |------|--------------------|
+| 2026-12-23 | P-10, P-11 e P-12 respondidas: itens 9 e 15 fechados e textos únicos aprovados. |
 | 2026-12-23 | P-07, P-08, P-09 e P-13 respondidas: itens 8, 9, 11, 12 e 13 fechados. |
 | 2026-12-23 | Revisão das SPEC-04 a 16: item 8 levantado no código, item 9 corrigido, itens 11 a 16 novos. **Nada decidido:** as propostas esperam as perguntas do acordo §6.1. |
 | 2026-12-23 | Licença é a única autorização do ERP; a plataforma mantém assinatura, versão e JWT do admin. Guards do fiscal e do backup saem. |

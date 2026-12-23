@@ -2,7 +2,7 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23) |
+| Status       | Backlog (**parada**: espera as fases 2 e 6, D-19) |
 | Lugar        | Sistema novo (`modulos/licenca/aplicacao/admin/`, `modulos/licenca/http/`, `modulos/legado-erp/licenca/`) |
 | Fase         | 5 · Licença (bloco C) |
 | Dependências | SPEC-07 (SQL e portas); SPEC-04 (o gravador, para gravar as rotas do painel antes) |
@@ -11,12 +11,15 @@
 
 > **Revisão 1 (2026-12-23) — conferida contra o acordo §2.1.** A lista de ações não muda. Fica claro que as rotas do admin não passam pelo
 > guard da licença, e a §6.4 passa a falar do cache de **fatos** (SPEC-03, D7): ele atrasa o bloqueio **e** a reativação.
-> A **D-19 continua aberta**, e a §7, decisão 4, também: a implementação espera as duas.
+>
+> **Revisão 2 (2026-12-23) — D-19 respondida: nada do painel migra agora.** O painel vira de uma vez, depois das fases 2 (e-mail) e 6 (Stripe).
+> Esta spec fica **parada**, e o texto abaixo é o desenho parcial anterior, guardado como ponto de partida. Ao desbloquear, revisar antes de
+> implementar: `criar`, `renovar`, `trocar-plano` e os módulos extras passam a fazer parte do escopo (§2). A §7, decisão 4, também foi
+> respondida: reativar continua sem trava, como no legado.
 
 **Pré-requisitos pendentes:**
-- **D-19** (aberta): o dono precisa aprovar a lista da §2 (ver §7, decisão 1).
-- **§7, decisão 4** (aberta): regras de troca de status.
-- Fase 2 (e-mail) e fase 6 (Stripe): **não** bloqueiam esta spec; bloqueiam só as rotas que ficam no legado.
+- **Fase 2** (`comunicacao`, e-mail) e **fase 6** (`cobranca`, Stripe) prontas: bloqueiam a spec inteira (D-19).
+- Revisão do escopo da §2 quando as duas fases terminarem.
 
 > **Ação do admin:** o que o operador da StartBIG faz no painel numa licença (bloquear, revogar, dar cortesia...). São rotas
 > protegidas por `@RotaDoAdmin()`: só quem tem o token do painel com papel `ADMIN` entra.
@@ -141,12 +144,12 @@ reativar uma licença bloqueada.
 
 ## 7. Decisões desta spec
 
-1. **(decisão do dono)** Tirar `criar` e os módulos extras da lista da D-19, porque mandam e-mail ou falam com o Stripe (F22).
+1. **(substituída pela D-19 em 2026-12-23: o painel vira inteiro)** Tirar `criar` e os módulos extras da lista da D-19, porque mandam e-mail ou falam com o Stripe (F22).
    Alternativa: levar `criar` sem o e-mail (o cliente deixa de receber a chave): recusada, muda o comportamento.
 2. Chave inteira nas rotas antigas e mascarada nas listas do `/v2`. Mascarar na rota antiga quebraria a tela do painel que
    mostra a chave para o operador copiar.
 3. Duas ações do legado (`resetar-usuarios` e `trocar-dispositivo`) viram uma rota só no `/v2`, com `liberarTrocas`.
-4. **(decisão do dono)** Regras de troca de status: o legado deixa reativar uma licença revogada e reativar uma vencida (volta
+4. **(respondida pelo dono em 2026-12-23: opção (a), copiar sem regra)** Regras de troca de status: o legado deixa reativar uma licença revogada e reativar uma vencida (volta
    `ATIVA` com `dataVencimento` no passado; o cron da madrugada a marca `VENCIDA` de novo). Opções: (a) copiar sem regra
    (recomendado nesta série: o contrato fica igual e a virada é segura); (b) criar a regra no `/v2` e deixar a rota antiga
    sem; (c) criar nas duas (muda o comportamento do painel). Se escolher (b) ou (c), vira uma spec nova depois da SPEC-14.

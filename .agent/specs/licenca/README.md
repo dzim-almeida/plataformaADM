@@ -9,7 +9,8 @@ Migração da licença (chave de ativação, conexão do ERP, vagas, heartbeat, 
 > **Backlog**. A [ADR-001 da licença](../../docs/licenca/adr/ADR-001-CONSTRUIR-ANTES-DA-FASE-4.md) está aceita.
 >
 > **Revisão 1 (2026-12-23):** SPEC-02 a SPEC-16 alinhadas às decisões fechadas ([acordo](../../docs/licenca/ACORDO.md) §2.1). Perguntas que
-> sobraram: acordo §6. A P-07, a P-08, a P-09 e a P-13 já foram respondidas (SPEC-03, revisão 2).
+> sobraram: acordo §6. **Nenhuma pergunta está aberta.** Pela D-19, **o painel (SPEC-13 e
+> SPEC-14) está parado** até as fases 2 e 6, e a SPEC-15 tem duas partes.
 >
 > **Aviso sobre nomes:** "LIC-05", "LIC-06" e "LIC-09" são as **correções antigas do legado** (branch `fix/licenca-seguranca`,
 > PR #3). Nesta série elas aparecem como "LIC-05 do legado". As specs novas são "SPEC-NN" (acordo D-17).
@@ -30,9 +31,9 @@ Migração da licença (chave de ativação, conexão do ERP, vagas, heartbeat, 
 | SPEC-10 | [`SPEC-10-CHAVE-TAREFAS-LEGADO-LICENCA.md`](./SPEC-10-CHAVE-TAREFAS-LEGADO-LICENCA.md) | Legado | B | Backlog | `LICENCA_TAREFAS_NO_LEGADO` |
 | SPEC-11 | [`SPEC-11-CHAVE-FORTE-LEGADO-LICENCA.md`](./SPEC-11-CHAVE-FORTE-LEGADO-LICENCA.md) | Legado | B | Backlog | Um gerador só de chave de 128 bits nas 3 criações de licença (**S1**) |
 | SPEC-12 | [`SPEC-12-VIRADA-ERP-LICENCA.md`](./SPEC-12-VIRADA-ERP-LICENCA.md) | Infra (dono) | B | Backlog | Virada das rotas do ERP, volta e semana de observação |
-| SPEC-13 | [`SPEC-13-GESTAO-PAINEL-LICENCA.md`](./SPEC-13-GESTAO-PAINEL-LICENCA.md) | Sistema novo | C | Backlog | Ações do admin sem Stripe e sem e-mail: `/v2/licencas` e as rotas antigas do painel |
-| SPEC-14 | [`SPEC-14-VIRADA-PAINEL-LICENCA.md`](./SPEC-14-VIRADA-PAINEL-LICENCA.md) | Infra (dono) | C | Backlog | Virada das rotas do painel, volta e observação |
-| SPEC-15 | [`SPEC-15-REMOCAO-LEGADO-LICENCA.md`](./SPEC-15-REMOCAO-LEGADO-LICENCA.md) | Legado | D | Backlog | Apaga do legado o que virou (o `conectar` do login fica, D-18) |
+| SPEC-13 | [`SPEC-13-GESTAO-PAINEL-LICENCA.md`](./SPEC-13-GESTAO-PAINEL-LICENCA.md) | Sistema novo | C | Backlog (**parada**, D-19) | Ações do admin: `/v2/licencas` e as rotas antigas do painel |
+| SPEC-14 | [`SPEC-14-VIRADA-PAINEL-LICENCA.md`](./SPEC-14-VIRADA-PAINEL-LICENCA.md) | Infra (dono) | C | Backlog (**parada**, D-19) | Virada das rotas do painel, volta e observação |
+| SPEC-15 | [`SPEC-15-REMOCAO-LEGADO-LICENCA.md`](./SPEC-15-REMOCAO-LEGADO-LICENCA.md) | Legado | D | Backlog | Apaga do legado o que virou: parte 1 (ERP), parte 2 (painel). O `conectar` do login fica (D-18) |
 | SPEC-16 | [`SPEC-16-SCHEMA-PROPRIO-LICENCA.md`](./SPEC-16-SCHEMA-PROPRIO-LICENCA.md) | Sistema novo | D | Backlog (**bloqueada**) | Tabelas no schema `licenca` com migração |
 
 > Spec concluída: o link passa a ser `./completed/SPEC-NN-....md` e a situação, `Concluída (AAAA-MM-DD)`.
@@ -58,11 +59,13 @@ graph TD
     PORTAO([Portão A]) --> S12
     FISC([Fiscal estável em produção]) --> S12
     S11[11 · Chave forte no legado · S1]
-    ERPCH([ERP aceita chave longa]) --> S11
+    ERPCH([Teste da chave longa numa loja]) -->|antes da produção| S11
     S07 --> S13[13 · Gestão pelo painel]
     S13 --> S14[14 · Virada do painel]
     S12 -->|7 dias estáveis| S15[15 · Remoção do legado]
-    S14 -->|7 dias estáveis| S15
+    S14 -->|7 dias estáveis · só a parte 2| S15
+    FASE2([Fase 2 · comunicação]) --> S13
+    FASE6 --> S13
     NGINX([P-04 · nginx real versionado]) --> S12
     PORTAO --> S14
     S15 --> S16[16 · Schema próprio]
@@ -71,7 +74,8 @@ graph TD
 ```
 
 **Ordem recomendada:** 01 → 02 → 03 (bloco A, pode ir a produção sozinho) → 04 e 05 em paralelo → 06 → 07 → 08 → 09 → 10 →
-12 (virada do ERP) → 13 → 14 → 15 → 16. A SPEC-11 é independente: anda assim que o time do ERP confirmar o tamanho da chave.
+12 (virada do ERP) → 15 parte 1. Depois das fases 2 e 6: 13 → 14 → 15 parte 2. Por fim, a 16. A SPEC-11 é independente e está liberada (P-01)
+assim que o formato da SPEC-05 estiver pronto.
 O motivo de cada mudança em relação à ordem sugerida pelo dono está no [roteiro](./ROTEIRO-IMPLEMENTACAO.md) §1.
 
 **Pré-requisitos pendentes de outros módulos** (cada spec repete os dela no cabeçalho):
@@ -79,19 +83,17 @@ O motivo de cada mudança em relação à ordem sugerida pelo dono está no [rot
 | Pré-requisito | Situação em 2026-12-23 | Bloqueia |
 |---------------|------------------------|----------|
 | ADR-001 da licença aceita (construir antes da fase 4) | Aceita em 2026-12-23 | — |
-| Respostas da P-07, P-08, P-09 e P-13 (acordo §6.1) | Respondidas em 2026-12-23 | — |
-| P-06 (notas já emitidas pelo sistema novo) | Aberta | SPEC-02 (e, por ela, a SPEC-03) |
-| P-02 (algum módulo-base é NFE?) | Aberta | SPEC-02 |
-| P-04 (nginx real da VPS versionado) | Aberta | SPEC-02, SPEC-12, SPEC-14 |
-| D-18 e D-19 | Abertas | SPEC-06 e SPEC-15 (D-18); SPEC-13 a SPEC-15 (D-19) |
+| Respostas das P-01 a P-13 (acordo §6) | Respondidas em 2026-12-23 | — |
+| P-04: o dono enviar o nginx real da VPS | Decidido; falta enviar | SPEC-12, SPEC-14 |
+| D-18 e D-19 | Respondidas em 2026-12-23 | — |
 | Portão A (ERP mandando `X-ERP-Versao`) | Fechado: o ERP ainda não manda | SPEC-12, SPEC-14 |
 | Fiscal estável em produção pela rota nova | Em produção (emissão pela NotaBig); data da virada a confirmar pelo dono | SPEC-02 (janela própria), SPEC-12 |
 | Backup virado (BKP-07) | Não virado | Nada: a SPEC-02 só troca o adaptador; os contratos do backup precisam continuar verdes |
 | LIC-05, 06 e 09 do legado em produção no projeto real (`aalan-big`) | Não confirmado | SPEC-12 (D-22) |
-| Fase 2 (comunicação) e barramento de eventos na plataforma | Não existem | Ficam no legado: e-mails da licença e a ação `renovar` (D-06, D-19) |
+| Fase 2 (comunicação) e barramento de eventos na plataforma | Não existem | SPEC-13 e SPEC-14 (D-19); os e-mails da licença ficam no legado (D-06) |
 | Fase 4 (identidade e catálogo) | Não iniciada | SPEC-15 (parcial), SPEC-16 |
-| Fase 6 (cobrança) | Não iniciada | `trocar-plano`, ouvinte de `PagamentoConfirmado`, SPEC-16 |
-| Time do ERP confirma chave de 38 caracteres | Não perguntado | SPEC-11 |
+| Fase 6 (cobrança) | Não iniciada | SPEC-13 e SPEC-14 (D-19), ouvinte de `PagamentoConfirmado`, SPEC-16 |
+| Teste da chave de 38 caracteres numa loja (P-01) | A fazer | Só o deploy da SPEC-11 |
 
 ## 3. Roteamento por tarefa
 

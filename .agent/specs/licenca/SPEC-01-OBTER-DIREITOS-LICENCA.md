@@ -27,7 +27,8 @@ lidos das tabelas do legado. É o passo que permite ao fiscal e ao backup parare
 
 **Fora do escopo**
 - Trocar o SQL do fiscal e do backup: SPEC-02.
-- Regra de acesso (quem pode conectar, usar o fiscal): cada consumidor mantém a sua (D-08); a do ERP nasce na SPEC-03 e SPEC-05.
+- Regra de acesso (quem pode conectar, usar o fiscal): é só da licença (acordo §2.1, que substituiu a D-08) e nasce na SPEC-03 e na SPEC-05. Até a SPEC-03, o fiscal e o
+  backup seguem com as checagens atuais.
 - Cotas por módulo: sem consumidor hoje (acordo §7).
 - Nome e e-mail do cliente: são da `identidade` (fase 4).
 - Cache: `obterDireitos` lê do banco a cada chamada. O cache curto fica só no guard (SPEC-03).
@@ -72,7 +73,7 @@ export type { DireitosDaLicenca, StatusDaLicenca } from './aplicacao/portas/leit
 // Os seis estados que uma licença pode ter (o mesmo enum "StatusLicenca" do banco do legado).
 export type StatusDaLicenca = 'AGUARDANDO' | 'ATIVA' | 'SUSPENSA' | 'REVOGADA' | 'BLOQUEADA' | 'VENCIDA'
 
-// O que a licença pode fazer agora: só FATOS. Quem pergunta aplica a própria regra (acordo D-08).
+// O que a licença pode fazer agora: só FATOS. A regra de quem pode entrar fica no guard da licença (SPEC-03).
 export interface DireitosDaLicenca {
   licencaId: string
   clienteId: string //            de quem é a licença (a ficha fiscal e o nome do cliente se acham por ele)

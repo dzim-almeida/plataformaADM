@@ -115,7 +115,7 @@ vagas, ou reclamação de loja que o legado não teria.
 
 ## 8. Ajustes em outras specs
 
-- SPEC-15: só começa depois de 7 dias estáveis desta virada (e da SPEC-14).
+- SPEC-15: a parte 1 (ERP) só começa depois de 7 dias estáveis desta virada; a parte 2 (painel) espera a SPEC-14.
 
 ## 9. Critérios de aceite
 

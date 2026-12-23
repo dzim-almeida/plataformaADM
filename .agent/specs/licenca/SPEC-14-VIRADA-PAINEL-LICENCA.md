@@ -2,18 +2,20 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23) |
+| Status       | Backlog (**parada**: espera a SPEC-13, D-19) |
 | Lugar        | Infra (`infra/nginx/rotas.conf`, `infra/nginx/upstreams.conf`, `infra/nginx/README.md`); execução na VPS **pelo dono** |
 | Fase         | 5 · Licença (bloco C, fim) |
 | Dependências | SPEC-13; SPEC-12 estável há 7 dias |
-| Bloqueia     | SPEC-15 |
+| Bloqueia     | SPEC-15, parte 2 |
 | Referência   | [acordo](../../docs/licenca/ACORDO.md) D-19, D-21, F22; SPEC-13 §2; `infra/nginx/README.md`; exemplo: SPEC-12 |
 
 > **Revisão 1 (2026-12-23) — decisões vigentes.** Mesmos cuidados da SPEC-12: Portão A atravessado (ADR-001), nginx real versionado (**P-04**) e
 > código em produção por PR ao `aalan-big` (D-22). Aqui há um arquivo a mais que precisa bater com a VPS: o `upstreams.conf`.
-> A **D-19 continua aberta**: a lista de rotas da §2 depende dela.
+>
+> **Revisão 2 (2026-12-23) — D-19 respondida.** O painel vira de uma vez, depois das fases 2 e 6. Esta spec fica **parada** com a SPEC-13. Ao
+> desbloquear, revisar a §2: com `criar` e `renovar` também no sistema novo, o `map` por método pode deixar de ser necessário.
 
-**Pré-requisitos pendentes:** SPEC-12 virada e estável; Portão A; **D-19** respondida (SPEC-13 §7, decisão 1); **P-04** (o `rotas.conf` e o
+**Pré-requisitos pendentes:** SPEC-12 virada e estável; Portão A; SPEC-13 desbloqueada (fases 2 e 6, D-19); **P-04** (o `rotas.conf` e o
 `upstreams.conf` do repositório iguais aos da VPS); SPEC-13 em produção pelo projeto `aalan-big`.
 
 > **`map` do nginx:** uma tabela que escolhe um valor a partir de outro. Aqui escolhe o destino (`legado` ou `api_nova`) a
