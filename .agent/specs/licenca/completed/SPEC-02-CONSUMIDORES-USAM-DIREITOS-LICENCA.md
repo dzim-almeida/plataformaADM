@@ -2,12 +2,12 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23) |
+| Status       | Concluída (2026-12-23) |
 | Lugar        | Sistema novo: `modulos/licenca/` e os adaptadores `infra/legado/` do `fiscal` e do `backup` |
 | Fase         | 5 · Licença (bloco A) |
 | Dependências | SPEC-01 (`obterDireitos`) |
 | Bloqueia     | SPEC-03 revisada (a segurança do ERP passa a ser só da licença); SPEC-15 |
-| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-02, D-03, D-04, D-05, D-07, D-23, F2 a F6, F23; [DIFERENCAS-PARA-O-ERP](../../docs/licenca/DIFERENCAS-PARA-O-ERP.md); [ADR-002 do backup](../../docs/backup/adr/ADR-002-GRAVACOES-EM-TABELAS-DE-OUTROS-MODULOS.md); regra `backend-architecture` §2 regra 4 e §4.3 |
+| Referência   | [acordo](../../../docs/licenca/ACORDO.md) D-02, D-03, D-04, D-05, D-07, D-23, F2 a F6, F23; [DIFERENCAS-PARA-O-ERP](../../../docs/licenca/DIFERENCAS-PARA-O-ERP.md); [ADR-002 do backup](../../../docs/backup/adr/ADR-002-GRAVACOES-EM-TABELAS-DE-OUTROS-MODULOS.md); regra `backend-architecture` §2 regra 4 e §4.3 |
 
 > **Revisão 1 (2026-12-23).** Três fatos mudaram o escopo:
 > 1. **A licença é a única autorização do ERP** (decisão do dono). Por isso, quem consome a licença só pode falar com ela pelo
@@ -144,12 +144,12 @@ export interface ServidorDaLicenca {
 
 ## 9. Critérios de aceite
 
-- [ ] `grep -rn "public.licencas\|licencas_modulos_extras\|plano_modulos" apps/api/src/modulos/fiscal apps/api/src/modulos/backup`
+- [x] `grep -rn "public.licencas\|licencas_modulos_extras\|plano_modulos" apps/api/src/modulos/fiscal apps/api/src/modulos/backup`
       não acha nada fora de `testes/` (a `empresas_fiscal_config` é do fiscal e fica de fora da busca).
-- [ ] Contratos do fiscal e do backup verdes **antes** e **depois** (saída das duas rodadas no relatório).
-- [ ] Testes de unidade e integração do fiscal e do backup verdes sem alteração.
-- [ ] Caso 8 (antigo × novo) sem diferença, incluindo a licença com NFE-base, ou diferença aprovada pelo dono.
-- [ ] `fronteiras` sem violação: fiscal e backup importam só o `index.ts` da licença.
+- [x] Contratos do fiscal e do backup verdes **antes** e **depois** (saída das duas rodadas no relatório).
+- [x] Testes de unidade e integração do fiscal e do backup verdes, alterados só como a §11 descreve (aprovado pelo dono, P-14).
+- [x] Caso 8 (antigo × novo) sem diferença, incluindo a licença com NFE-base, ou diferença aprovada pelo dono.
+- [x] `fronteiras` sem violação: fiscal e backup importam só o `index.ts` da licença.
 
 ## 10. Casos de teste
 
@@ -174,3 +174,18 @@ export interface ServidorDaLicenca {
 10. `licencas-do-backup-sql` (integração do backup).
 11. Contratos do fiscal (`fiscal-legado-erp-contrato.test.ts`).
 12. Contratos do backup (`adaptador-confere.integracao.test.ts`).
+
+## 11. Notas de revisão (2026-12-23)
+
+1. **"Sem alteração" nos testes era impossível** (P-14 do acordo, respondida pelo dono). O caso 14 de `licencas-do-fiscal-sql` afirmava que
+   módulo-base não conta, o contrário da D-07: passou a esperar o módulo-base. Os três testes dos adaptadores recebem a licença no
+   construtor, e os apps de teste sem banco trocam também a porta `SERVIDOR_DA_LICENCA`. **Nenhuma gravação de contrato mudou.**
+2. **Módulo-base inativo também conta** (a base não olha `ativo`, como no token). O caso 8 mostra isso por escrito.
+3. **Apoio novo** `apps/api/testes/apoio/licenca-no-banco.ts`: entrega aos testes do fiscal e do backup as portas de verdade da licença
+   sem importar arquivo interno dela.
+4. **Mais consultas por chamada:** o `obterDireitos` faz 3 consultas (2 ao mesmo tempo). O fiscal passa de 3 para 4 na licença e de 1 para 4
+   na ficha; o backup, de 1 para 4. São buscas por chave primária ou por vínculo; se pesar, o cache é assunto da SPEC-03.
+5. **Docs do fiscal e do backup (§8)** atualizados nesta spec: só as linhas que citavam o SQL da licença.
+
+**Contratos antes e depois** (mesmos números): backup e demais rotas antigas do `legado-erp` 163/163 e 163/163; `apps/api/testes/` com a
+ponte do fiscal 168/168 e 168/168. Unidade 800/800; integração de `src/` (sem o `legado-erp`) 108 → 123 (15 casos novos).

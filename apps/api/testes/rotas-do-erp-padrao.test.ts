@@ -27,7 +27,7 @@ import { BackupModule } from '../src/modulos/backup/backup.module' // o módulo 
 // Os tokens das portas do backup que o teste troca por versões falsas (agora em tokens.ts).
 import { ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA } from '../src/modulos/backup/tokens'
 // O token da leitura da licença: o backup importa o módulo licenca (fase 2), que pediria o banco de verdade.
-import { LEITURA_DA_LICENCA } from '../src/modulos/licenca'
+import { LEITURA_DA_LICENCA, SERVIDOR_DA_LICENCA } from '../src/modulos/licenca'
 import { FiscalModule } from '../src/modulos/fiscal/fiscal.module'
 // Os tokens (nomes únicos) das portas do fiscal, para trocar as implementações nos testes.
 import {
@@ -103,6 +103,7 @@ async function descobrirRotasDosModulos() {
     .overrideProvider(REGISTRO_DE_AUDITORIA).useValue({})
     // Licença (o backup a importa desde a fase 2): a leitura também vira objeto vazio.
     .overrideProvider(LEITURA_DA_LICENCA).useValue({})
+    .overrideProvider(SERVIDOR_DA_LICENCA).useValue({}) // a gravação do servidor da loja (licença SPEC-02), idem
     // Fiscal: as tabelas do Prisma (registros e numeração) idem.
     .overrideProvider(REGISTRO_DE_NOTAS).useValue({})
     .overrideProvider(REGISTRO_DE_EVENTOS).useValue({})

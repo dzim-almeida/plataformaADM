@@ -32,7 +32,7 @@ export async function semearLicencaFiscal(banco: BancoDeDados, dados: {
   venceEmUtc?: string | null //                 'timestamp' sem fuso, escrito em UTC (ex.: '2026-12-14 23:59:59')
   doPlano?: ModuloSemeado[]
   extras?: ExtraSemeado[]
-  base?: ModuloSemeado[] //                     módulos-base (incluidoPorPadrao): a spec NÃO os conta
+  base?: ModuloSemeado[] //                     módulos-base (incluidoPorPadrao): valem para toda licença
   ficha?: { ambiente?: number; certificadoStatus?: string; certificadoVenceEmUtc?: string | null } | null // null/ausente = sem ficha
 } = {}): Promise<Semeada> {
   const [usuarioId, clienteId, planoId, licencaId] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()]

@@ -12,7 +12,7 @@ import type { BackupRepositorio, LicencasDoBackup } from './portas'
 // Parte 1. Carregar a licença e exigir que a máquina seja o servidor atual.
 // ----------------------------------------------------------------------------
 // Carrega a licença (404 se não existe) e exige que a máquina seja o servidor atual.
-// Licença antiga sem servidor ganha esta máquina como servidor (ADR-002).
+// Licença antiga sem servidor ganha esta máquina como servidor (quem grava é o módulo licenca).
 export async function carregarLicencaDoServidor(
   licencas: LicencasDoBackup,
   entrada: { licencaId: string; hwidDoToken: string | null; hwidDoCorpo?: string },

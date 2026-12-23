@@ -15,8 +15,8 @@
 import type { BancoDeDados } from '../../../../plataforma/banco/banco-de-dados'
 // A porta comum do relógio: a hora de "agora" vem dela, para os testes poderem pará-la.
 import type { Relogio } from '../../../../plataforma/nucleo/relogio'
-// A interface que esta classe promete cumprir e o formato da resposta de obterDireitos.
-import type { DireitosDaLicenca, LeituraDaLicenca } from '../../aplicacao/portas/leitura-da-licenca'
+// A interface que esta classe promete cumprir e os formatos das respostas.
+import type { DireitosDaLicenca, LeituraDaLicenca, ResumoDaLicenca, StatusDaLicenca } from '../../aplicacao/portas/leitura-da-licenca'
 // A regra pura "quais módulos valem agora" (base + plano + extras).
 import { modulosVigentes } from '../../dominio/modulos-vigentes'
 
@@ -102,5 +102,32 @@ export class LicencasSql implements LeituraDaLicenca {
         this.relogio.agora(),
       ),
     }
+  }
+
+  // Qual o status de cada uma destas licenças?
+  async statusDe(ids: string[]): Promise<Map<string, StatusDaLicenca>> {
+    if (ids.length === 0) return new Map() // nada a perguntar: nem vai ao banco
+    // "= ANY($1)" é "o id está nesta lista": uma consulta só, não uma por licença.
+    const linhas = await this.banco.consultar<{ id: string; status: StatusDaLicenca }>(`SELECT id, status FROM public.licencas WHERE id = ANY($1::text[])`, [ids])
+    // Cada linha vira um par [id, status], e o Map guarda os pares para achar pelo id.
+    return new Map(linhas.map(l => [l.id, l.status]))
+  }
+
+  // Os ids de todas as licenças.
+  async todosOsIds(): Promise<string[]> {
+    // O banco devolve [{ id: 'a' }, { id: 'b' }]; o "map" fica só com os textos: ['a', 'b'].
+    return (await this.banco.consultar<{ id: string }>(`SELECT id FROM public.licencas`)).map(l => l.id)
+  }
+
+  // Todas as licenças, resumidas, as mais novas primeiro.
+  listarResumos(): Promise<ResumoDaLicenca[]> {
+    // Os nomes depois do "AS" já são os do ResumoDaLicenca: a linha do banco sai pronta.
+    return this.banco.consultar<ResumoDaLicenca>(
+      `SELECT l.id AS "licencaId", l."clienteId", l.status, l."isTrial",
+              (l."dataVencimento" AT TIME ZONE 'UTC') AS "venceEm", l."nomeDispositivo", p.nome AS plano
+         FROM public.licencas l
+         LEFT JOIN public.planos p ON p.id = l."planoId"
+        ORDER BY l."criadoEm" DESC`,
+    )
   }
 }

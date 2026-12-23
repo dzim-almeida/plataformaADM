@@ -112,8 +112,8 @@ const portas: Provider[] = [
   { provide: REGISTRO_DE_INUTILIZACOES, useClass: RegistroDeInutilizacoesPrisma },
   // O contador de números de cada série, em fiscal.numeracao (FIS-07 parte a).
   { provide: NUMERACAO, useClass: NumeracaoPrisma },
-  // A licença e a ficha fiscal, lidas (só leitura) das tabelas do legado (FIS-09).
-  // O SQL que ainda é do fiscal + a leitura "hwid revogado", que já é do módulo licenca (fase 5 da refatoração).
+  // A licença e a ficha fiscal (FIS-09). Os fatos da licença vêm do módulo licenca (licença SPEC-02);
+  // o banco serve só para a ficha.
   {
     provide: LICENCAS_DO_FISCAL, //                                                                        a porta que os casos de uso pedem
     useFactory: (banco: BancoDeDados, leitura: LeituraDaLicenca) => new LicencasDoFiscalSql(banco, leitura), // cria o adaptador com as duas peças
@@ -123,7 +123,12 @@ const portas: Provider[] = [
   { provide: IDEMPOTENCIA_DO_ERP, useClass: IdempotenciaDoErpPrisma },
   { provide: ASSINATURAS_DAS_NOTAS, useClass: AssinaturasDasNotasPrisma },
   // FIS-13: a ficha fiscal do legado. ÚNICA escrita no schema "public" (exceção da ADR-003; some na FIS-12).
-  { provide: FICHA_FISCAL, useFactory: (banco: BancoDeDados) => new FichaFiscalSql(banco), inject: [BancoDeDados] },
+  // A leitura da licença diz de qual cliente é a ficha.
+  {
+    provide: FICHA_FISCAL,
+    useFactory: (banco: BancoDeDados, leitura: LeituraDaLicenca) => new FichaFiscalSql(banco, leitura),
+    inject: [BancoDeDados, LEITURA_DA_LICENCA],
+  },
   // FIS-13: o segredo que assina as URLs de arquivo. Vazio quando a NotaBig não está configurada
   // (a configuração já recusa o boot se a NotaBig estiver ligada e o segredo faltar).
   { provide: SEGREDO_DA_URL_ASSINADA, useFactory: (config: ConfiguracaoDoFiscal) => config.FISCAL_URL_ASSINADA_SEGREDO ?? '', inject: [CONFIGURACAO_DO_FISCAL] }, // o segredo, das variáveis do fiscal

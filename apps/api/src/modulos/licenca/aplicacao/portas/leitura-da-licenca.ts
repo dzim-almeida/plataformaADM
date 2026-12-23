@@ -9,10 +9,10 @@
 // entrar em cada rota é da própria licença, não de quem lê.
 // ============================================================================
 // Os formatos da resposta moram no domínio (a regra de acesso também vai usá-los).
-import type { DireitosDaLicenca } from '../../dominio/direitos-da-licenca'
+import type { DireitosDaLicenca, ResumoDaLicenca, StatusDaLicenca } from '../../dominio/direitos-da-licenca'
 
 // Reexporta os tipos: quem importa a porta acha tudo num lugar só.
-export type { DireitosDaLicenca, StatusDaLicenca } from '../../dominio/direitos-da-licenca'
+export type { DireitosDaLicenca, ResumoDaLicenca, StatusDaLicenca } from '../../dominio/direitos-da-licenca'
 
 // "interface" descreve só o formato: quais métodos existem e o que devolvem (não tem código).
 export interface LeituraDaLicenca {
@@ -22,4 +22,10 @@ export interface LeituraDaLicenca {
   // O que esta licença pode fazer agora (status, vencimento, módulos, limite...); null se ela não existe.
   // Lê do banco a CADA chamada, sem guardar nada: um bloqueio vale já na próxima pergunta.
   obterDireitos(licencaId: string): Promise<DireitosDaLicenca | null>
+  // O status de cada licença pedida, num mapa id → status. As que não existem ficam de fora do mapa.
+  statusDe(ids: string[]): Promise<Map<string, StatusDaLicenca>>
+  // Os ids de todas as licenças (as tarefas agendadas do backup percorrem todas).
+  todosOsIds(): Promise<string[]>
+  // Todas as licenças, resumidas, as mais novas primeiro (a ordem da tela do legado).
+  listarResumos(): Promise<ResumoDaLicenca[]>
 }

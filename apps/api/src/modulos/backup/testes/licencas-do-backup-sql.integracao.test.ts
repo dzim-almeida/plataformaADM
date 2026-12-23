@@ -6,18 +6,19 @@ import { LicencasDoBackupSql } from '../infra/legado/licencas-do-backup-sql'
 // Só o tipo da leitura do módulo licenca, pela porta da frente (o SQL dela é testado no próprio módulo).
 import type { LeituraDaLicenca } from '../../licenca'
 import { abrirBanco, apagarSemeadas, semearLicenca, type LicencaSemeada } from './apoio-sql'
+// A leitura e a escrita de verdade da licença, ligadas ao banco descartável (licença SPEC-02).
+import { licencaNoBanco } from '../../../../testes/apoio/licenca-no-banco'
 
 let banco: BancoDeDados
-let licencas: LicencasDoBackupSql
+let licencas: LicencasDoBackupSql //             com as portas de verdade da licença
+let licencasComLeituraFalsa: LicencasDoBackupSql // só para conferir o repasse da pergunta (caso 2)
 const semeadas: LicencaSemeada[] = []
 // Leitura da licença falsa: anota cada pergunta e responde true só para a máquina "VELHO".
 const perguntas: [string, string][] = []
-const leituraFalsa: LeituraDaLicenca = {
+const leituraFalsa = {
   // Guarda a pergunta recebida e responde.
   hwidRevogado: async (licencaId, hwid) => { perguntas.push([licencaId, hwid]); return hwid === 'VELHO' },
-  // Pergunta nova da porta (licença SPEC-01). Este adaptador ainda não a usa: se chamar, o teste acusa.
-  obterDireitos: async () => { throw new Error('obterDireitos não deveria ser chamado aqui') },
-}
+} as Partial<LeituraDaLicenca> as LeituraDaLicenca // só o método que o caso 2 usa
 
 // Semeia e guarda para apagar no fim.
 async function semear(dados: Parameters<typeof semearLicenca>[1] = {}) {
@@ -26,9 +27,11 @@ async function semear(dados: Parameters<typeof semearLicenca>[1] = {}) {
   return s
 }
 
-beforeAll(() => {
+beforeAll(async () => {
   banco = abrirBanco()
-  licencas = new LicencasDoBackupSql(banco, leituraFalsa)
+  const { leitura, servidor } = await licencaNoBanco(banco)
+  licencas = new LicencasDoBackupSql(banco, leitura, servidor)
+  licencasComLeituraFalsa = new LicencasDoBackupSql(banco, leituraFalsa, servidor)
 })
 
 afterAll(async () => {
@@ -57,8 +60,8 @@ describe('LicencasDoBackupSql', () => {
     // Esvazia o caderno de perguntas.
     perguntas.length = 0
     // A máquina revogada → true; outra → false (respostas da leitura falsa).
-    expect(await licencas.hwidRevogado('LIC-1', 'VELHO')).toBe(true)
-    expect(await licencas.hwidRevogado('LIC-1', 'NOVO')).toBe(false)
+    expect(await licencasComLeituraFalsa.hwidRevogado('LIC-1', 'VELHO')).toBe(true)
+    expect(await licencasComLeituraFalsa.hwidRevogado('LIC-1', 'NOVO')).toBe(false)
     // A licença e a máquina chegaram ao módulo licenca exatamente como pedidas, na ordem certa.
     expect(perguntas).toEqual([['LIC-1', 'VELHO'], ['LIC-1', 'NOVO']])
   })
@@ -77,6 +80,20 @@ describe('LicencasDoBackupSql', () => {
     const [x, y] = await Promise.all([licencas.assumirServidorSeVazio(l.licencaId, 'X'), licencas.assumirServidorSeVazio(l.licencaId, 'Y')])
     expect(x).toBe(y)
     expect(['X', 'Y']).toContain(x)
+  })
+
+  // Licença SPEC-02: a lista vem da licença e os nomes vêm de outra consulta. Este teste prova que cada
+  // licença recebe o nome do cliente DELA e que a ordem (mais nova primeiro) não se perde na junção.
+  it('painel: as mais novas primeiro, cada uma com o nome e o e-mail do seu cliente', async () => {
+    const criadas = [await semear({ pf: 'Ana' }), await semear({ pj: 'Bar LTDA' }), await semear({ email: `sem-nome-${randomUUID()}@example.com` })]
+    // Datas de criação fora da ordem de semeadura: a do meio (Bar) é a mais nova.
+    const datas = ['2026-01-01', '2026-03-01', '2026-02-01']
+    for (const [i, l] of criadas.entries()) await banco.consultar('UPDATE public.licencas SET "criadoEm" = $2::timestamp WHERE id = $1', [l.licencaId, datas[i]])
+    const painel = (await licencas.paraOPainel()).filter(i => criadas.some(c => c.licencaId === i.id))
+    expect(painel.map(i => i.nomeCliente)).toEqual(['Bar LTDA', expect.stringMatching(/^sem-nome-/), 'Ana'])
+    expect(painel.map(i => i.email)).toEqual([`${criadas[1]!.clienteId}@example.com`, painel[1]!.nomeCliente, `${criadas[0]!.clienteId}@example.com`])
+    // Nenhum campo a mais nem a menos do que a tela recebia.
+    expect(Object.keys(painel[0]!).sort()).toEqual(['clienteId', 'dataVencimento', 'email', 'id', 'isTrial', 'nomeCliente', 'nomeDispositivo', 'plano', 'status'])
   })
 
   it('painel, ids e status', async () => {

@@ -15,7 +15,7 @@ import { casoDeUso } from '../../plataforma/montagem/caso-de-uso' // o atalho co
 import type { Relogio } from '../../plataforma/nucleo/relogio' // a porta comum do relógio (ADR-007)
 import { RelogioDoSistema } from '../../plataforma/tempo/relogio-do-sistema' // o relógio de verdade, único para todos os módulos (ADR-007)
 // O módulo licenca (só pela porta da frente): de lá vem a leitura das licenças que o backup usa.
-import { LEITURA_DA_LICENCA, LicencaModule, type LeituraDaLicenca } from '../licenca'
+import { LEITURA_DA_LICENCA, LicencaModule, SERVIDOR_DA_LICENCA, type LeituraDaLicenca, type ServidorDaLicenca } from '../licenca'
 import { BaixarPeloSuporte } from './aplicacao/baixar-pelo-suporte'
 import { ConferirMaquina } from './aplicacao/licenca-do-servidor'
 import { ConfirmarEnvio } from './aplicacao/confirmar-envio'
@@ -50,11 +50,12 @@ import {
 const portas: Provider[] = [
   { provide: RELOGIO, useClass: RelogioDoSistema },
   { provide: BACKUP_REPOSITORIO, useFactory: (banco: BancoDeDados) => new BackupRepositorioSql(banco), inject: [BancoDeDados] },
-  // As licenças do backup: o SQL que ainda é do backup + a leitura que já é do módulo licenca.
+  // As licenças do backup: os fatos e a gravação do servidor vêm do módulo licenca (licença SPEC-02);
+  // o banco serve só para o nome e o e-mail do cliente.
   {
     provide: LICENCAS_DO_BACKUP,
-    useFactory: (banco: BancoDeDados, leitura: LeituraDaLicenca) => new LicencasDoBackupSql(banco, leitura),
-    inject: [BancoDeDados, LEITURA_DA_LICENCA],
+    useFactory: (banco: BancoDeDados, leitura: LeituraDaLicenca, servidor: ServidorDaLicenca) => new LicencasDoBackupSql(banco, leitura, servidor),
+    inject: [BancoDeDados, LEITURA_DA_LICENCA, SERVIDOR_DA_LICENCA],
   },
   {
     provide: REGISTRO_DE_AUDITORIA,

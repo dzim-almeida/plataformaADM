@@ -1,5 +1,14 @@
 # Backup — Histórico de alterações
 
+## 2026-12-23 — O backup pede tudo da licença ao módulo licença (SPEC-02 da licença)
+
+**Módulos afetados:** backup, licenca (nenhuma resposta mudou; contratos verdes antes e depois)
+**Onde:** `apps/api/src/modulos/backup/infra/legado/licencas-do-backup-sql.ts`, `backup.module.ts`
+
+### Alterado
+- Situação da licença, lista do painel, ids, status e gravação do servidor vêm do `index.ts` da licença. O SQL que ficou é só o do nome e do e-mail do cliente (fase 4).
+- ADR-002: a exceção de gravar em `licencas."hwidServidor"` acabou; sobrou só a de `logs`.
+
 ## 2026-12-20 — Variáveis do backup no próprio módulo (refatoração da `/v2`, fase 6; decisão E-2)
 
 **Módulos afetados:** backup (sem mudança de comportamento)

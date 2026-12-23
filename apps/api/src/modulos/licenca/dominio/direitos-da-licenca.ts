@@ -26,3 +26,14 @@ export interface DireitosDaLicenca {
   limiteDeSessoes: number //      quantos computadores ao mesmo tempo: limite do plano + usuários extras
   modulos: string[] //            identificadores liberados AGORA, em ordem alfabética, sem repetição
 }
+
+// Uma licença RESUMIDA, para listas com todas elas (a tela de backups do painel usa).
+export interface ResumoDaLicenca {
+  licencaId: string
+  clienteId: string
+  status: StatusDaLicenca
+  isTrial: boolean
+  venceEm: Date | null
+  nomeDispositivo: string | null // o nome que o servidor informou ao se conectar
+  plano: string | null //            o nome do plano (a licença lê do catálogo por enquanto: acordo D-03)
+}

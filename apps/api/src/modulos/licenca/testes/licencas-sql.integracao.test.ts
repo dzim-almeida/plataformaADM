@@ -36,6 +36,8 @@ type DadosDaLicenca = {
   carenciaUtc?: string
   hwidServidor?: string
   usuariosExtras?: number
+  nomeDispositivo?: string
+  criadoEmUtc?: string //      quando a licença nasceu; ausente = agora
   limiteUsuario?: number //    do plano; ausente = o INSERT não cita a coluna e o banco põe o padrão dele (1)
 }
 
@@ -63,11 +65,12 @@ async function semearCompleta(dados: DadosDaLicenca = {}): Promise<{ licencaId: 
   if (dados.limiteUsuario !== undefined) await banco.consultar('UPDATE public.planos SET "limiteUsuario" = $2 WHERE id = $1', [planoId, dados.limiteUsuario])
   // A licença em si. "?? valor" = se o teste não escolheu, usa o valor da direita (ATIVA, sem datas, sem servidor).
   await banco.consultar(
-    `INSERT INTO public.licencas (id, "clienteId", "planoId", "chaveAtivacao", status, "isTrial", "dataVencimento", "carenciaAte", "hwidServidor", "usuariosExtras", "atualizadoEm")
-     VALUES ($1, $2, $3, $4, $5::"StatusLicenca", $6, $7::timestamp, $8::timestamp, $9, $10, now())`,
+    `INSERT INTO public.licencas (id, "clienteId", "planoId", "chaveAtivacao", status, "isTrial", "dataVencimento", "carenciaAte", "hwidServidor", "usuariosExtras", "nomeDispositivo", "criadoEm", "atualizadoEm")
+     VALUES ($1, $2, $3, $4, $5::"StatusLicenca", $6, $7::timestamp, $8::timestamp, $9, $10, $11, COALESCE($12::timestamp, now()), now())`,
     [
       licencaId, clienteId, planoId, `CHAVE-${licencaId}`, dados.status ?? 'ATIVA', dados.isTrial ?? false,
       dados.vencimentoUtc ?? null, dados.carenciaUtc ?? null, dados.hwidServidor ?? null, dados.usuariosExtras ?? 0,
+      dados.nomeDispositivo ?? null, dados.criadoEmUtc ?? null,
     ],
   )
   // Devolve os ids para o teste usar.
@@ -202,5 +205,45 @@ describe('LicencasSql.obterDireitos', () => {
 
   it('14. licença inexistente → null', async () => {
     expect(await licencas.obterDireitos(randomUUID())).toBeNull()
+  })
+})
+
+// Licença SPEC-02 §10, casos 1 a 4: as leituras para listas e tarefas (quem usa é o backup).
+describe('LicencasSql: leituras de várias licenças', () => {
+  it('SPEC-02 1. statusDe de lista vazia → mapa vazio, sem ir ao banco', async () => {
+    // Um banco de mentira que falha se for chamado: prova que a consulta nem acontece.
+    const bancoProibido = { consultar: async () => { throw new Error('não deveria ir ao banco') } } as unknown as BancoDeDados
+    const semBanco = new LicencasSql(bancoProibido, { agora: () => AGORA, esperar: async () => {} })
+    expect((await semBanco.statusDe([])).size).toBe(0)
+  })
+
+  it('SPEC-02 2. statusDe devolve só as licenças que existem, com o status certo', async () => {
+    const [a, b] = [await semearLicenca({ status: 'SUSPENSA' }), await semearLicenca()]
+    const status = await licencas.statusDe([a, b, randomUUID()])
+    expect(status).toEqual(new Map([[a, 'SUSPENSA'], [b, 'ATIVA']]))
+  })
+
+  it('SPEC-02 3. todosOsIds contém as licenças semeadas', async () => {
+    const [a, b] = [await semearLicenca(), await semearLicenca({ status: 'REVOGADA' })]
+    expect(await licencas.todosOsIds()).toEqual(expect.arrayContaining([a, b]))
+  })
+
+  it('SPEC-02 4. listarResumos traz todos os campos e vem da mais nova para a mais antiga', async () => {
+    // Semeadas fora de ordem de propósito: a do meio, a antiga e a nova.
+    const meio = await semearCompleta({ criadoEmUtc: '2026-02-01 00:00:00' })
+    const antiga = await semearCompleta({ criadoEmUtc: '2026-01-01 00:00:00' })
+    const nova = await semearCompleta({
+      criadoEmUtc: '2026-03-01 00:00:00', status: 'VENCIDA', isTrial: true, vencimentoUtc: '2026-12-14 23:59:59', nomeDispositivo: 'Caixa 1',
+    })
+    const idsDaqui = [meio, antiga, nova].map(l => l.licencaId)
+    // O banco tem licenças de outros testes: olhamos só as três daqui (o filter mantém a ordem recebida).
+    const resumos = (await licencas.listarResumos()).filter(r => idsDaqui.includes(r.licencaId))
+    expect(resumos.map(r => r.licencaId)).toEqual([nova.licencaId, meio.licencaId, antiga.licencaId])
+    expect(resumos[0]).toEqual({
+      licencaId: nova.licencaId, clienteId: nova.clienteId, status: 'VENCIDA', isTrial: true,
+      venceEm: new Date('2026-12-14T23:59:59Z'), nomeDispositivo: 'Caixa 1', plano: `Plano ${nova.planoId}`,
+    })
+    // O que está vazio no banco volta null.
+    expect(resumos[1]).toMatchObject({ venceEm: null, nomeDispositivo: null })
   })
 })

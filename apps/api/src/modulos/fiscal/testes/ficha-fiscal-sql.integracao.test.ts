@@ -7,6 +7,8 @@ import { randomUUID } from 'node:crypto'
 import type { BancoDeDados } from '../../../plataforma/banco/banco-de-dados'
 import { FichaFiscalSql } from '../infra/legado/ficha-fiscal-sql'
 import { abrirBanco, apagarSemeadas, semearLicencaFiscal, type Semeada } from './apoio/licencas-sql'
+// A leitura de verdade da licença, ligada ao banco descartável (licença SPEC-02).
+import { licencaNoBanco } from '../../../../testes/apoio/licenca-no-banco'
 
 let banco: BancoDeDados
 let fichas: FichaFiscalSql
@@ -28,9 +30,9 @@ async function linhaDaFicha(clienteId: string): Promise<Record<string, unknown>>
 // Um CNPJ de 14 dígitos que nenhum outro teste usa.
 const cnpjNovo = () => String(Math.floor(Math.random() * 1e14)).padStart(14, '0')
 
-beforeAll(() => {
+beforeAll(async () => {
   banco = abrirBanco()
-  fichas = new FichaFiscalSql(banco)
+  fichas = new FichaFiscalSql(banco, (await licencaNoBanco(banco)).leitura) // é a licença quem diz de qual cliente é a ficha
 })
 afterAll(async () => {
   await apagarSemeadas(banco, semeadas)

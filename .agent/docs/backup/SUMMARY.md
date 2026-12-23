@@ -12,7 +12,7 @@ _Última atualização: 2026-12-03 (BKP-01 a BKP-06 e BKP-10; PR #6 mergeado; AD
 |------|---------|------|
 | Domínio | Ciclo semanal, direito ao backup (trial da LIC-05), servidor atual, decisão do envio, corrente, painel, 20 erros com o texto do legado | 02 |
 | Aplicação | 6 portas; 8 casos de uso das rotas; 5 tarefas de limpeza com modo `simular` | 02 |
-| Infra | SQL sobre `public.backups` e as tabelas da licença (ADR-002: grava `licencas."hwidServidor"` e `logs`); R2; relógio | 03 |
+| Infra | SQL sobre `public.backups` e as tabelas do cliente; a licença é lida e gravada pelo `index.ts` do módulo dela (ADR-002: só a gravação em `logs` continua como exceção); R2; relógio | 03 |
 | API `/v2` | `GET /v2/erp/backups/status`, `POST /v2/erp/backups/envios`, `POST /v2/erp/backups/envios/{uploadId}/confirmar`, `POST /v2/erp/backups/restauracoes`, `GET /v2/backups`, `GET /v2/backups/{licencaId}/eventos`, `POST /v2/backups/{licencaId}/downloads` | 03 |
 | Tarefas | `backup.fechar-envios-pendurados` (10 em 10 min) e `backup.rotina-diaria` (01:00), só com `BACKUP_TAREFAS_ATIVAS=true`; `npm run backup:simular --workspace=apps/api` | 04 |
 | Legado | `BACKUP_TAREFAS_NO_LEGADO=false` desliga as 5 rotinas de backup do cron (o e-mail de retenção fica) | 06 |
@@ -25,7 +25,7 @@ _Última atualização: 2026-12-03 (BKP-01 a BKP-06 e BKP-10; PR #6 mergeado; AD
 - `apps/api/src/modulos/backup/dominio/erros.ts` — códigos e mensagens (cópia literal do legado)
 - `apps/api/src/modulos/backup/aplicacao/solicitar-envio.ts` — o pedido de envio, do servidor atual até a URL assinada
 - `apps/api/src/modulos/backup/infra/legado/backup-repositorio-sql.ts` — SQL de `public.backups` (datas em UTC)
-- `apps/api/src/modulos/backup/infra/legado/licencas-do-backup-sql.ts` — o único arquivo que lê as tabelas da licença; troca na fase 5
+- `apps/api/src/modulos/backup/infra/legado/licencas-do-backup-sql.ts` — pede os fatos ao módulo licença (`index.ts`) e lê só o nome e o e-mail do cliente; nenhum SQL em `public.licencas*`
 - `apps/api/src/modulos/backup/infra/tarefas-agendadas.ts` — liga e desliga as tarefas no boot
 - `apps/api/src/modulos/backup/backup.module.ts` — porta → implementação
 - `apps/server/src/features/cron/cron.service.ts` — a chave `BACKUP_TAREFAS_NO_LEGADO`
@@ -64,4 +64,4 @@ _Última atualização: 2026-12-03 (BKP-01 a BKP-06 e BKP-10; PR #6 mergeado; AD
 - **`README.md` do módulo:** cita `features/backup` e `common/storage` como "hoje no legado"; continua certo até a BKP-08.
 - Portão A (`X-ERP-Versao` no ERP desktop, PLAT-10, PLAT-11, PLAT-12) antes da virada (BKP-07).
 - Limite de 5 GB por envio (acordo D-11), fora desta série. **Teste de recusa acima do limite feito** (`rotas-v2.test.ts`, casos 4b e 4c).
-- **LIC-05 substituída pelo novo sistema** (decisão do usuário, 2026-12-08): as regras que o backup copiou da LIC-05 (trial da LIC-05, servidor atual) não somem com ela. Vão para o módulo `licenca` (fase 5). Até lá, `licencas-do-backup-sql.ts` continua sendo o único ponto que lê as tabelas da licença; a troca dele é o que a fase 5 precisa cobrir.
+- **LIC-05 substituída pelo novo sistema** (decisão do usuário, 2026-12-08): as regras que o backup copiou da LIC-05 (trial da LIC-05, servidor atual) não somem com ela. Vão para o módulo `licenca` (fase 5). Desde 2026-12-23 (SPEC-02 da licença), a leitura e a gravação do servidor já são do módulo `licenca`.

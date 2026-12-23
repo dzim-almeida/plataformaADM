@@ -15,7 +15,7 @@ import { SegurancaModule } from '../../../plataforma/seguranca/seguranca.module'
 import { SEGREDO_DO_ADMIN, configuracaoDeTeste, tokenDoAdmin, tokenDoErp } from '../../../plataforma/seguranca/testes/apoio'
 import { FiscalModule } from '../fiscal.module'
 // O token da leitura do módulo licenca (pela porta da frente): sem banco, ele também é trocado.
-import { LEITURA_DA_LICENCA } from '../../licenca'
+import { LEITURA_DA_LICENCA, SERVIDOR_DA_LICENCA } from '../../licenca'
 // Os tokens (nomes únicos) das portas do fiscal, para trocar as implementações nos testes.
 import {
   ASSINATURAS_DAS_NOTAS, FICHA_FISCAL, IDEMPOTENCIA_DO_ERP, LICENCAS_DO_FISCAL, NUMERACAO, REGISTRO_DE_EVENTOS,
@@ -82,6 +82,7 @@ async function subirApp(configFiscal: Record<string, unknown>) {
     // Fase 5 da refatoração: o FiscalModule importa o LicencaModule (que usa o banco). A LICENCAS_DO_FISCAL
     // já está em memória, então ninguém chama esta leitura: um objeto vazio basta.
     .overrideProvider(LEITURA_DA_LICENCA).useValue({})
+    .overrideProvider(SERVIDOR_DA_LICENCA).useValue({}) // a gravação do servidor da loja (licença SPEC-02), idem
     .compile()
   const app: INestApplication = modulo.createNestApplication({ logger: false })
   await app.init()

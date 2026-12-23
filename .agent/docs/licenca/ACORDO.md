@@ -229,6 +229,15 @@ não foi usado. O fato F23, citado nas SPEC-02 e 03, também não está na tabel
   **Bloqueia:** SPEC-03 (só o texto do teste).
   **Respondida pelo dono (2026-12-23):** o teste 10 foi reescrito; a D7 não muda.
 
+### 6.2. Perguntas levantadas na implementação do bloco A (2026-12-23)
+
+- **P-14 — O teste do fiscal que diz "módulo-base não conta" pode mudar?** A SPEC-02 pedia os testes do fiscal "sem alteração", mas o caso 14 de
+  `licencas-do-fiscal-sql` afirmava o contrário da D-07.
+  **Respondida pelo dono (2026-12-23):** seguir a D-07 e atualizar o teste. Nenhuma gravação de contrato muda.
+- **P-15 — No `/v2` do fiscal, loja sem ficha que também manda corpo inválido recebe qual erro primeiro?** Com a D10 (emitente chamado
+  explicitamente, depois de o corpo ser conferido), o `422` passa a vir antes do `409 EMPRESA_FISCAL_NAO_CONFIGURADA`.
+  **Respondida pelo dono (2026-12-23):** seguir a D10. As rotas antigas não mudam.
+
 ## 7. Fora do escopo (registrado)
 
 - Login, auto-cadastro, usuário do ERP: fase 4 (`identidade`), D-18.

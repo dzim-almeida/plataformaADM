@@ -8,25 +8,33 @@
 //   2. INSERT da linha da ficha (ativação), com ON CONFLICT DO NOTHING.
 // Nenhuma outra coluna e nenhuma outra tabela. Some na FIS-12, quando a ficha migra para o schema "fiscal".
 //
+// De qual CLIENTE é a ficha: quem responde é o módulo licenca (licença SPEC-02), não um SQL daqui.
+//
 // Datas: as colunas são "timestamp" SEM fuso, em UTC. Lemos com AT TIME ZONE 'UTC' e gravamos convertendo
 // de timestamptz para UTC (aprendizado _shared/learn/2026-12-01-datas-do-prisma-no-pg-sem-fuso.md).
 // ============================================================================
 import { randomUUID } from 'node:crypto'
 import type { BancoDeDados } from '../../../../plataforma/banco/banco-de-dados'
 import type { FichaDaLoja, FichaFiscal, NovaFicha } from '../../aplicacao/portas/loja-no-legado'
+// A leitura da licença, SEMPRE pelo index.ts do módulo dela (o dependency-cruiser confere).
+import type { LeituraDaLicenca } from '../../../licenca'
 
 export class FichaFiscalSql implements FichaFiscal {
-  constructor(private readonly banco: BancoDeDados) {}
+  constructor(
+    private readonly banco: BancoDeDados, //                 o PostgreSQL (tabela da ficha)
+    private readonly leituraDaLicenca: LeituraDaLicenca, // para saber de qual cliente é a licença
+  ) {}
 
   async porLicenca(licencaId: string): Promise<FichaDaLoja | null> {
-    // A ficha é do CLIENTE da licença (uma por cliente).
+    // A ficha é do CLIENTE da licença (uma por cliente): primeiro, descobre quem é ele.
+    const direitos = await this.leituraDaLicenca.obterDireitos(licencaId)
+    if (!direitos) return null // licença que não existe não tem ficha
     const [ficha] = await this.banco.consultar<FichaDaLoja>(
       `SELECT f."clienteId", f.cnpj, f."razaoSocial", f."inscricaoEstadual", f.ambiente, f."certificadoStatus",
               (f."certificadoVencimento" AT TIME ZONE 'UTC') AS "certificadoVenceEm", f."cscConfigurado"
-         FROM public.licencas l
-         JOIN public.empresas_fiscal_config f ON f."clienteId" = l."clienteId"
-        WHERE l.id = $1`,
-      [licencaId],
+         FROM public.empresas_fiscal_config f
+        WHERE f."clienteId" = $1`,
+      [direitos.clienteId],
     )
     return ficha ?? null
   }
@@ -47,15 +55,15 @@ export class FichaFiscalSql implements FichaFiscal {
 
   async criar(nova: NovaFicha): Promise<'CRIADA' | 'CNPJ_DE_OUTRO_CLIENTE'> {
     // Sem a licença não há cliente: devolve "outro cliente" só para o caso de uso recusar (ele já conferiu a licença antes).
-    const [licenca] = await this.banco.consultar<{ clienteId: string }>(`SELECT "clienteId" FROM public.licencas WHERE id = $1`, [nova.licencaId])
-    if (!licenca) return 'CNPJ_DE_OUTRO_CLIENTE'
+    const direitos = await this.leituraDaLicenca.obterDireitos(nova.licencaId)
+    if (!direitos) return 'CNPJ_DE_OUTRO_CLIENTE'
     // ON CONFLICT DO NOTHING cobre a unicidade do CNPJ e a do cliente. RETURNING só devolve linha se gravou.
     const gravada = await this.banco.consultar(
       `INSERT INTO public.empresas_fiscal_config (id, "clienteId", cnpj, "razaoSocial", "inscricaoEstadual", ambiente, "certificadoStatus", "atualizadoEm")
        VALUES ($1, $2, $3, $4, $5, 1, 'AUSENTE', (now() AT TIME ZONE 'UTC'))
        ON CONFLICT DO NOTHING
        RETURNING id`,
-      [randomUUID(), licenca.clienteId, nova.cnpj, nova.razaoSocial, nova.inscricaoEstadual],
+      [randomUUID(), direitos.clienteId, nova.cnpj, nova.razaoSocial, nova.inscricaoEstadual],
     )
     return gravada.length > 0 ? 'CRIADA' : 'CNPJ_DE_OUTRO_CLIENTE'
   }

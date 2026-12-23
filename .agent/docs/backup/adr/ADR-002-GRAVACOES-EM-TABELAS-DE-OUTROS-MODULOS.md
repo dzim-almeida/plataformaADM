@@ -2,6 +2,7 @@
 
 - **Status:** Aceita em 2026-12-01
 - **Módulos afetados:** `backup`, `licenca` (fase 5), `auditoria`
+- **Revisão (2026-12-23):** a escrita em `licencas.hwidServidor` passou para o módulo licença ([SPEC-02 da licença](../../../specs/licenca/completed/SPEC-02-CONSUMIDORES-USAM-DIREITOS-LICENCA.md)). Desta ADR só continua valendo a exceção da tabela `logs`.
 
 ## 1. Contexto
 

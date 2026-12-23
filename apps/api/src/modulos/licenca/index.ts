@@ -5,8 +5,10 @@
 // ============================================================================
 
 // O módulo Nest (para o app.module.ts e para quem precisar da leitura) e o token da porta de leitura.
-export { LicencaModule, LEITURA_DA_LICENCA } from './licenca.module'
+export { LicencaModule, LEITURA_DA_LICENCA, SERVIDOR_DA_LICENCA } from './licenca.module'
 // O formato da leitura: o que outro módulo pode perguntar à licença (só o tipo, sem código).
 export type { LeituraDaLicenca } from './aplicacao/portas/leitura-da-licenca'
-// Os tipos da resposta de obterDireitos: quem importa a licença usa só estes nomes.
-export type { DireitosDaLicenca, StatusDaLicenca } from './aplicacao/portas/leitura-da-licenca'
+// Os tipos das respostas da leitura: quem importa a licença usa só estes nomes.
+export type { DireitosDaLicenca, ResumoDaLicenca, StatusDaLicenca } from './aplicacao/portas/leitura-da-licenca'
+// O formato da escrita "esta máquina assume como servidor da loja" (só o tipo).
+export type { ServidorDaLicenca } from './aplicacao/portas/servidor-da-licenca'

@@ -82,9 +82,9 @@ export interface BackupRepositorio {
 // ============================================================================
 // Porta: o que o backup precisa saber da licença (acordo D-05).
 //
-// A tabela de licenças é do módulo "licenca", que ainda não migrou. Até a fase 5
-// quem implementa é um adaptador SQL em infra/legado/; depois, o index.ts da
-// licença. Os casos de uso não mudam quando isso acontecer.
+// Quem implementa é infra/legado/licencas-do-backup-sql.ts: os fatos da licença e a
+// gravação do servidor vêm do módulo licenca, pelo index.ts dele (licença SPEC-02); o nome
+// e o e-mail do cliente, das tabelas do legado (até a fase 4).
 // ============================================================================
 export interface LicencasDoBackup {
   // Status, trial, vencimento, servidor e cliente; null se a licença não existe.
@@ -92,7 +92,7 @@ export interface LicencasDoBackup {
   // A máquina foi revogada (servidor antigo depois de uma troca)?
   hwidRevogado(licencaId: string, hwid: string): Promise<boolean>
   // Grava "hwid" como servidor SÓ se a licença ainda não tiver um, e devolve o servidor
-  // que ficou gravado (pode ser o de outra máquina que chegou primeiro). ADR-002.
+  // que ficou gravado (pode ser o de outra máquina que chegou primeiro). Quem grava é o módulo licenca.
   assumirServidorSeVazio(licencaId: string, hwid: string): Promise<string | null>
   // Todas as licenças, as mais novas primeiro.
   paraOPainel(): Promise<LicencaNoPainel[]>

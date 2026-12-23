@@ -17,7 +17,7 @@ import { BackupModule } from '../backup.module' // o módulo Nest do backup, tes
 // Os tokens das portas que o teste troca por versões em memória (agora em tokens.ts).
 import { ARMAZENAMENTO_NA_NUVEM, BACKUP_REPOSITORIO, LICENCAS_DO_BACKUP, REGISTRO_DE_AUDITORIA, RELOGIO } from '../tokens'
 // O token da leitura da licença (fase 2), pela porta da frente do módulo licenca.
-import { LEITURA_DA_LICENCA } from '../../licenca'
+import { LEITURA_DA_LICENCA, SERVIDOR_DA_LICENCA } from '../../licenca'
 import { BackupRepositorioEmMemoria } from './em-memoria/backup-repositorio-em-memoria'
 import { ArmazenamentoEmMemoria, AuditoriaEmMemoria, LicencasEmMemoria, RelogioParado } from './em-memoria/outras-portas-em-memoria'
 import { umaLicenca, umaLicencaNoPainel, umRegistro } from './em-memoria/fabricas'
@@ -67,6 +67,8 @@ beforeAll(async () => {
     // A leitura do módulo licenca (que o backup agora importa) também vai para as licenças em memória:
     // sem isto o Nest pediria o banco de verdade, que este teste não sobe.
     .overrideProvider(LEITURA_DA_LICENCA).useValue(repassar(() => licencas))
+    // A gravação do servidor (licença SPEC-02): a LICENCAS_DO_BACKUP em memória já faz esse papel, então basta um objeto vazio.
+    .overrideProvider(SERVIDOR_DA_LICENCA).useValue({})
     .overrideProvider(ARMAZENAMENTO_NA_NUVEM).useValue(repassar(() => armazenamento))
     .overrideProvider(REGISTRO_DE_AUDITORIA).useValue(repassar(() => auditoria))
     .overrideProvider(RELOGIO).useValue(relogio)

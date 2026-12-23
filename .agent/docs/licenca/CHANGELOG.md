@@ -1,5 +1,19 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — SPEC-02 Fiscal e backup pedem os dados à licença
+**Módulos afetados:** licenca, fiscal, backup
+**Onde:** apps/api
+### Adicionado
+- Leituras `statusDe`, `todosOsIds` e `listarResumos` na `LeituraDaLicenca`.
+- Porta de escrita `ServidorDaLicenca.assumirSeVazio` (token `SERVIDOR_DA_LICENCA`), separada da leitura.
+- Teste temporário `fiscal/testes/equivalencia-licenca.integracao.test.ts` (SQL antigo × novo); some na SPEC-15.
+### Alterado
+- `LicencasDoFiscalSql`, `FichaFiscalSql` e `LicencasDoBackupSql` não têm mais SQL nas tabelas da licença, dos planos e dos módulos.
+- A gravação de `licencas."hwidServidor"` saiu do backup e veio para o módulo dono (fim dessa exceção da ADR-002 do backup).
+### Decisões
+- P-14 (dono): módulo-base passa a contar para o NFE no fiscal, como no token (D-07). Em produção não muda nada: o NFE não é módulo-base (P-02).
+- Contratos do fiscal e do backup verdes antes e depois; nenhuma gravação alterada.
+
 ## 2026-12-23 — SPEC-01 Leitura pública `obterDireitos`
 **Módulos afetados:** licenca (fiscal e backup: só a leitura de mentira de um teste de cada um)
 **Onde:** apps/api

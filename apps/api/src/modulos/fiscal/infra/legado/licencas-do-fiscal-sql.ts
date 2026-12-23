@@ -1,17 +1,12 @@
 // ============================================================================
-// LicencasDoFiscal lendo as tabelas do LEGADO (fiscal FIS-09 §5 e §6.B.2).
+// LicencasDoFiscal: os fatos da licença + a ficha fiscal da loja (fiscal FIS-09 §5 e §6.B.2).
 //
-// ⚠ ESTE É O ÚNICO ARQUIVO DO FISCAL QUE CONHECE AS TABELAS DA LICENÇA.
-// As tabelas licencas, planos, modulos, plano_modulos,
-// licencas_modulos_extras e empresas_fiscal_config são de OUTROS módulos
-// (licenca, catalogo, o próprio legado fiscal), que ainda não migraram.
-// Na fase 5 este arquivo é trocado por licenca.obterDireitos (e a ficha, pelo
-// novo módulo fiscal), e nenhum caso de uso muda.
+// Desde a SPEC-02 da licença, NADA aqui lê as tabelas da licença, dos planos ou dos
+// módulos: status, vencimento e módulos liberados são pedidos ao módulo licenca, só
+// pela porta da frente dele (modulos/licenca/index.ts).
 //
-// Fase 5 da refatoração: hwidRevogado já NÃO é SQL daqui; é pedido ao módulo
-// licenca, só pela porta da frente dele (modulos/licenca/index.ts), do mesmo
-// jeito que o backup faz. As outras consultas (licença, módulos e ficha) seguem
-// aqui até o módulo licenca oferecer obterDireitos.
+// O único SQL que sobrou é o da ficha fiscal (empresas_fiscal_config), que é assunto do
+// fiscal. Ela ainda mora no schema "public" do legado e muda de lugar na FIS-12.
 //
 // SÓ LEITURA: só há SELECT aqui. Nenhuma escrita no schema public.
 // Datas: as colunas são "timestamp" SEM fuso, gravadas em UTC pelo Prisma. Lidas direto,
@@ -25,53 +20,31 @@ import type { LicencasDoFiscal } from '../../aplicacao/portas/loja-no-legado'
 import type { LeituraDaLicenca } from '../../../licenca'
 
 export class LicencasDoFiscalSql implements LicencasDoFiscal {
-  // banco: para as leituras que ainda são do fiscal; leituraDaLicenca: o que já é do módulo licenca.
   constructor(
-    private readonly banco: BancoDeDados, //                 o PostgreSQL (consultas da licença, dos módulos e da ficha)
-    private readonly leituraDaLicenca: LeituraDaLicenca, // a porta de leitura do módulo licenca (hwid revogado)
+    private readonly banco: BancoDeDados, //                 o PostgreSQL (só para a ficha fiscal)
+    private readonly leituraDaLicenca: LeituraDaLicenca, // a porta de leitura do módulo licenca
   ) {}
 
   async porId(licencaId: string): Promise<LicencaFiscal | null> {
-    // 1. A licença: status, vencimento, e os ids que ligam ao plano e ao cliente.
-    const [licenca] = await this.banco.consultar<{ id: string; status: LicencaFiscal['status']; venceEm: Date | null; clienteId: string; planoId: string }>(
-      `SELECT l.id, l.status, (l."dataVencimento" AT TIME ZONE 'UTC') AS "venceEm", l."clienteId", l."planoId"
-         FROM public.licencas l
-        WHERE l.id = $1`,
-      [licencaId],
-    )
-    if (!licenca) return null
+    // 1. Os fatos da licença, lidos do banco pelo módulo dono a cada chamada (um bloqueio vale na hora).
+    const direitos = await this.leituraDaLicenca.obterDireitos(licencaId)
+    // null = a licença não existe.
+    if (!direitos) return null
 
-    // 2. Os módulos VIGENTES: os do plano + os extras que ainda valem (sem vencimento ou com vencimento no futuro).
-    //    Módulo desativado no catálogo (ativo = false) não conta de jeito nenhum.
-    //    "now() AT TIME ZONE 'UTC'" é a hora de agora no mesmo relógio das colunas sem fuso.
-    const modulos = await this.banco.consultar<{ identificador: string }>(
-      `SELECT m.identificador
-         FROM public.modulos m
-        WHERE m.ativo = true
-          AND (
-            m.id IN (SELECT pm."moduloId" FROM public.plano_modulos pm WHERE pm."planoId" = $1)
-            OR m.id IN (
-              SELECT e."moduloId" FROM public.licencas_modulos_extras e
-               WHERE e."licencaId" = $2 AND (e."dataVencimento" IS NULL OR e."dataVencimento" > (now() AT TIME ZONE 'UTC'))
-            )
-          )
-        ORDER BY m.identificador`,
-      [licenca.planoId, licenca.id],
-    )
-
-    // 3. A ficha fiscal do CLIENTE da licença (uma por cliente). Não lemos nenhum token nem segredo da ficha.
+    // 2. A ficha fiscal do CLIENTE da licença (uma por cliente). Não lemos nenhum token nem segredo da ficha.
     const [ficha] = await this.banco.consultar<{ cnpj: string; ambiente: number; certificadoStatus: string; certificadoVenceEm: Date | null }>(
       `SELECT f.cnpj, f.ambiente, f."certificadoStatus", (f."certificadoVencimento" AT TIME ZONE 'UTC') AS "certificadoVenceEm"
          FROM public.empresas_fiscal_config f
         WHERE f."clienteId" = $1`,
-      [licenca.clienteId],
+      [direitos.clienteId],
     )
 
+    // 3. Junta os dois no formato que o fiscal usa.
     return {
-      id: licenca.id,
-      status: licenca.status,
-      venceEm: licenca.venceEm,
-      modulos: modulos.map(m => m.identificador),
+      id: direitos.licencaId,
+      status: direitos.status,
+      venceEm: direitos.venceEm,
+      modulos: direitos.modulos, // módulos-base + do plano + extras vigentes (a regra é da licença)
       empresa: ficha ?? null,
     }
   }

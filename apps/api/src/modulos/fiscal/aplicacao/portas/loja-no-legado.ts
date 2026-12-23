@@ -42,9 +42,9 @@ export interface FichaFiscal {
 // Porta: "o que o fiscal precisa saber da licença" (fiscal FIS-09 §6.B.2).
 //
 // Uma PORTA é uma interface: o caso de uso diz o que precisa, e a infra
-// (infra/legado/licencas-do-fiscal-sql.ts) implementa lendo as tabelas do legado.
-// Nos testes entra uma versão em memória. Na fase 5 (módulo licenca) a implementação
-// vira uma chamada a licenca.obterDireitos, e os casos de uso não mudam.
+// (infra/legado/licencas-do-fiscal-sql.ts) implementa: os fatos vêm do módulo licenca
+// (obterDireitos, licença SPEC-02) e a ficha, da tabela do legado. Nos testes entra uma
+// versão em memória.
 // ============================================================================
 export interface LicencasDoFiscal {
   // A licença com status, vencimento, módulos vigentes e ficha fiscal; null se não existir.

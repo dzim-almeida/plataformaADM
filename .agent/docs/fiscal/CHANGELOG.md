@@ -2,6 +2,15 @@
 
 > Acumulado, mais recente no topo. Uma entrada por spec concluída (ou por mudança de comportamento na trilha leve). Skill `doc` §7.2.
 
+## 2026-12-23 — O fiscal pede os dados da licença ao módulo licença (SPEC-02 da licença)
+
+**Módulos afetados:** fiscal, licenca (contratos da ponte verdes antes e depois; nenhuma gravação mudou)
+**Onde:** `apps/api/src/modulos/fiscal/infra/legado/`, `fiscal.module.ts`
+
+### Alterado
+- `licencas-do-fiscal-sql.ts` e `ficha-fiscal-sql.ts` usam `obterDireitos`. O SQL que ficou é só o da `empresas_fiscal_config`.
+- Módulo-base passa a contar para o NFE (decisão do dono: D-07 e P-14 do acordo da licença). Em produção o NFE não é módulo-base, então nada muda para as lojas.
+
 ## 2026-12-20 — Fase 6 da refatoração (E-2): variáveis do fiscal no próprio módulo
 
 **Módulos afetados:** fiscal (sem mudança de comportamento)
