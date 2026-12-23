@@ -38,6 +38,11 @@ produção; por isso estão ligados a `DIFERENCAS-PARA-O-ERP.md`.
 | D9 | A regra "esta máquina é o servidor da loja" do backup (`carregarLicencaDoServidor`, com `ASSUMIR` e `naoEhOServidor`) sai do caso de uso e vai para a licença? | Sair (usa `hwidDoCorpo` em algumas rotas, então precisa de cuidado); ficar no backup como regra de negócio | Ficar no backup, lendo o fato `hwidServidor` pela licença. O guard só cuida da máquina revogada |
 | D10 | Como o emitente (CNPJ e ambiente da ficha) chega às rotas do fiscal sem o guard do fiscal | Chamada explícita no controller; parâmetro de decorator | Chamada explícita no caso de uso, como já é o `ResolverEmitente` |
 
+> **Decisões de 2026-12-23 (D1 a D5):** D1 código único `LICENCA_NAO_ENCONTRADA`, 404 (falta combinar com o ERP);
+> D2 mensagem única da licença; D3 mantém `MODULO_FISCAL_NAO_CONTRATADO`; D4 rotas antigas (`@RotaDoErpLegada`) fora até a
+> SPEC-15 (exceção a "todas as rotas do ERP"); D5 padrão recusa tudo fora de `ATIVA`, carência só com `@PermiteCarencia()`.
+> D6 a D10 continuam abertas.
+
 ## 1. Objetivo
 
 Em toda rota que usa o token do ERP, o **guard global da licença** confere, nesta ordem:

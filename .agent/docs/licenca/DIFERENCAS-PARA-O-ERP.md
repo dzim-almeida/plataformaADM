@@ -15,15 +15,15 @@
 
 | # | Rota ou módulo | Situação | Hoje | Proposta | O que muda | Status |
 |---|----------------|----------|------|----------|------------|--------|
-| 1 | `/v2/erp/fiscal/*` e `/v2/erp/fiscal/nfe*` | Licença não existe | 404 `FISCAL_LICENCA_NAO_ENCONTRADA` ("Licença não encontrada.") | 401 `LICENCA_NAO_ENCONTRADA` (a definir) | Código e status. **401 costuma pedir reconexão**: o ERP pode reagir de forma errada | Aberta: alinhar o código |
-| 2 | `/v2/erp/fiscal/*` e `/v2/erp/nfe*` | Status diferente de ATIVA (`LICENCA_<STATUS>`) | 403 `LICENCA_<STATUS>`, "Licença <status> — fiscal indisponível." | 403 `LICENCA_<STATUS>`, mensagem da licença | Só a mensagem. Código igual | Aberta: confirmar a mensagem |
-| 3 | `/v2/erp/fiscal/*` e `/v2/erp/nfe*` | Vencida (ATIVA com data passada, sem carência) | 403 `LICENCA_VENCIDA`, "Licença vencida — fiscal indisponível até a renovação." | 403 `LICENCA_VENCIDA`, mensagem da licença | Só a mensagem. Código igual | Aberta: confirmar a mensagem |
-| 4 | `/v2/erp/fiscal/*` e `/v2/erp/nfe*` | Módulo NFE não contratado | 403 `MODULO_FISCAL_NAO_CONTRATADO` | Código a definir: manter o atual ou usar um genérico (`MODULO_NAO_CONTRATADO`) | Código, se trocar | Aberta: decidir o código |
+| 1 | `/v2/erp/fiscal/*` e `/v2/erp/nfe*` (e também backup, que hoje responde `BACKUP_LICENCA_NAO_ENCONTRADA`) | Licença não existe | 404 `FISCAL_LICENCA_NAO_ENCONTRADA` ("Licença não encontrada."); backup: 404 `BACKUP_LICENCA_NAO_ENCONTRADA` | **Decidido (D1, 2026-12-23):** 404 `LICENCA_NAO_ENCONTRADA`, código único para fiscal e backup | Código nos dois módulos (status 404, não 401). **Falta combinar com o time do ERP antes de virar em produção** | Decidido internamente; aguarda o ERP |
+| 2 | `/v2/erp/fiscal/*` e `/v2/erp/nfe*` | Status diferente de ATIVA (`LICENCA_<STATUS>`) | 403 `LICENCA_<STATUS>`, "Licença <status> — fiscal indisponível." | **Decidido (D2):** 403 `LICENCA_<STATUS>`, mensagem única da licença | Só a mensagem. Código igual | Decidido; aguarda o ERP confirmar se lê a mensagem |
+| 3 | `/v2/erp/fiscal/*` e `/v2/erp/nfe*` | Vencida (ATIVA com data passada, sem carência) | 403 `LICENCA_VENCIDA`, "Licença vencida — fiscal indisponível até a renovação." | **Decidido (D2):** 403 `LICENCA_VENCIDA`, mensagem única da licença | Só a mensagem. Código igual | Decidido; aguarda o ERP confirmar se lê a mensagem |
+| 4 | `/v2/erp/fiscal/*` e `/v2/erp/nfe*` | Módulo NFE não contratado | 403 `MODULO_FISCAL_NAO_CONTRATADO` | **Decidido (D3):** mantém `MODULO_FISCAL_NAO_CONTRATADO` | Nada | Decidido: sem mudança |
 | 5 | `/v2/erp/fiscal/*` (rota de config) | Sem módulo NFE, mas ainda pode ler o motivo | Sem exigir módulo (`@SemModuloFiscal`) | Mesma regra, declarada como exceção na licença | Nada na resposta; muda onde a regra mora | Sem mudança prevista |
 | 6 | `/v2/erp/fiscal/*` | Ficha fiscal não configurada | 409 `EMPRESA_FISCAL_NAO_CONFIGURADA` | Igual: continua no fiscal | Nada | Sem mudança prevista |
 | 7 | `/v2/erp/backups/*` | Máquina revogada | 401 `LICENCA_HWID_REVOGADO` | 401 `LICENCA_HWID_REVOGADO` (mesma mensagem) | Nada na resposta; sai o guard do backup | Verificar o contrato do backup |
 | 8 | `/v2/erp/backups/*` | Licença não existe ou status inválido | A verificar no código do backup | Mesma regra da licença | A confirmar | Aberta: levantar o que o backup responde hoje |
-| 9 | Rotas antigas (`@RotaDoErpLegada`, 15 rotas do `legado-erp`) | Licença suspensa, revogada etc. | Só o token e a máquina são conferidos (S2 aberto) | Depende da decisão sobre rotas antigas (contrato congelado, D-15) | Possível código novo, que o ERP não conhece | Aberta: decidir se entram |
+| 9 | Rotas antigas (`@RotaDoErpLegada`, 15 rotas do `legado-erp`, inclusive a ponte do fiscal, já em produção) | Licença suspensa, revogada etc. | Só o token e a máquina são conferidos (S2 aberto) | **Decidido (D4):** ficam **fora** da checagem até a SPEC-15 | Nada muda agora. **Exceção à regra "todas as rotas do ERP"**, a ser registrada no acordo | Decidido: exceção com prazo (SPEC-15) |
 | 10 | Todas as rotas `/v2/erp/*` com token | Tempo até um bloqueio valer | Imediato no fiscal (lê o banco a cada chamada) | Até 30 s (cache só das aprovações) | Atraso de até 30 s para bloquear | Aberta: aceitar o atraso |
 
 ## 2. Respostas que não mudam
@@ -51,3 +51,4 @@
 | Data | O que foi decidido |
 |------|--------------------|
 | 2026-12-23 | Licença é a única autorização do ERP; a plataforma mantém assinatura, versão e JWT do admin. Guards do fiscal e do backup saem. |
+| 2026-12-23 | D1: código único `LICENCA_NAO_ENCONTRADA`, status 404 (aguarda o ERP). D2: mensagem única da licença. D3: mantém `MODULO_FISCAL_NAO_CONTRATADO`. D4: rotas antigas ficam fora até a SPEC-15 (exceção). D5: padrão recusa tudo fora de `ATIVA`; carência só com `@PermiteCarencia()`. |

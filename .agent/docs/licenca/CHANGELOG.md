@@ -1,5 +1,19 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — Decisões D1 a D5 da SPEC-03 (só documentação)
+
+**Módulos afetados:** licenca (regra de autorização do ERP); fiscal e backup (códigos de erro, sem código alterado ainda)
+
+### Decidido
+- **D1:** código único `LICENCA_NAO_ENCONTRADA`, status 404, para fiscal e backup. Falta combinar com o time do ERP antes da produção.
+- **D2:** mensagem única de recusa, escrita na licença.
+- **D3:** mantém `MODULO_FISCAL_NAO_CONTRATADO`.
+- **D4:** rotas antigas (`@RotaDoErpLegada`) ficam fora da checagem até a SPEC-15. **Exceção** a "todas as rotas do ERP com token".
+- **D5:** o padrão recusa qualquer status diferente de `ATIVA`. Carência só nas rotas com `@PermiteCarencia()`.
+
+### Observação
+As decisões acima foram tomadas pelas recomendações da spec, aceitas pelo dono com "sim". Não há código alterado nesta entrada.
+
 ## 2026-12-23 — Decisões do dono e aceite da ADR-001 (só documentação)
 
 **Módulos afetados:** licenca (decisões); fiscal e backup (consumidores, sem mudança de código nesta entrada)
