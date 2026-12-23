@@ -5,7 +5,7 @@
 > specs e os testes poderem citá-la. As marcadas com **(decisão do dono)** são as que o relatório de 2026-12-23 pede para
 > o dono responder; até lá vale a recomendação escrita aqui.
 
-**Status:** Rascunho (2026-12-23), aguardando o dono.
+**Status:** Em revisão (2026-12-23). Decisões fechadas estão na §2.1; as demais seguem como rascunho até o dono responder.
 
 ## 1. Contexto
 
@@ -99,6 +99,28 @@
 | D-21 | A virada da licença **nunca** na mesma janela da virada do fiscal ou da cobrança (regra `strangler-migration` §6) | Risco alto | — |
 | D-22 **(decisão do dono)** | **Premissa nova (fork → produção por PRs):** tratada como premissa a confirmar. A ADR-003 do backup diz que nada do fork vai a produção; ela **não** é reescrita aqui. Para a licença: as gravações de contrato (SPEC-04) são feitas contra o legado da `develop`, e a virada (SPEC-12) exige confirmar que o legado **em produção** tem as LIC-05, LIC-06 e LIC-09 do legado; se não tiver, regravar contra o que está em produção | O contrato é o que as lojas recebem hoje | Assumir que produção = `develop` |
 | D-23 **(decisão do dono)** | **Fiscal em produção pela rota nova** (informado pelo dono, ainda não refletido no `_arquitetura/SUMMARY.md`): a SPEC-02 só mexe no adaptador do fiscal com os contratos do fiscal verdes antes e depois e entra em produção numa janela própria, fora de qualquer virada | A troca muda a origem dos dados de uma rota que emite nota | Trocar junto com o backup |
+
+## 2.1. Decisões fechadas em 2026-12-23
+
+Registradas a partir das respostas do dono. Quando uma decisão aqui contraria um item acima, vale esta seção.
+
+| ID | Decisão | Origem |
+|----|---------|--------|
+| D-01 | **Aceita.** Construir a fase 5 antes da fase 4 | ADR-001 aceita |
+| D-04 | A licença oferece pelo `index.ts` o que cada consumidor precisa (só dados) | SPEC-02 revisada |
+| D-05 | A troca dos adaptadores do fiscal e do backup é feita pela série da licença (SPEC-02) | Resposta do dono no bloco 1 |
+| D-07 | A regra dos módulos liberados é a do token (base + plano + extras). Só o NFE-base muda a resposta do fiscal, e isso depende da P-02 | Resposta do dono no bloco 1 |
+| D-08 | **Substituído:** a licença é a única autorização do ERP. Fiscal e backup não têm regra de acesso própria | Decisão do dono (2026-12-23) |
+| D-12 | **Substituído** pelas decisões D1 a D10 da SPEC-03 (guard global, cache de fatos, rotas antigas fora até a SPEC-15) | SPEC-03 |
+| D-22 | **Premissa nova:** o código do fork chega à produção **por PR ao projeto real `aalan-big/plataformaADM`**. A ADR-003 do backup diz o contrário ("nada do fork vai a produção") e precisa de revisão | Resposta do dono no bloco 1 |
+| D-23 | A troca do adaptador do fiscal entra em produção numa janela própria, com contratos verdes antes e depois e plano de volta | Resposta do dono no bloco 1 |
+
+**Consequências das decisões acima:**
+- O Bloco A só vai à produção por PR ao projeto `aalan-big`. Esse PR é uma ação de publicação: não será aberto sem pedido explícito seu.
+- A ADR-003 do backup e o `_arquitetura/SUMMARY.md` precisam ser revisados por causa do D-22.
+- A SPEC-12 continua exigindo que as correções LIC-05, LIC-06 e LIC-09 do legado estejam em produção, e agora isso é verificado no projeto `aalan-big`, e não na `develop` deste fork.
+
+**Ainda abertos:** D-02, D-03, D-06, D-09, D-10, D-11, D-13, D-14, D-16 a D-21 (ver os itens acima), P-01, P-02 e P-03.
 
 ## 3. Consequências
 
