@@ -14,7 +14,6 @@
  * - Comunicação com bibliotecas externas (ex: Stripe, Envio de E-mails).
  * ============================================================================
  */
-import { randomUUID } from 'crypto'
 import bcrypt from 'bcryptjs'
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common'
 import { ZodError } from 'zod'
@@ -25,6 +24,7 @@ import {
   findClientePFByCpf,
   findClientePJByCnpj,
   findClienteByEmail,
+  gerarChaveDeAtivacao,
   prisma,
 } from '@startbig/database'
 import {
@@ -146,7 +146,7 @@ export class ClienteService {
         const diasTrial = 14
         const dataVencimento = new Date()
         dataVencimento.setDate(dataVencimento.getDate() + diasTrial)
-        const chaveAtivacao = `START-${randomUUID().replace(/-/g, '').substring(0, 8).toUpperCase()}`
+        const chaveAtivacao = gerarChaveDeAtivacao()
 
         const novaLicenca = await tx.licenca.create({
           data: {

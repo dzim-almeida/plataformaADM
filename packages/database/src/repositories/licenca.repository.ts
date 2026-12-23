@@ -1,5 +1,5 @@
-import { randomUUID } from 'crypto'
 import { prisma } from '../client'
+import { gerarChaveDeAtivacao } from '../chave-de-ativacao'
 
 /**
  * Os módulos vêm JUNTO com a licença, e não numa consulta à parte.
@@ -91,7 +91,7 @@ export async function criarLicenca(dados: {
   const dataVencimento = new Date()
   dataVencimento.setDate(dataVencimento.getDate() + dias)
 
-  const chaveAtivacao = `START-${randomUUID().replace(/-/g, '').substring(0, 8).toUpperCase()}`
+  const chaveAtivacao = gerarChaveDeAtivacao()
 
   const licenca = await prisma.licenca.create({
     data: {

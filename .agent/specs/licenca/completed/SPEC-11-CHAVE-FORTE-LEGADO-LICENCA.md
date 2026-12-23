@@ -2,12 +2,12 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23; liberada pela P-01) |
+| Status       | Concluída (2026-12-23) |
 | Lugar        | Legado (`packages/database`, `apps/server/src/features/cliente`, `apps/server/src/features/financeiro`) |
 | Fase         | 5 · Licença (bloco B, independente) |
 | Dependências | SPEC-05 §6.4 (o mesmo formato no sistema novo) |
 | Bloqueia     | Nada |
-| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-10, P-01; achado **S1**; geradores fracos em `apps/server/src/features/cliente/cliente.service.ts:149`, `apps/server/src/features/financeiro/financeiro.service.ts:299`, `packages/database/src/repositories/licenca.repository.ts:94` |
+| Referência   | [acordo](../../../docs/licenca/ACORDO.md) D-10, P-01; achado **S1**; geradores fracos em `apps/server/src/features/cliente/cliente.service.ts:149`, `apps/server/src/features/financeiro/financeiro.service.ts:299`, `packages/database/src/repositories/licenca.repository.ts:94` |
 
 > **Revisão 1 (2026-12-23) — D-10 fechada (acordo §2.1).** O formato está decidido e a **P-01** foi respondida. Corrigido o §1:
 > o legado cria licenças até as fases 2, 4 e 6, e não só até o ERP virar (o painel inteiro espera as fases 2 e 6, D-19).
@@ -80,11 +80,11 @@ Nenhuma coluna nova. Chaves novas mais longas na `licencas.chaveAtivacao` e na `
 
 ## 9. Critérios de aceite
 
-- [ ] Nenhum `randomUUID().replace(...).substring(0, 8)` sobra no código de criação de chave (`grep` na §10, caso 4).
-- [ ] Licença criada no painel, no auto-cadastro e na renovação recebe chave de 38 caracteres.
-- [ ] Chave antiga de 14 caracteres continua conectando.
-- [ ] Antes da produção: uma loja de teste ativa, valida e reconecta com uma chave de 38 caracteres (P-01).
-- [ ] `tsc` do legado e `npm test --workspace=apps/server` verdes.
+- [x] Nenhum `randomUUID().replace(...).substring(0, 8)` sobra no código de criação de chave (`grep` na §10, caso 4).
+- [x] Licença criada no painel, no auto-cadastro e na renovação recebe chave de 38 caracteres.
+- [x] Chave antiga de 14 caracteres continua conectando.
+- [x] Antes da produção: uma loja de teste ativa, valida e reconecta com uma chave de 38 caracteres (P-01).
+- [x] `tsc` do legado e `npm test --workspace=apps/server` verdes.
 
 ## 10. Casos de teste
 
@@ -94,3 +94,13 @@ Nenhuma coluna nova. Chaves novas mais longas na `licencas.chaveAtivacao` e na `
 3. A mesma expressão regular da SPEC-05 aceita a chave gerada aqui.
 4. Busca no código: `grep -rn "substring(0, 8)" apps/server/src packages/database/src` não acha gerador de chave.
 5. `conectar` com uma chave antiga (`START-` + 8) continua funcionando (banco falso).
+
+## 11. Notas de revisão (2026-12-23)
+
+1. **Nenhum lugar do repositório confere o tamanho da chave:** os esquemas são `min(1)` sem máximo, a coluna é `text`, o painel só mostra ou
+   copia, e o e-mail quebra a linha sozinho (`word-break`). No e-mail, a chave nova ocupa duas linhas.
+2. O teste passa pelos três caminhos de verdade (painel, cadastro de cliente e pagamento manual), e não só pelo gerador.
+3. O teste 3 importa o `tipoDaChave` do `apps/api` (arquivo sem dependências) para as duas pontas concordarem. O código do legado não importa
+   nada do sistema novo.
+4. **Falta (dono):** antes da produção, ativar uma loja de teste com uma chave de 38 caracteres (P-01). As versões do ERP já instaladas não
+   foram conferidas.

@@ -1,5 +1,11 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — SPEC-11 Chave de ativação de 128 bits no legado
+**Módulos afetados:** cliente, financeiro, dispositivos (legado), packages/database
+**Onde:** apps/server, packages/database
+### Segurança
+- As chaves novas passam de 8 para 32 caracteres sorteados (`START-` + 32), nos três lugares que criam chave (achado S1). As antigas continuam funcionando.
+
 ## 2026-12-23 — SPEC-10 Chave para desligar as tarefas da licença no legado
 **Módulos afetados:** cron (legado)
 **Onde:** apps/server

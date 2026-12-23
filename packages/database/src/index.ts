@@ -1,4 +1,5 @@
 export { prisma, default as prismaClient } from './client'
+export { gerarChaveDeAtivacao } from './chave-de-ativacao'
 
 export * from './repositories/usuario.repository'
 export * from './repositories/cliente.repository'

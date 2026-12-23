@@ -16,7 +16,7 @@
  */
 import { Injectable, BadRequestException, NotFoundException, UnauthorizedException, Logger } from '@nestjs/common'
 import { ZodError } from 'zod'
-import { randomUUID, createHash, timingSafeEqual } from 'crypto'
+import { createHash, timingSafeEqual } from 'crypto'
 import {
   findLicencaById,
   findLicencaByStripeSubscriptionId,
@@ -41,6 +41,7 @@ import {
   contarCobrancasPorStatus,
   estenderModulosExtras,
   modulosCobraveisDaLicenca,
+  gerarChaveDeAtivacao,
   prisma,
 } from '@startbig/database'
 import { confirmarPagamentoSchema, gerarCobrancaSchema } from '@startbig/schemas'
@@ -296,7 +297,7 @@ export class FinanceiroService {
     const dataVencimento = new Date(base)
     dataVencimento.setMonth(dataVencimento.getMonth() + dados.meses)
 
-    const chaveAtivacao = `START-${randomUUID().replace(/-/g, '').substring(0, 8).toUpperCase()}`
+    const chaveAtivacao = gerarChaveDeAtivacao()
 
     await renovarLicencaComHistorico(dados.licencaId, { chaveAtivacao, dataVencimento, meses: dados.meses, ultimoPagamento: new Date() })
 
