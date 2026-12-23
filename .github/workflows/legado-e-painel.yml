@@ -1,0 +1,125 @@
+# ============================================================================
+# CI do legado (apps/server) e do painel (apps/web).
+#
+# O que é um "workflow"? É um arquivo de receita que o GitHub Actions lê.
+# Ele diz QUANDO rodar (gatilhos) e O QUE rodar (jobs e passos).
+# O sistema novo (apps/api) já tem o próprio CI em api.yml; este aqui cobre
+# o que ainda não tinha CI nenhum: a API legada e o painel Next.js.
+#
+# Regra deste CI: se um passo falhar, ele FICA vermelho. Nada é desligado,
+# pulado nem escondido para "dar verde".
+# ============================================================================
+name: legado-e-painel
+
+# "on" define os gatilhos: quando o GitHub deve rodar este workflow.
+# "paths" faz o workflow rodar SÓ quando algum arquivo dessas pastas mudar
+# (assim um commit que só mexe em docs não gasta tempo de CI).
+on:
+  push:
+    paths:
+      - 'apps/server/**'
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'prisma/**'
+      - 'package-lock.json'
+      - 'package.json'
+      - '.github/workflows/legado-e-painel.yml'
+  pull_request:
+    paths:
+      - 'apps/server/**'
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'prisma/**'
+      - 'package-lock.json'
+      - 'package.json'
+      - '.github/workflows/legado-e-painel.yml'
+
+# "jobs" são blocos de trabalho. Cada job roda numa máquina virtual própria e
+# limpa; jobs diferentes rodam ao mesmo tempo (em paralelo), então o legado e o
+# painel não esperam um pelo outro e dá para ver qual dos dois quebrou.
+jobs:
+  # --------------------------------------------------------------------------
+  # JOB 1: API legada (apps/server)
+  # --------------------------------------------------------------------------
+  legado:
+    runs-on: ubuntu-24.04 # mesma máquina do api.yml
+    steps:
+      # Baixa o código do repositório para dentro da máquina do CI.
+      - uses: actions/checkout@v4
+
+      # Instala o Node na mesma versão do api.yml; "cache: npm" guarda os
+      # pacotes baixados para as próximas execuções ficarem mais rápidas.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+          cache: npm
+
+      # "npm ci" instala EXATAMENTE o que está no package-lock.json (e falha se
+      # o lock estiver fora de sincronia com o package.json). Diferente do
+      # "npm install", não altera o lock. Achado S7 do code review.
+      - run: npm ci
+
+      # O legado usa o Prisma Client (o postinstall do npm ci já gera; aqui
+      # garante, igual ao api.yml).
+      - run: npx prisma generate
+
+      # O legado sobe com "ts-node --transpile-only", que IGNORA erros de tipo.
+      # Por isso este passo é a única checagem real de tipos dele.
+      # "--noEmit" = só confere, não gera arquivos.
+      - name: Tipos (tsc --noEmit)
+        run: npx tsc --noEmit -p apps/server/tsconfig.json
+
+      # Testes do legado (node:test com banco falso, não precisa de PostgreSQL).
+      - name: Testes
+        run: npm test --workspace=apps/server
+
+      # Compila o TypeScript para JavaScript, provando que o build funciona.
+      - name: Build
+        run: npm run build --workspace=apps/server
+
+      # Procura vulnerabilidade ALTA ou CRÍTICA nas dependências de PRODUÇÃO
+      # ("--omit=dev" ignora as de desenvolvimento). Mesmo critério do api.yml.
+      - name: npm audit
+        run: npm audit --workspace=apps/server --omit=dev --audit-level=high
+
+  # --------------------------------------------------------------------------
+  # JOB 2: Painel (apps/web)
+  # --------------------------------------------------------------------------
+  painel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+          cache: npm
+
+      - run: npm ci
+
+      # O painel importa o Prisma Client (via packages/database); garante que ele existe.
+      - run: npx prisma generate
+
+      # O Next 16 gera tipos globais (como "RouteContext", usado nas rotas /api)
+      # com "next typegen". Essa pasta de tipos fica fora do git, então no CI
+      # limpo ela não existe e o tsc acusaria "Cannot find name 'RouteContext'".
+      # Gerar os tipos NÃO esconde erro: só cria o que o próprio Next criaria no build.
+      - name: Gera tipos do Next (typegen)
+        working-directory: apps/web
+        run: npx next typegen
+
+      # Checagem de tipos do painel.
+      - name: Tipos (tsc --noEmit)
+        run: npx tsc --noEmit -p apps/web/tsconfig.json
+
+      # Build de produção do Next.js. Não precisa de segredo nenhum.
+      - name: Build
+        run: npm run build --workspace=apps/web
+
+      - name: npm audit
+        run: npm audit --workspace=apps/web --omit=dev --audit-level=high
+
+      # PENDÊNCIA (achado B4 do code review): o lint do painel está quebrado
+      # porque "eslint" e "eslint-config-next" não estão no package.json de
+      # apps/web. Por isso NÃO há passo de lint aqui. Quando o B4 for resolvido,
+      # acrescente: npm run lint --workspace=apps/web
