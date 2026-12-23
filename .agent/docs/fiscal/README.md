@@ -1,6 +1,8 @@
 # Fiscal (`fiscal`) — Visão geral
 
 > Descreve **o que existe hoje** (commit `981fa71`, levantado em 2026-11-30) e o **destino no Plano de Refatoração**. Mantido pelo time: o agente só propõe mudanças.
+>
+> **Nota (2026-12-23):** o dono informou que o fiscal já roda pela rota nova, em produção. As seções 2 a 4 abaixo descrevem o legado no commit de 2026-11-30 e **não foram revistas**: não use a seção 4 como a lista do que o ERP chama hoje sem confirmar. O estado atual está em [`SUMMARY.md`](./SUMMARY.md). A janela de homologação da NotaBig (até 2026-12-19) já passou.
 
 ## 1. O que é
 

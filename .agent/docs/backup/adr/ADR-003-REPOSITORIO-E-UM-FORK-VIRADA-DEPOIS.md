@@ -36,3 +36,5 @@ A BKP-07 exigia "LIC-05 em produção" e o Portão A. As 50 gravações de contr
 ## 5. Como reverter
 
 Se a LIC-05 passar a ser publicada, volte a exigi-la no checklist da BKP-07 §6.1.
+
+> **Revisão 1 (2026-12-23):** o usuário informou que este repositório passou a levar código à produção aos poucos, por PRs para o projeto real `aalan-big/plataformaADM`. Isso muda a premissa da seção 1 ("nunca será publicada em produção a partir dele"). A consequência sobre a LIC-05 (seção 2: ela deixou de ser condição da virada) precisa de **nova decisão do dono**. Esta revisão não decide nada sobre a LIC-05 nem muda a BKP-07.

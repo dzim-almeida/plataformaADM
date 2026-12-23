@@ -2,6 +2,8 @@
 
 Durante a migração, o nginx da VPS decide, **rota por rota**, se quem responde é o legado (`apps/server`, porta 3001) ou o sistema novo (`apps/api`, porta 3002). Hoje tudo vai para o legado, menos o `/v2/`, que só existe no sistema novo.
 
+> **Divergência registrada (2026-12-23):** o `rotas.conf` versionado aqui ainda manda tudo para o legado, inclusive `/erp/fiscal/`. Mas o dono informou em 2026-12-23 que o fiscal já roda pela rota nova. Então a configuração que está na VPS não bate com este repositório. A configuração de produção da VPS **não está versionada** no repositório, e o conteúdo dela é **a confirmar pelo dono**. Recomendação: versionar a configuração real (o que de fato está em `/etc/nginx/plataforma/rotas.conf` na VPS), para o repositório e a VPS voltarem a bater. Até lá, não tome o `rotas.conf` deste repositório como retrato da produção. Mudar o `rotas.conf` publicado segue sendo decisão do dono.
+
 | Arquivo | Onde incluir | Para quê |
 |---------|--------------|----------|
 | `upstreams.conf` | no bloco `http { }` (ex.: `/etc/nginx/conf.d/plataforma-upstreams.conf`) | Dá nome aos dois destinos: `legado` e `api_nova` |
@@ -46,6 +48,8 @@ sudo systemctl reload nginx
 Cada virada tem o próprio roteiro (ex.: backup SPEC-07).
 
 ## Fiscal: virar e voltar `/erp/fiscal/` (FIS-13)
+
+> **Nota (2026-12-23):** o dono informou que o fiscal já roda pela rota nova, em produção. O texto abaixo é o roteiro de 2026-12-15 e **não foi revisto**; o `rotas.conf` deste repositório não reflete a VPS (ver a divergência no topo). A confirmar pelo dono.
 
 A ponte do fiscal no sistema novo está pronta, mas o `rotas.conf` **ainda manda `/erp/fiscal/` para o legado** (cai no `location /` final). Este roteiro é do **usuário**; o agente não mexe no nginx de produção.
 
