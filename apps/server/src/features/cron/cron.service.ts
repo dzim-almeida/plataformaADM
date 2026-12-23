@@ -109,18 +109,30 @@ export class CronService {
     return process.env.BACKUP_TAREFAS_NO_LEGADO !== 'false'
   }
 
+  /// Desliga, na virada para o sistema novo, as duas rotinas da licença: limpar sessões mortas e marcar
+  /// vencidas (licença SPEC-10). Mesma regra da chave do backup: só o texto "false" desliga, e o valor é
+  /// lido a cada uso. O alerta de vencimento por e-mail NÃO depende dela.
+  private get tarefasDaLicencaNoLegado(): boolean {
+    return process.env.LICENCA_TAREFAS_NO_LEGADO !== 'false'
+  }
+
   @Cron('*/10 * * * *') // A cada 10 minutos
   async handleGarbageCollector() {
-    this.logger.debug('Executando Garbage Collector de Sessões Inativas...')
-    try {
-      // Mesmo prazo da contagem das vagas (LIC-09, D-10). O cron só limpa as
-      // linhas: a sessão morta já tinha deixado de ocupar vaga na contagem.
-      const result = await deletarSessoesInativas(MINUTOS_SESSAO_VIVA)
-      if (result.count > 0) {
-        this.logger.log(`[GC] ${result.count} sessão(ões) órfã(s) liberada(s) por inatividade.`)
+    // Desligado na virada (LICENCA_TAREFAS_NO_LEGADO=false): o sistema novo faz isto.
+    if (this.tarefasDaLicencaNoLegado) {
+      this.logger.debug('Executando Garbage Collector de Sessões Inativas...')
+      try {
+        // Mesmo prazo da contagem das vagas (LIC-09, D-10). O cron só limpa as
+        // linhas: a sessão morta já tinha deixado de ocupar vaga na contagem.
+        const result = await deletarSessoesInativas(MINUTOS_SESSAO_VIVA)
+        if (result.count > 0) {
+          this.logger.log(`[GC] ${result.count} sessão(ões) órfã(s) liberada(s) por inatividade.`)
+        }
+      } catch (err) {
+        this.logger.error('Erro no Garbage Collector de Sessões:', err)
       }
-    } catch (err) {
-      this.logger.error('Erro no Garbage Collector de Sessões:', err)
+    } else {
+      this.logger.debug('[GC] sessões da licença: desligado (LICENCA_TAREFAS_NO_LEGADO=false)')
     }
 
     // Junto do GC, e não só de madrugada: enquanto o upload fica pendurado ele
@@ -135,13 +147,18 @@ export class CronService {
     this.logger.log('Iniciando rotinas diárias (Cron)...')
     
     // 1. Marcar licenças vencidas
-    try {
-      const result = await marcarLicencasVencidasBatch()
-      if (result.count > 0) {
-        this.logger.log(`[Vencimento] ${result.count} licenças foram marcadas como VENCIDA.`)
+    // Desligado na virada (LICENCA_TAREFAS_NO_LEGADO=false): o sistema novo faz isto.
+    if (this.tarefasDaLicencaNoLegado) {
+      try {
+        const result = await marcarLicencasVencidasBatch()
+        if (result.count > 0) {
+          this.logger.log(`[Vencimento] ${result.count} licenças foram marcadas como VENCIDA.`)
+        }
+      } catch (err) {
+        this.logger.error('Erro ao marcar licenças vencidas:', err)
       }
-    } catch (err) {
-      this.logger.error('Erro ao marcar licenças vencidas:', err)
+    } else {
+      this.logger.debug('[Vencimento] marcar licenças vencidas: desligado (LICENCA_TAREFAS_NO_LEGADO=false)')
     }
 
     // 1b. Fechar cobranças PIX que passaram do prazo

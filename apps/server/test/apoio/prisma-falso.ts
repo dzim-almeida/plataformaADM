@@ -72,6 +72,7 @@ function casa(linha: Linha, where: Linha = {}): boolean {
         if (op === 'gte') return v >= alvo
         if (op === 'gt')  return v > alvo
         if (op === 'lt')  return v < alvo
+        if (op === 'lte') return v <= alvo   // alerta de vencimento do cron (licença SPEC-10)
         if (op === 'contains') return cond.mode === 'insensitive'
           ? String(v ?? '').toLowerCase().includes(String(alvo).toLowerCase())
           : String(v ?? '').includes(alvo)
@@ -329,6 +330,11 @@ export const prismaFalso = {
       const linha = { id: novoId('hist'), criadoEm: new Date(), ...data }
       tabelas.licencaHistorico.push(linha)
       return copia(linha)
+    },
+    /** Várias linhas de uma vez: é como o cron grava os vencimentos (licença SPEC-10). */
+    createMany: async ({ data }: Linha) => {
+      for (const d of data) tabelas.licencaHistorico.push({ id: novoId('hist'), criadoEm: new Date(), ...d })
+      return { count: data.length }
     },
     findFirst: async ({ where, orderBy }: Linha) =>
       copia(ordenar(tabelas.licencaHistorico.filter(h => casa(h, where)), orderBy)[0]),

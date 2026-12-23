@@ -2,12 +2,12 @@
 
 | Campo        | Valor |
 |--------------|-------|
-| Status       | Backlog (revisada em 2026-12-23) |
+| Status       | Concluída (2026-12-23) |
 | Lugar        | Legado (`apps/server/src/features/cron/cron.service.ts`, `apps/server/.env.example`) |
 | Fase         | 5 · Licença (bloco B) |
 | Dependências | Nenhuma para construir |
 | Bloqueia     | SPEC-12 |
-| Referência   | [acordo](../../docs/licenca/ACORDO.md) D-20; `cron.service.ts:108-110` (a chave igual do backup, `BACKUP_TAREFAS_NO_LEGADO`), `:112-131` (GC das sessões), `:133-146` (marcar vencidas); regra `strangler-migration` (o legado só recebe bug, segurança e o que a migração pede); exemplo: BKP-06 |
+| Referência   | [acordo](../../../docs/licenca/ACORDO.md) D-20; `cron.service.ts:108-110` (a chave igual do backup, `BACKUP_TAREFAS_NO_LEGADO`), `:112-131` (GC das sessões), `:133-146` (marcar vencidas); regra `strangler-migration` (o legado só recebe bug, segurança e o que a migração pede); exemplo: BKP-06 |
 
 > **Revisão 1 (2026-12-23) — conferida contra o acordo §2.1.** A D-20 está fechada. Nenhuma mudança no desenho.
 
@@ -73,10 +73,10 @@ Nenhum dado novo. Com a chave desligada, o legado deixa de escrever em `licencas
 
 ## 9. Critérios de aceite
 
-- [ ] Sem a variável, as duas rotinas rodam como hoje.
-- [ ] Com `false`, nenhuma das duas roda; as outras rotinas do cron continuam.
-- [ ] `npx tsc --noEmit -p apps/server/tsconfig.json` sem erro; `npm test --workspace=apps/server` verde.
-- [ ] A variável está no `.env.example` com o comentário.
+- [x] Sem a variável, as duas rotinas rodam como hoje.
+- [x] Com `false`, nenhuma das duas roda; as outras rotinas do cron continuam.
+- [x] `npx tsc --noEmit -p apps/server/tsconfig.json` sem erro; `npm test --workspace=apps/server` verde.
+- [x] A variável está no `.env.example` com o comentário.
 
 ## 10. Casos de teste
 
@@ -85,3 +85,12 @@ Nenhum dado novo. Com a chave desligada, o legado deixa de escrever em `licencas
 2. Com `false` → nenhum dos dois é chamado; o `fecharBackupsPendurados` continua obedecendo à `BACKUP_TAREFAS_NO_LEGADO`.
 3. Com `false` → o envio de alertas de vencimento continua sendo chamado.
 4. Com `true` (texto) → as duas rodam.
+
+## 11. Notas de revisão (2026-12-23)
+
+1. Igual ao desenho: um getter e os dois `if`. O corpo das duas rotinas não mudou (só ganhou um nível de recuo).
+2. O banco falso dos testes do legado (`prisma-falso.ts`) ganhou o operador `lte` e o `licencaHistorico.createMany`: sem eles, o alerta de
+   vencimento e o histórico falhavam dentro do `try/catch` do cron e o teste não perceberia.
+3. Os testes conferem o **efeito** no banco falso (sessão apagada, status, histórico, e-mail) em vez de espiar as funções: `import` de função
+   não dá para trocar com o `node:test` sem mexer no código do legado.
+4. As linhas "desligado" são `debug`, como a spec pede. Confirmar na SPEC-12 se o `pm2 logs` da VPS mostra esse nível.

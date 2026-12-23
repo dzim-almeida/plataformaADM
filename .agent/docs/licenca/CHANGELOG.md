@@ -1,5 +1,11 @@
 # Licença — Histórico de alterações
 
+## 2026-12-23 — SPEC-10 Chave para desligar as tarefas da licença no legado
+**Módulos afetados:** cron (legado)
+**Onde:** apps/server
+### Adicionado
+- `LICENCA_TAREFAS_NO_LEGADO` (padrão ligado): com `false`, o cron do legado para de limpar sessões e de marcar licenças vencidas. O alerta por e-mail, o PIX, o fiscal e o backup não mudam.
+
 ## 2026-12-23 — SPEC-09 Tarefas agendadas da licença (desligadas)
 **Módulos afetados:** licenca
 **Onde:** apps/api
