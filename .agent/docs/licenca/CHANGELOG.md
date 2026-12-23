@@ -11,8 +11,8 @@
 - **D4:** rotas antigas (`@RotaDoErpLegada`) ficam fora da checagem até a SPEC-15. **Exceção** a "todas as rotas do ERP com token".
 - **D5:** o padrão recusa qualquer status diferente de `ATIVA`. Carência só nas rotas com `@PermiteCarencia()`.
 
-### Observação
-As decisões acima foram tomadas pelas recomendações da spec, aceitas pelo dono com "sim". Não há código alterado nesta entrada.
+### Confirmação
+O dono aceitou expressamente as recomendações de D1 a D5 ("D1 a D5 aceito a recomendação"). Não há código alterado nesta entrada.
 
 ## 2026-12-23 — Decisões do dono e aceite da ADR-001 (só documentação)
 
